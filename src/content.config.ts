@@ -9,7 +9,7 @@ const notes = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
-    series: z.enum(['tanzu', 'harbor', 'container', 'k8s']),
+    series: z.enum(['vsphere', 'linux', 'tanzu', 'harbor', 'container', 'k8s']),
     order: z.number(),
     tags: z.array(z.string()).default([]),
   }),

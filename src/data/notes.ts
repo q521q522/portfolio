@@ -3,6 +3,16 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n';
 
 export const series = {
+  vsphere: {
+    icon: 'server',
+    name: { zh: 'vSphere 維運', en: 'vSphere operations' },
+    desc: { zh: 'vCenter／ESXi 的升級、網路設定、憑證與常見錯誤排除，以及用 PowerCLI 批次作業。', en: 'Upgrading vCenter and ESXi, host networking, certificates, common errors, and batch work with PowerCLI.' },
+  },
+  linux: {
+    icon: 'cpu',
+    name: { zh: 'Linux 維運', en: 'Linux operations' },
+    desc: { zh: 'RHEL 的網路、校時、磁碟擴充、版本升級與開機故障救援。', en: 'RHEL networking, time sync, disk growth, upgrades and boot recovery.' },
+  },
   tanzu: {
     icon: 'layers',
     name: { zh: 'vSphere with Tanzu', en: 'vSphere with Tanzu' },
@@ -25,7 +35,7 @@ export const series = {
   },
 } as const;
 export type SeriesKey = keyof typeof series;
-export const seriesOrder: SeriesKey[] = ['tanzu', 'harbor', 'container', 'k8s'];
+export const seriesOrder: SeriesKey[] = ['vsphere', 'linux', 'tanzu', 'harbor', 'container', 'k8s'];
 
 export type Note = CollectionEntry<'notes'> & { slug: string; lang: Lang };
 
