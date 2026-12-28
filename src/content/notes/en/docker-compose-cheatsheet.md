@@ -42,7 +42,7 @@ Everyday commands grouped by purpose, each with when to use it and an example.
 | `docker network disconnect <net> <container>` | Detach a container | `docker network disconnect my_net web` |
 | `docker network rm <net>` | Remove a network | `docker network rm my_net` |
 
-> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your internal network — see *Can't Reach Harbor After a Reboot*.
+> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your existing subnets — see *Can't Reach Harbor After a Reboot*.
 
 ## Volumes
 

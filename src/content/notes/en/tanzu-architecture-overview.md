@@ -17,7 +17,7 @@ This series covers building and rebuilding vSphere with Tanzu on an air-gapped n
 |---|---|---|
 | **Supervisor** | The Kubernetes control plane created when Workload Management is enabled on a vSphere cluster (3 control-plane VMs). It manages vSphere Namespaces and creates TKCs | Enabling Tanzu, creating namespaces, deploying TKCs |
 | **NSX ALB (AVI)** | Load balancing. The Controller manages; Service Engines carry traffic. The Supervisor API and every TKC `LoadBalancer` Service get their VIP from here | Set up before enabling Tanzu; VIP problems, expired certificates |
-| **Harbor** | Private registry — the image source when the network cannot reach public registries | Pulling images, certificate trust |
+| **Harbor** | Private registry — the image source when an air-gapped environment cannot reach public registries | Pulling images, certificate trust |
 | **TKC** | Tanzu Kubernetes Cluster — the cluster applications actually run on, created by the Supervisor via Cluster API | Day-to-day deployment and operations |
 
 > You don't create Service Engines by hand. AVI deploys them automatically when Tanzu is enabled in vCenter.

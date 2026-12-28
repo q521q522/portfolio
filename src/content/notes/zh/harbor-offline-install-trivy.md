@@ -1,18 +1,18 @@
 ---
 title: Harbor 離線安裝與 Trivy 弱點掃描
-description: 在內網用離線安裝包架設 Harbor 的注意事項，以及 Trivy 需要開通哪些外部網址才能更新弱點資料庫。
+description: 在離線環境用離線安裝包架設 Harbor 的注意事項，以及 Trivy 需要開通哪些外部網址才能更新弱點資料庫。
 date: 2026-12-28
 series: harbor
 order: 1
 tags: [Harbor, Trivy, Docker, Registry]
 ---
 
-內網環境無法直接從 Docker Hub 拉映像，所以需要一座私有映像倉庫。Harbor 提供離線安裝包，下載後帶進內網就能安裝。
+離線環境無法直接從 Docker Hub 拉映像，所以需要一座私有映像倉庫。Harbor 提供離線安裝包，下載後帶進離線環境就能安裝。
 
 ## 安裝前準備
 
 - 一台 Linux 主機，已安裝 Docker 與 Docker Compose。
-- 從 Harbor 的 GitHub Releases 下載 **offline installer**，帶進內網解壓縮。
+- 從 Harbor 的 GitHub Releases 下載 **offline installer**，帶進離線環境解壓縮。
 - 決定 Harbor 的 **hostname**：要用 IP 還是 FQDN。這個決定會影響憑證與拉取網址，見下方提醒。
 
 ## 安裝步驟與注意事項
@@ -50,7 +50,7 @@ tags: [Harbor, Trivy, Docker, Registry]
 
 ## Trivy：弱點資料庫更新需要連外
 
-Trivy 掃描時要下載弱點資料庫，資料庫放在 GitHub 上，所以在內網會掃描失敗。需要向防火牆申請開通下列網址：
+Trivy 掃描時要下載弱點資料庫，資料庫放在 GitHub 上，所以在離線環境會掃描失敗。需要向防火牆申請開通下列網址：
 
 | 網址 | 用途 |
 |---|---|
@@ -69,4 +69,4 @@ curl https://api.github.com/repos/aquasecurity/trivy-db/releases
 
 參考：Stack Overflow〈Trivy scan always fails: failed to download vulnerability DB〉。
 
-> 如果防火牆無法開通，也可以考慮在能連外的主機下載資料庫，再定期帶進內網更新。
+> 如果防火牆無法開通，也可以考慮在能連外的主機下載資料庫，再定期帶進離線環境更新。

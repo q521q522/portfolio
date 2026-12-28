@@ -11,7 +11,7 @@ tags: [Helm, Kubernetes, Tanzu, Deployment]
 
 ## 一、在能連外的機器準備 chart
 
-內網跳板機無法直接連到 chart repository，所以先在可以走 proxy 的機器下載。
+離線環境的跳板機無法直接連到 chart repository，所以先在可以走 proxy 的機器下載。
 
 ```powershell
 # PowerShell
@@ -38,7 +38,7 @@ helm template demo-app ./app-chart
 helm template demo-app ./app-chart -f custom-values.yaml
 ```
 
-確認沒問題後，可以把整個 chart 打包，方便帶進內網：
+確認沒問題後，可以把整個 chart 打包，方便帶進離線環境：
 
 ```bash
 helm package ./app-chart

@@ -1,5 +1,5 @@
 ---
-title: 內網環境的 Docker：Proxy、私有 CA 與第一個 Dockerfile
+title: 離線環境的 Docker：Proxy、私有 CA 與第一個 Dockerfile
 description: 讓 Docker daemon 走 proxy、信任內部 CA 簽發的憑證，再用 Dockerfile 打包第一個映像並推到 Harbor。
 date: 2026-12-28
 series: container
@@ -7,7 +7,7 @@ order: 2
 tags: [Docker, Dockerfile, Proxy, Certificate]
 ---
 
-在內網環境使用 Docker，第一步通常不是寫 Dockerfile，而是先處理 **proxy** 和 **憑證**。
+在離線環境（只能透過 proxy 連外）使用 Docker，第一步通常不是寫 Dockerfile，而是先處理 **proxy** 和 **憑證**。
 
 ## 讓 Docker daemon 走 proxy
 
@@ -22,7 +22,7 @@ sudo vi /etc/systemd/system/docker.service.d/proxy.conf
 [Service]
 Environment="HTTP_PROXY=http://proxy.example.com:3128"
 Environment="HTTPS_PROXY=http://proxy.example.com:3128"
-Environment="NO_PROXY=localhost,127.0.0.1,.example.com,<內網網段>"
+Environment="NO_PROXY=localhost,127.0.0.1,.example.com,<內部網段>"
 ```
 
 ```bash
@@ -31,7 +31,7 @@ sudo systemctl restart docker
 sudo docker info | grep -i proxy     # 確認設定已生效
 ```
 
-> `NO_PROXY` 一定要列入內網網段與內部網域，否則連內部的 Harbor 也會被送去 proxy。
+> `NO_PROXY` 一定要列入內部網段與內部網域，否則連內部的 Harbor 也會被送去 proxy。
 
 **`docker build` 也要 proxy**：建置過程中執行 `apk add`、`pip install` 這類指令時，需要額外傳入 build args：
 
@@ -113,4 +113,4 @@ docker tag my-web-app:v1 harbor.example.com/library/my-web-app:v1
 docker push harbor.example.com/library/my-web-app:v1
 ```
 
-推上 Harbor 之後，TKC 就能從內網拉取這個映像了。
+推上 Harbor 之後，TKC 就能直接從 Harbor 拉取這個映像了。

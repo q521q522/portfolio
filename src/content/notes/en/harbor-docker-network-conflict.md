@@ -1,13 +1,13 @@
 ---
 title: "Can't Reach Harbor After a Reboot: Docker Subnet Conflict"
-description: Docker's auto-assigned bridge subnet overlapped the internal network and the host sent replies into the bridge. Finding it with tcpdump and the route table, then pinning Docker's ranges.
+description: Docker's auto-assigned bridge subnet overlapped an existing subnet and the host sent replies into the bridge. Finding it with tcpdump and the route table, then pinning Docker's ranges.
 date: 2026-12-28
 series: harbor
 order: 2
 tags: [Harbor, Docker, Networking, Troubleshooting]
 ---
 
-After the Harbor host rebooted, clients in one internal subnet suddenly couldn't reach Harbor while everyone else could. A textbook **Docker subnet vs internal network conflict**.
+After the Harbor host rebooted, clients in one internal subnet suddenly couldn't reach Harbor while everyone else could. A textbook **Docker subnet vs existing subnet conflict**.
 
 ## Symptom
 
@@ -42,7 +42,7 @@ After the reboot Docker had given Harbor's compose network (`harbor_harbor`) a r
 
 ## Why it happens
 
-Docker's default bridge is `172.17.x.x`, and each new user-defined network takes the next range — `172.17`, `172.18`, `172.19`… Internal networks often use `172.16.x.x`–`172.31.x.x` too, and any overlap produces "some subnets can't connect".
+Docker's default bridge is `172.17.x.x`, and each new user-defined network takes the next range — `172.17`, `172.18`, `172.19`… Private networks (RFC 1918) often use `172.16.x.x`–`172.31.x.x` too, and any overlap produces "some subnets can't connect".
 
 ## Fix
 

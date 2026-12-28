@@ -16,7 +16,7 @@ export const series = {
   container: {
     icon: 'server',
     name: { zh: '容器基礎', en: 'Container basics' },
-    desc: { zh: 'Docker 與 Compose 的日常指令，以及在內網環境使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a proxy.' },
+    desc: { zh: 'Docker 與 Compose 的日常指令，以及在離線環境使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a proxy.' },
   },
   k8s: {
     icon: 'cpu',

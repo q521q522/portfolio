@@ -7,7 +7,7 @@ order: 1
 tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 ---
 
-這個系列整理在內網環境建置、重建 vSphere with Tanzu 的技術筆記。動手之前，先把幾個元件的關係弄清楚，後面遇到錯誤時才知道該往哪裡查。
+這個系列整理在離線環境建置、重建 vSphere with Tanzu 的技術筆記。動手之前，先把幾個元件的關係弄清楚，後面遇到錯誤時才知道該往哪裡查。
 
 ![vSphere with Tanzu 架構總覽](/portfolio/images/notes/tanzu-overview.svg)
 
@@ -17,7 +17,7 @@ tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 |---|---|---|
 | **Supervisor** | 在 vSphere 叢集上啟用 Workload Management 後產生的 Kubernetes 控制平面（3 台 Control Plane VM），負責管理 vSphere Namespace 與建立 TKC | 啟用 Tanzu、建立 Namespace、部署 TKC |
 | **NSX ALB（AVI）** | 負載平衡。Controller 負責管理，Service Engine 負責實際轉送流量；Supervisor API 與 TKC 的 `LoadBalancer` Service 都靠它拿 VIP | 安裝前先建好；VIP 異常、憑證過期 |
-| **Harbor** | 私有映像倉庫，內網環境無法直接拉外部映像時的來源 | TKC 拉映像、憑證信任 |
+| **Harbor** | 私有映像倉庫，離線環境無法直接拉外部映像時的來源 | TKC 拉映像、憑證信任 |
 | **TKC** | Tanzu Kubernetes Cluster，真正給應用程式使用的 Kubernetes 叢集，由 Supervisor 透過 Cluster API 建立 | 日常部署與維運 |
 
 > Service Engine 不需要手動建立，它們會在 vCenter 啟用 Tanzu 時由 AVI 自動部署。

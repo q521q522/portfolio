@@ -1,13 +1,13 @@
 ---
 title: Offline Harbor Install and Trivy Vulnerability Scanning
-description: Notes on installing Harbor from the offline bundle on an internal network, and which external URLs Trivy needs to update its vulnerability database.
+description: Notes on installing Harbor from the offline bundle in an air-gapped environment, and which external URLs Trivy needs to update its vulnerability database.
 date: 2026-12-28
 series: harbor
 order: 1
 tags: [Harbor, Trivy, Docker, Registry]
 ---
 
-An internal network can't pull from Docker Hub, so it needs a private registry. Harbor ships an offline installer you can carry inside.
+An air-gapped environment can't pull from Docker Hub, so it needs a private registry. Harbor ships an offline installer you can carry in.
 
 ## Before you start
 
@@ -50,7 +50,7 @@ An internal network can't pull from Docker Hub, so it needs a private registry. 
 
 ## Trivy needs outbound access for its database
 
-Trivy downloads its vulnerability database from GitHub, so scans fail on an internal network. Ask the firewall team to allow:
+Trivy downloads its vulnerability database from GitHub, so scans fail in an air-gapped environment. Ask the firewall team to allow:
 
 | URL | Purpose |
 |---|---|

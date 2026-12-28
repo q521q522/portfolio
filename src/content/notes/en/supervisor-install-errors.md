@@ -92,7 +92,7 @@ It came back healthy.
 
 **Symptom**
 
-While enabling Tanzu, the controller in `vmware-system-capw` never started — its image pointed at an external registry the network could not reach.
+While enabling Tanzu, the controller in `vmware-system-capw` never started — its image pointed at an external registry the air-gapped environment could not reach.
 
 **Fix: bring the image in by hand**
 

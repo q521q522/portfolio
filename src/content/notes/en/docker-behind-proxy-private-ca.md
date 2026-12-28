@@ -1,5 +1,5 @@
 ---
-title: "Docker on an Internal Network: Proxy, Private CA and a First Dockerfile"
+title: "Docker in an Air-Gapped Environment: Proxy, Private CA and a First Dockerfile"
 description: Route the Docker daemon through a proxy, trust certificates from an internal CA, then package a first image and push it to Harbor.
 date: 2026-12-28
 series: container
@@ -7,7 +7,7 @@ order: 2
 tags: [Docker, Dockerfile, Proxy, Certificate]
 ---
 
-On an internal network the first step with Docker usually isn't writing a Dockerfile — it's sorting out the **proxy** and **certificates**.
+In an air-gapped environment (outbound only through a proxy) the first step with Docker usually isn't writing a Dockerfile — it's sorting out the **proxy** and **certificates**.
 
 ## Route the Docker daemon through a proxy
 
@@ -113,4 +113,4 @@ docker tag my-web-app:v1 harbor.example.com/library/my-web-app:v1
 docker push harbor.example.com/library/my-web-app:v1
 ```
 
-Once in Harbor, the image can be pulled by TKCs on the internal network.
+Once in Harbor, the image can be pulled straight from Harbor by TKCs.

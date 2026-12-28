@@ -25,7 +25,7 @@ velero 的 Supervisor Service 也會出現同樣的錯誤。
 
 較新版本的 vCenter 安裝 Supervisor Service 時，會從 vCenter 連到 Supervisor Control Plane 的 5000 port 做額外確認。這時有兩個常見阻礙：
 
-- 預設會沿用 vCenter 的 proxy 設定，內網位址也被送去 proxy。
+- 預設會沿用 vCenter 的 proxy 設定，內部位址也被送去 proxy。
 - 防火牆沒開 vCenter → Supervisor Control Plane 的 5000 port。
 
 **解法**
@@ -50,7 +50,7 @@ Supervisor 內部的 registry（`docker-registry.kube-system.svc`）是叢集內
 
 **解法**
 
-把 proxy 關掉，等待約 10 分鐘，系統會自動重新部署相關 Pod，問題就消失了。如果環境一定要用 proxy，至少要把叢集內部網域與內網網段加進 No Proxy 清單。
+把 proxy 關掉，等待約 10 分鐘，系統會自動重新部署相關 Pod，問題就消失了。如果環境一定要用 proxy，至少要把叢集內部網域與內部網段加進 No Proxy 清單。
 
 ## 3. 啟用卡住：`context deadline exceeded`
 
@@ -88,11 +88,11 @@ kubectl delete pod -n vmware-system-vmop vmware-system-vmop-controller-manager-x
 
 重建後狀態就恢復正常了。
 
-## 5. 內網拉不到外部映像：vSphere Pod `ImagePullBackOff`
+## 5. 離線環境拉不到外部映像：vSphere Pod `ImagePullBackOff`
 
 **症狀**
 
-啟用 Tanzu 時，`vmware-system-capw` 底下的 controller 一直起不來，image 指向外部 registry，內網無法存取。
+啟用 Tanzu 時，`vmware-system-capw` 底下的 controller 一直起不來，image 指向外部 registry，離線環境無法存取。
 
 **解法：手動把映像帶進去**
 

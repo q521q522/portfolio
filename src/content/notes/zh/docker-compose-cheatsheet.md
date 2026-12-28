@@ -42,7 +42,7 @@ tags: [Docker, Docker Compose, Cheat Sheet]
 | `docker network disconnect <網路> <容器>` | 將容器移出網路 | `docker network disconnect my_net web` |
 | `docker network rm <網路>` | 刪除網路 | `docker network rm my_net` |
 
-> 建立網路時建議明確指定 `--subnet`，避免 Docker 自動分配到和內網衝突的網段，案例見〈重開機後連不到 Harbor〉。
+> 建立網路時建議明確指定 `--subnet`，避免 Docker 自動分配到和既有網段衝突的網段，案例見〈重開機後連不到 Harbor〉。
 
 ## 資料卷（Volume）
 

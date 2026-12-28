@@ -11,7 +11,7 @@ A standard Helm workflow, using an open-source web app deployed to a TKC as the 
 
 ## 1. Prepare the chart on a connected machine
 
-The internal jump host can't reach chart repositories, so download on a machine that can use the proxy.
+The jump host in the air-gapped environment can't reach chart repositories, so download on a machine that can use the proxy.
 
 ```powershell
 # PowerShell
@@ -38,7 +38,7 @@ helm template demo-app ./app-chart
 helm template demo-app ./app-chart -f custom-values.yaml
 ```
 
-Once it looks right, package the chart to carry it inside:
+Once it looks right, package the chart to carry it into the air-gapped environment:
 
 ```bash
 helm package ./app-chart
