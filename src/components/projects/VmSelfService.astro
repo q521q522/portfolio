@@ -6,6 +6,8 @@ import ArchitectureDiagram from '../diagrams/ArchitectureDiagram.astro';
 import WorkflowDiagram from '../diagrams/WorkflowDiagram.astro';
 import PipelineStages from '../diagrams/PipelineStages.astro';
 import TlsTrustDiagram from '../diagrams/TlsTrustDiagram.astro';
+import JiraFormMock from '../diagrams/JiraFormMock.astro';
+import RepoStageView from '../diagrams/RepoStageView.astro';
 import { projects } from '../../data/projects';
 import { ui, url, type Lang } from '../../i18n';
 
@@ -97,6 +99,20 @@ const results = [
         </p>
       </div>
       <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
+
+      <div class="formrow">
+        <div>
+          <h3 class="sub">{zh ? '申請表單：只能選，不能打' : 'The request form: pick, don’t type'}</h3>
+          <ul class="pts">
+            {(zh
+              ? ['所有欄位都是下拉選單，平台、操作、主機名稱都不會打錯', '依申請類型切換分頁：快照／電源與建立 VM 需要的欄位不同', '可以指定預計執行時間，例如安排在維護時段', '送出後自動進入 WAITING FOR APPROVAL，等待主管核准']
+              : ['Every field is a drop-down, so platform, action and VM name cannot be mistyped', 'Tabs switch by request type: snapshot / power and VM creation need different fields', 'An optional run time, for example inside a maintenance window', 'Submitting moves the ticket to WAITING FOR APPROVAL for the manager']
+            ).map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+        <JiraFormMock lang={lang} />
+      </div>
+      <p class="muted small">{zh ? '表單畫面為重新繪製的示意圖，欄位名稱與選項皆為示意。' : 'Redrawn illustration; field names and options are examples.'}</p>
     </div>
   </section>
 
@@ -111,6 +127,14 @@ const results = [
           : 'Four focused stages; reporting lives in the post block so that whichever step fails, the ticket is updated and never hangs in RUNNING.'}
       </p>
       <div style="margin-top:1.5rem"><PipelineStages lang={lang} /></div>
+
+      <h3 class="sub" style="margin-top:2.5rem">{zh ? '腳本版控與執行紀錄' : 'Versioned scripts and run history'}</h3>
+      <p class="muted narrow">
+        {zh
+          ? '所有腳本都放在 GitLab，每個平台一個入口腳本，操作細節拆在各自的腳本與 Playbook。Jenkins 每次執行都重新拉取最新版本，Stage View 可以看到每一步花了多少時間。'
+          : 'Every script lives in GitLab: one entry script per platform, with the details split into per-action scripts and playbooks. Jenkins pulls the latest version on every run, and Stage View shows how long each step took.'}
+      </p>
+      <div style="margin-top:1.2rem"><RepoStageView lang={lang} /></div>
     </div>
   </section>
 
@@ -127,7 +151,7 @@ const results = [
       </p>
       <figure class="figure card"><TlsTrustDiagram lang={lang} /></figure>
 
-      <div class="grid grid-2">
+      <div class="grid tips">
         <div class="card tip">
           <span class="icon-badge"><Icon name="search" /></span>
           <h3>{zh ? '2. Webhook 沒觸發？兩端開除錯紀錄' : '2. Webhook silent? Debug both ends'}</h3>
@@ -144,6 +168,29 @@ const results = [
             {zh
               ? <>Pipeline 轉換狀態需要 transition ID，用 <code>GET /rest/api/2/issue/&#123;key&#125;/transitions</code> 查詢最準確。</>
               : <>The pipeline needs transition IDs; <code>GET /rest/api/2/issue/&#123;key&#125;/transitions</code> is the reliable way to get them.</>}
+          </p>
+          <div class="tids">
+            {[['Assigned', '11'], ['Approved', '21'], ['Rejected', '31'], ['Running', '61'], ['Successful', '71'], ['Failed', '81']].map(([n, id]) => (
+              <span><b>{id}</b>{n}</span>
+            ))}
+          </div>
+          <p class="muted small">{zh ? 'ID 為示意，實際值依各自的 workflow 而定。' : 'Example IDs; yours depend on the workflow.'}</p>
+        </div>
+        <div class="card tip">
+          <span class="icon-badge"><Icon name="link" /></span>
+          <h3>{zh ? '4. 兩個 Jenkins 插件就能串起來' : '4. Two Jenkins plugins do the wiring'}</h3>
+          <ul class="pts">
+            <li><b>JIRA Trigger</b>{zh ? '：接收 Jira 的 Webhook 觸發 Pipeline，並把申請單欄位帶入成參數。' : ': receives the Jira webhook, triggers the pipeline and passes ticket fields in as parameters.'}</li>
+            <li><b>JIRA Pipeline Steps</b>{zh ? <>：在 Pipeline 中用 <code>jiraAddComment</code> 回寫結果、<code>jiraTransitionIssue</code> 轉換狀態。</> : <>: <code>jiraAddComment</code> writes the result back and <code>jiraTransitionIssue</code> moves the status.</>}</li>
+          </ul>
+        </div>
+        <div class="card tip">
+          <span class="icon-badge"><Icon name="shield" /></span>
+          <h3>{zh ? '5. 憑證與帳密不寫在 Pipeline' : '5. Keep credentials out of the pipeline'}</h3>
+          <p class="muted">
+            {zh
+              ? '拉取 Git 的帳號與 Token 由 Jenkins Credentials 管理，只在需要的 stage 透過 withCredentials 取用，不寫死在 Pipeline 或腳本裡，執行紀錄中也會自動遮蔽。'
+              : 'The Git account and token live in Jenkins Credentials and are exposed only inside the stage that needs them via withCredentials — never hard-coded in the pipeline or scripts, and masked in build logs.'}
           </p>
         </div>
       </div>
@@ -191,6 +238,17 @@ const results = [
   .muted { color: var(--muted); }
   .narrow { max-width: 46rem; }
   .sub { margin-top: 1.6rem; }
+  .small { font-size: .82rem; margin-top: .8rem; }
+  .formrow { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; margin-top: 2.5rem; }
+  .formrow .sub { margin-top: 0; }
+  .tips { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
+  @media (max-width: 760px) { .tips { grid-template-columns: 1fr; } }
+  .pts { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .45rem; }
+  .pts b { color: var(--text); }
+  .tids { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+  .tids span { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: .15rem .5rem; color: var(--muted); }
+  .tids b { font-family: var(--mono); color: var(--accent); }
+  @media (max-width: 900px) { .formrow { grid-template-columns: 1fr; } }
 
   .ba { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch; margin-top: 1.5rem; }
   .ba-arrow { align-self: center; font-size: 2rem; color: var(--accent); font-weight: 700; }

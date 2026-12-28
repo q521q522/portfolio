@@ -1,0 +1,92 @@
+---
+// GitLab 腳本庫與 Jenkins Stage View 示意圖（依實際版面重繪）
+// 專案名稱、提交數與執行時間皆為示意
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+const files = [
+  { n: 'inventory/', d: zh ? '主機與平台清單' : 'Hosts & platforms', dir: true },
+  { n: 'playbook/', d: zh ? 'Ansible Playbook' : 'Ansible playbooks', dir: true },
+  { n: 'shell/actions/', d: zh ? '各操作的執行腳本' : 'One script per action', dir: true },
+  { n: 'command.txt', d: zh ? '操作與指令對照' : 'Action → command map', dir: false },
+  { n: 'hyperv_run.sh', d: zh ? 'Hyper-V 入口' : 'Hyper-V entry point', dir: false },
+  { n: 'vmware_run.sh', d: zh ? 'VMware 入口' : 'VMware entry point', dir: false },
+];
+
+const stages = ['Start', 'Validate', 'Checkout', 'Run action', 'Post'];
+const avg = ['0.3s', '0.2s', '0.7s', '2s', '0.4s'];
+const runs = [
+  { b: '#n', t: ['0.3s', '0.2s', '0.69s', '2s', '0.44s'] },
+  { b: '#n-1', t: ['0.3s', '0.2s', '0.77s', '2s', '0.40s'] },
+  { b: '#n-2', t: ['0.3s', '0.2s', '0.71s', '2s', '0.41s'] },
+  { b: '#n-3', t: ['0.3s', '0.2s', '0.69s', '27s', '0.39s'], long: true },
+  { b: '#n-4', t: ['0.3s', '0.2s', '0.68s', '2s', '0.39s'] },
+];
+---
+
+<div class="rs">
+  <div class="win repo">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">GitLab › vm-automation</span></div>
+    <div class="inner">
+      <div class="meta"><span>⎇ main</span><span>100+ commits</span></div>
+      <div class="cm"><span class="av"></span><span>{zh ? 'Merge：新增建立 VM 的磁碟參數' : 'Merge: add disk options to VM creation'}</span></div>
+      <div class="th"><span>Name</span><span>{zh ? '用途' : 'Purpose'}</span></div>
+      {files.map((f) => (
+        <div class="fr"><span class:list={['fn', { dir: f.dir }]}><i>{f.dir ? '▸' : '·'}</i>{f.n}</span><span class="fd">{f.d}</span></div>
+      ))}
+    </div>
+  </div>
+
+  <div class="win sv">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Jenkins › vm-automation-task › Stage View</span></div>
+    <div class="inner">
+      <div class="grid" style={`grid-template-columns: 52px repeat(${stages.length}, 1fr)`}>
+        <span></span>
+        {stages.map((s) => <span class="sh">{s}</span>)}
+        <span class="lbl">{zh ? '平均' : 'Avg'}</span>
+        {avg.map((a) => <span class="avg">{a}<i></i></span>)}
+        {runs.map((r) => (
+          <>
+            <span class="bn"><b>{r.b}</b><em>✓</em></span>
+            {r.t.map((t, i) => <span class:list={['cell', { long: r.long && i === 3 }]}>{t}</span>)}
+          </>
+        ))}
+      </div>
+      <p class="cap">{zh ? '一般操作約數秒完成；建立 VM 需要較長時間。' : 'Most actions finish in seconds; VM creation takes longer.'}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rs { display: grid; grid-template-columns: .9fr 1.1fr; gap: 1rem; }
+  .win { border-radius: 14px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; min-width: 0; }
+  .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
+  .dots i:first-child { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #4ade80; }
+  .crumb { color: #a3a3b5; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inner { padding: .9rem; }
+  .meta { display: flex; gap: 1rem; color: #a3a3b5; font-weight: 600; margin-bottom: .6rem; }
+  .cm { display: flex; align-items: center; gap: .5rem; border: 1px solid #23242c; border-radius: 6px; padding: .45rem .6rem; margin-bottom: .7rem; color: #c8c9d3; }
+  .av { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, #a78bfa, #ec4899); flex: none; }
+  .th, .fr { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .38rem .2rem; border-bottom: 1px solid #1e1f27; }
+  .th { color: #8b8c99; font-size: 10.5px; font-weight: 700; border-bottom-color: #23242c; }
+  .fn { font-family: var(--mono, monospace); color: #e5e6ee; white-space: nowrap; }
+  .fn i { font-style: normal; color: #8b8c99; display: inline-block; width: 1rem; }
+  .fn.dir { color: #93c5fd; }
+  .fd { color: #9a9ba8; }
+  .grid { display: grid; gap: 3px; }
+  .sh { text-align: center; font-weight: 700; color: #e5e6ee; font-size: 11px; padding: .35rem .2rem; background: #181a20; border-radius: 4px; }
+  .lbl { color: #8b8c99; font-size: 10.5px; align-self: center; }
+  .avg { position: relative; text-align: center; padding: .3rem 0 .45rem; color: #c8c9d3; font-weight: 600; }
+  .avg i { position: absolute; left: 15%; right: 15%; bottom: 2px; height: 3px; border-radius: 2px; background: #3b82f6; opacity: .7; }
+  .bn { display: flex; flex-direction: column; justify-content: center; font-family: var(--mono, monospace); font-size: 10.5px; color: #a3a3b5; }
+  .bn em { font-style: normal; color: #4ade80; }
+  .cell { text-align: center; padding: .55rem 0; background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .22); border-radius: 4px; color: #bbf7d0; font-variant-numeric: tabular-nums; }
+  .cell.long { background: rgba(74, 222, 128, .22); font-weight: 700; color: #fff; }
+  .cap { margin: .7rem 0 0; color: #8b8c99; font-size: 11px; }
+  @media (max-width: 900px) { .rs { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .sh { font-size: 9.5px; } .cell { font-size: 10.5px; } }
+</style>
