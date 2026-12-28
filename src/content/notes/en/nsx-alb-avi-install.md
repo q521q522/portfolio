@@ -1,13 +1,13 @@
 ---
 title: "Installing NSX ALB (AVI): Load Balancing Before Tanzu"
 description: Controller cluster, Default-Cloud, VIP network, IPAM/DNS profiles, certificates and licensing — in the order that lets the Supervisor get its VIP.
-date: 2026-05-07
+date: 2026-12-28
 series: tanzu
 order: 2
 tags: [NSX ALB, AVI, Tanzu, Load Balancer]
 ---
 
-When vSphere with Tanzu uses NSX ALB (formerly AVI), **AVI must be fully configured before you enable the Supervisor**. The Supervisor API VIP and every TKC `LoadBalancer` Service are allocated from it. This is the order I follow.
+When vSphere with Tanzu uses NSX ALB (formerly AVI), **AVI must be fully configured before you enable the Supervisor**. The Supervisor API VIP and every TKC `LoadBalancer` Service are allocated from it. The steps below are in order.
 
 ## Plan the addresses first
 

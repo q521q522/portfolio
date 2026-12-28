@@ -1,7 +1,7 @@
 ---
 title: Docker and Docker Compose Cheat Sheet
-description: The commands I use every day, grouped by images, containers, networks, volumes and Compose — with when to use each and an example.
-date: 2025-10-23
+description: Everyday commands, grouped by images, containers, networks, volumes and Compose — with when to use each and an example.
+date: 2026-12-28
 series: container
 order: 1
 tags: [Docker, Docker Compose, Cheat Sheet]
@@ -42,7 +42,7 @@ Everyday commands grouped by purpose, each with when to use it and an example.
 | `docker network disconnect <net> <container>` | Detach a container | `docker network disconnect my_net web` |
 | `docker network rm <net>` | Remove a network | `docker network rm my_net` |
 
-> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your corporate network — see *Can't Reach Harbor After a Reboot*.
+> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your internal network — see *Can't Reach Harbor After a Reboot*.
 
 ## Volumes
 

@@ -1,7 +1,7 @@
 ---
 title: Kubernetes 網路：從 docker0 到 Service
 description: 一步步看懂容器網路：veth pair 與 Linux bridge、CNI 外掛如何安裝、建立 Pod 時網路怎麼接上，以及 ClusterIP、NodePort、LoadBalancer 的差別。
-date: 2025-04-23
+date: 2026-12-28
 series: k8s
 order: 2
 tags: [Kubernetes, Networking, CNI, Flannel, Service]

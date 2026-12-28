@@ -7,7 +7,7 @@ order: 1
 tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 ---
 
-這個系列整理我在企業內網建置、重建 vSphere with Tanzu 時的筆記。動手之前，先把幾個元件的關係弄清楚，後面遇到錯誤時才知道該往哪裡查。
+這個系列整理在內網環境建置、重建 vSphere with Tanzu 的技術筆記。動手之前，先把幾個元件的關係弄清楚，後面遇到錯誤時才知道該往哪裡查。
 
 ![vSphere with Tanzu 架構總覽](/portfolio/images/notes/tanzu-overview.svg)
 
@@ -32,7 +32,7 @@ tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 
 ## 容易被忽略的網路需求
 
-下面幾個 port 都是我實際被擋過、事後才去開通的：
+下面幾個 port 很容易被防火牆擋住，建議事前就確認開通：
 
 | 方向 | Port | 沒開會怎樣 |
 |---|---|---|

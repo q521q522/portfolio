@@ -1,13 +1,13 @@
 ---
 title: "Helm in Practice: Custom Values, Dry Runs and Upgrades"
 description: A full Helm workflow using an open-source web app as the example — pull the chart, override only what you need, template and dry-run first, then install, upgrade and remove.
-date: 2026-09-02
+date: 2026-12-28
 series: k8s
 order: 3
 tags: [Helm, Kubernetes, Tanzu, Deployment]
 ---
 
-My standard Helm workflow, using an open-source web app deployed to a TKC as the example. Two rules: **never edit the chart's own values.yaml, and always look at the rendered output before deploying**.
+A standard Helm workflow, using an open-source web app deployed to a TKC as the example. Two rules: **never edit the chart's own values.yaml, and always look at the rendered output before deploying**.
 
 ## 1. Prepare the chart on a connected machine
 

@@ -15,8 +15,8 @@ export const profile = {
   },
 
   summary: {
-    zh: '10 年以上企業系統經驗，近 3 年深耕金融業基礎架構。專注於虛擬化平台、Kubernetes、全行監控與維運自動化，擅長把人工作業標準化、自動化，並符合金融業的資安與稽核要求。',
-    en: '10+ years in enterprise IT, the last 3 in banking infrastructure. I focus on virtualization, Kubernetes, organisation-wide observability and operations automation — making manual work standardised, automated and audit-ready.',
+    zh: '10 年以上企業系統經驗，近 3 年深耕金融業基礎架構。專注於虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並符合金融業的資安與稽核要求。',
+    en: '10+ years in enterprise IT, the last 3 in banking infrastructure. I focus on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
   },
 
   metrics: [
@@ -43,7 +43,7 @@ export const profile = {
     {
       icon: 'activity',
       title: { zh: '監控與日誌', en: 'Observability' },
-      desc: { zh: '全行指標、日誌集中化與主動告警', en: 'Organisation-wide metrics, central logging, proactive alerts' },
+      desc: { zh: '集中收集指標與日誌，並主動告警', en: 'Centralised metrics and logging, proactive alerts' },
       tools: ['Prometheus', 'Grafana', 'ELK', 'Kafka'],
     },
     {
@@ -100,13 +100,13 @@ export const profile = {
         zh: [
           '維運 VMware / Hyper-V 平台（100+ 台實體機、2,000+ 台 VM），制定 OS 母版與資安基準',
           '維運 VMware Tanzu、NSX ALB 與 Harbor 容器平台',
-          '獨立建置全行監控與日誌平台，串接其他監控系統納管 5,000+ 台設備，並以即時通訊主動告警',
+          '獨立建置集中式監控與日誌平台，串接其他監控系統納管 5,000+ 台設備，並以即時通訊主動告警',
           '整合 Jira、Git、Jenkins、Ansible 打造主機交付自動化，部署時間縮短 80% 以上',
         ],
         en: [
           'Run VMware / Hyper-V (100+ hosts, 2,000+ VMs); own golden images and security baselines',
           'Operate VMware Tanzu, NSX ALB and Harbor',
-          'Built the organisation-wide monitoring & logging platform on my own, integrating existing monitoring systems to bring 5,000+ devices under one view, with chat alerting',
+          'Built a centralised monitoring & logging platform on my own, integrating existing monitoring systems to bring 5,000+ devices under one view, with chat alerting',
           'Automated VM delivery with Jira, Git, Jenkins and Ansible — over 80% faster',
         ],
       },

@@ -1,7 +1,7 @@
 ---
 title: Kubernetes 元件與設定檔位置
 description: Control Plane 與 Worker Node 各有哪些元件、誰跟誰溝通，以及排錯與做組態檢核時最常翻的設定檔都放在哪裡。
-date: 2025-05-13
+date: 2026-12-28
 series: k8s
 order: 1
 tags: [Kubernetes, Architecture, kubelet, etcd]

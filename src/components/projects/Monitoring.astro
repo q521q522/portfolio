@@ -38,7 +38,7 @@ const exporters = [
 ];
 
 const dashboards = [
-  { v: 'war', t: zh ? '全行戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依系統群組呈現健康狀態，下方即時列出虛擬化平台的異常事件。' : 'Every device grouped by system, with live virtualisation alerts underneath.' },
+  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依系統群組呈現健康狀態，下方即時列出虛擬化平台的異常事件。' : 'Every device grouped by system, with live virtualisation alerts underneath.' },
   { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '網路設備的可達性，加上各線路的使用率與流量趨勢。' : 'Network device reachability plus link utilisation and traffic trends.' },
   { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度與延遲，搭配連線數趨勢。' : 'Health and latency of customer-facing services alongside session trends.' },
 ] as const;
@@ -211,7 +211,7 @@ const results = [
           </div>
         ))}
       </div>
-      <p class="note">{zh ? '※ 本頁內容已去識別化，架構圖與儀表板皆為重新繪製的示意圖，數字以概數呈現，不包含任何雇主內部資訊。' : '※ This page is de-identified; all diagrams and dashboards are redrawn, figures are rounded, and nothing employer-internal is included.'}</p>
+      <p class="note">{zh ? '※ 架構圖與儀表板皆為重新繪製的示意圖，數字以概數呈現。' : '※ Diagrams and dashboards are redrawn illustrations; figures are rounded.'}</p>
     </div>
   </section>
 </Base>

@@ -1,7 +1,7 @@
 ---
 title: Three Ways to Log In to the Supervisor and TKC Nodes
 description: Troubleshooting often means getting onto a node. Root login to the Supervisor control plane, and TKC node login by private key (recommended) or password.
-date: 2025-07-25
+date: 2026-12-28
 series: tanzu
 order: 4
 tags: [Tanzu, SSH, Troubleshooting]
@@ -63,7 +63,7 @@ kubectl get secret tkc-template-ssh-password -o jsonpath='{.data.ssh-passwordkey
 ssh vmware-system-user@<node-ip>
 ```
 
-> In my testing, password login worked on older TKrs but often fails on newer ones, so I now always use the key.
+> Password login usually works on older TKrs but often fails on newer ones, so use the key.
 
 ## Which one do I need?
 

@@ -7,7 +7,7 @@ order: 1
 tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 ---
 
-This series collects my notes from building and rebuilding vSphere with Tanzu on an air-gapped enterprise network. Understanding how the pieces fit together first makes it much easier to know where to look when something breaks.
+This series covers building and rebuilding vSphere with Tanzu on an air-gapped network. Understanding how the pieces fit together first makes it much easier to know where to look when something breaks.
 
 ![vSphere with Tanzu overview](/portfolio/images/notes/tanzu-overview.svg)
 
@@ -32,7 +32,7 @@ This series collects my notes from building and rebuilding vSphere with Tanzu on
 
 ## Network requirements that are easy to miss
 
-Every one of these blocked me at some point before it was opened:
+These ports are easily blocked by firewalls — confirm them up front:
 
 | Direction | Port | Symptom if closed |
 |---|---|---|

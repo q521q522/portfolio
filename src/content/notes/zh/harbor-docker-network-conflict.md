@@ -1,7 +1,7 @@
 ---
 title: 重開機後連不到 Harbor：Docker 網段衝突排查
 description: Docker 自動分配的 bridge 網段剛好和內網重疊，主機把回程封包送進了 bridge。用 tcpdump 與 route 找出問題，並固定 Docker 網段避免再犯。
-date: 2023-11-22
+date: 2026-12-28
 series: harbor
 order: 2
 tags: [Harbor, Docker, Networking, Troubleshooting]
@@ -42,11 +42,11 @@ ip route        # 或 route -n
 
 ## 為什麼會這樣
 
-Docker 預設的 bridge 是 `172.17.x.x`，之後每建立一個自訂網路，就從 `172.17`、`172.18`、`172.19`…依序往下分配。企業內網剛好也常用 `172.16.x.x`～`172.31.x.x` 這一段，只要撞到，就會出現「某些網段連不到」的怪現象。
+Docker 預設的 bridge 是 `172.17.x.x`，之後每建立一個自訂網路，就從 `172.17`、`172.18`、`172.19`…依序往下分配。內網剛好也常用 `172.16.x.x`～`172.31.x.x` 這一段，只要撞到，就會出現「某些網段連不到」的怪現象。
 
 ## 解法
 
-**當下的處理**：我先用 `docker network create` 多建立一個網路，把衝突的網段佔掉，重新啟動後 `harbor_harbor` 就被分配到其他網段，問題暫時解除。
+**臨時解法**：先用 `docker network create` 多建立一個網路，把衝突的網段佔掉，重新啟動後 `harbor_harbor` 就被分配到其他網段，問題暫時解除。
 
 **比較好的做法**：直接替 Docker 指定不會和內網衝突的網段。
 

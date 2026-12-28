@@ -12,7 +12,7 @@ const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
 const spark = (n: number, peak = 1) => Array.from({ length: n }, (_, i) => Math.round((0.2 + rnd() * 0.6 + (i > n - 4 ? 0.3 * peak : 0)) * 100) / 100);
 
 const title = {
-  war: zh ? '全行戰情儀表板' : 'Enterprise war-room dashboard',
+  war: zh ? '總覽戰情儀表板' : 'Overview war-room dashboard',
   branch: zh ? '網路及線路儀表板' : 'Network & WAN dashboard',
   service: zh ? '線上服務狀態儀表板' : 'Online service status dashboard',
 }[variant];

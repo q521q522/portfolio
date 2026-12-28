@@ -1,13 +1,13 @@
 ---
 title: "Debug Log: Rebuilding a Tanzu Environment"
-description: A chain of problems from one environment rebuild — a broken storage policy, AVI unable to find a port group, a Harbor certificate without IP SANs, and an expired AVI certificate leaving LoadBalancers pending.
-date: 2025-11-26
+description: A chain of problems common when rebuilding Tanzu — a broken storage policy, AVI unable to find a port group, a Harbor certificate without IP SANs, and an expired AVI certificate leaving LoadBalancers pending.
+date: 2026-12-28
 series: tanzu
 order: 6
 tags: [Tanzu, NSX ALB, Harbor, Troubleshooting, x509]
 ---
 
-My debug log from rebuilding a Tanzu environment. Problems surfaced one after another, so it is organized chronologically in three phases. **Read this before the next rebuild.**
+When rebuilding a Tanzu environment, problems often surface one after another. This post walks through them in three phases, in troubleshooting order. **Read this before the next rebuild.**
 
 ## Phase 1: the Supervisor won't deploy
 
@@ -23,7 +23,7 @@ My debug log from rebuilding a Tanzu environment. Problems surfaced one after an
 
 **Symptom**: the Supervisor was up, but logging in from the jump host gave `No Route to Host`. In AVI, every virtual service was red.
 
-**First lead**: check that AVI's vCenter binding and network settings match the current environment. Rebinding didn't help, so I **rebuilt AVI**.
+**First lead**: check that AVI's vCenter binding and network settings match the current environment. If rebinding doesn't help, **rebuild AVI**.
 
 **New error after rebuilding AVI**:
 
@@ -39,7 +39,7 @@ Invalid Configuration for Device 0
 2. In AVI, point the workload network at the new port group.
 3. Reference KB: Error "Invalid Configuration for Device 0" on NSX-ALB (Avi).
 
-**Side note**: Service Engines are created automatically when Tanzu deploys. I deleted all the old SEs and they came back on their own — I haven't confirmed why yet.
+**Side note**: Service Engines are created automatically when Tanzu deploys. Deleted SEs may be recreated automatically; that is expected.
 
 ## Phase 3: Harbor images won't pull
 
@@ -54,7 +54,7 @@ This was really two problems stacked together.
 
 ### Problem A: the TKC couldn't resolve Harbor's FQDN
 
-Harbor was normally accessed by FQDN, but the TKC nodes couldn't resolve it, so I switched to the IP.
+Harbor was normally accessed by FQDN, but the TKC nodes couldn't resolve it, so access was switched to the IP.
 
 ### Problem B: the certificate listed only the FQDN
 

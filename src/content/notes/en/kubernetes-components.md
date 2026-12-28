@@ -1,7 +1,7 @@
 ---
 title: Kubernetes Components and Where Their Config Lives
 description: What runs on the control plane and on worker nodes, who talks to whom, and where the config files you reach for during troubleshooting and audits live.
-date: 2025-05-13
+date: 2026-12-28
 series: k8s
 order: 1
 tags: [Kubernetes, Architecture, kubelet, etcd]

@@ -1,7 +1,7 @@
 ---
 title: Offline Harbor Install and Trivy Vulnerability Scanning
 description: Notes on installing Harbor from the offline bundle on an internal network, and which external URLs Trivy needs to update its vulnerability database.
-date: 2024-01-15
+date: 2026-12-28
 series: harbor
 order: 1
 tags: [Harbor, Trivy, Docker, Registry]
@@ -46,7 +46,7 @@ An internal network can't pull from Docker Hub, so it needs a private registry. 
    sudo systemctl restart docker
    ```
 
-> **HTTP is for testing only.** Use HTTPS in production, with both IP and FQDN in the certificate SAN. A certificate with only the FQDN is exactly what blocked me when rebuilding Tanzu — see *Debug Log: Rebuilding a Tanzu Environment*.
+> **HTTP is for testing only.** Use HTTPS in production, with both IP and FQDN in the certificate SAN. A certificate with only the FQDN can make pulls fail — see *Debug Log: Rebuilding a Tanzu Environment*.
 
 ## Trivy needs outbound access for its database
 

@@ -6,7 +6,7 @@ export const projects = [
   {
     slug: 'monitoring-platform',
     category: 'Observability',
-    title: { zh: '全行監控與日誌平台', en: 'Organisation-wide Monitoring & Logging Platform' },
+    title: { zh: '集中式監控與日誌平台', en: 'Centralised Monitoring & Logging Platform' },
     summary: {
       zh: '一人從規劃到上線：以 Kafka 緩衝、Logstash 分流、Elasticsearch 儲存日誌，Prometheus 收集指標，Grafana 整合成戰情、網路線路與服務狀態儀表板，異常主動告警。',
       en: 'Designed and built solo: Kafka buffers, Logstash routes and Elasticsearch stores the logs, Prometheus collects metrics, and Grafana brings it together into war-room, network and service-status dashboards with proactive alerting.',

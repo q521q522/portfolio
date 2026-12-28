@@ -1,13 +1,13 @@
 ---
-title: Helm 部署實戰：custom values、dry-run 到 upgrade
+title: Helm 部署流程：custom values、dry-run 到 upgrade
 description: 以一個開源 Web 應用為例，走一次完整的 Helm 部署流程：拉 chart、只寫要覆蓋的 values、先 template 與 dry-run，再安裝、升級與移除。
-date: 2026-09-02
+date: 2026-12-28
 series: k8s
 order: 3
 tags: [Helm, Kubernetes, Tanzu, Deployment]
 ---
 
-這篇以部署一個開源 Web 應用到 TKC 為例，整理我使用 Helm 的固定流程。重點是：**不直接改 chart 裡的 values.yaml，部署前一定先看渲染結果**。
+這篇以部署一個開源 Web 應用到 TKC 為例，整理一套 Helm 部署流程。重點是：**不直接改 chart 裡的 values.yaml，部署前一定先看渲染結果**。
 
 ## 一、在能連外的機器準備 chart
 

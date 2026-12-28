@@ -1,13 +1,13 @@
 ---
 title: 用 CIS Benchmark 做 Kubernetes 定期組態檢核
 description: 把 CIS Kubernetes Benchmark 拆成叢集層與節點層兩支腳本，自動判斷 PASS／FAIL 並輸出 CSV，作為定期檢核與稽核佐證。
-date: 2026-11-25
+date: 2026-12-28
 series: k8s
 order: 4
 tags: [Kubernetes, CIS Benchmark, Security, Audit, Bash]
 ---
 
-受監管產業對系統組態有定期檢核的要求。我把 CIS Kubernetes Benchmark 中常用的項目寫成兩支 Bash 腳本，每次檢核只要執行、收 CSV，結果可以直接當作稽核佐證，也能跟上一次的結果比對。
+需要定期做組態檢核時，可以把 CIS Kubernetes Benchmark 中常用的項目寫成兩支 Bash 腳本，每次檢核只要執行、收 CSV，結果可以直接當作稽核佐證，也能跟上一次的結果比對。
 
 ## 兩支腳本的分工
 

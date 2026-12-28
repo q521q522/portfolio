@@ -1,13 +1,13 @@
 ---
-title: "Docker on a Corporate Network: Proxy, Private CA and a First Dockerfile"
-description: Route the Docker daemon through the company proxy, trust certificates from an internal CA, then package a first image and push it to Harbor.
-date: 2026-09-16
+title: "Docker on an Internal Network: Proxy, Private CA and a First Dockerfile"
+description: Route the Docker daemon through a proxy, trust certificates from an internal CA, then package a first image and push it to Harbor.
+date: 2026-12-28
 series: container
 order: 2
 tags: [Docker, Dockerfile, Proxy, Certificate]
 ---
 
-On a corporate network the first step with Docker usually isn't writing a Dockerfile — it's sorting out the **proxy** and **certificates**.
+On an internal network the first step with Docker usually isn't writing a Dockerfile — it's sorting out the **proxy** and **certificates**.
 
 ## Route the Docker daemon through a proxy
 

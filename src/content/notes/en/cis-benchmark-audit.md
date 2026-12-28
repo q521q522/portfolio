@@ -1,13 +1,13 @@
 ---
 title: Routine Kubernetes Configuration Audits with the CIS Benchmark
 description: Splitting the CIS Kubernetes Benchmark into a cluster-level and a node-level script that decide PASS / FAIL automatically and write CSV reports for periodic audits.
-date: 2026-11-25
+date: 2026-12-28
 series: k8s
 order: 4
 tags: [Kubernetes, CIS Benchmark, Security, Audit, Bash]
 ---
 
-Regulated industries require periodic configuration reviews. I turned the commonly used CIS Kubernetes Benchmark items into two Bash scripts: run them, collect the CSVs, and the results serve as audit evidence and can be compared with the previous run.
+For periodic configuration reviews, the commonly used CIS Kubernetes Benchmark items can be turned into two Bash scripts: run them, collect the CSVs, and the results serve as audit evidence and can be compared with the previous run.
 
 ## How the two scripts split the work
 

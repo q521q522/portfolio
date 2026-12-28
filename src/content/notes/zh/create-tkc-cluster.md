@@ -1,13 +1,13 @@
 ---
 title: 建立 TKC：從 vSphere Namespace 到部署 YAML
 description: 建立 Namespace、設定儲存與權限、確認可用的 TKr，再把 Harbor 憑證寫進 Cluster YAML 一次部署到位，最後別忘了開放 Pod Security。
-date: 2025-09-23
+date: 2026-12-28
 series: tanzu
 order: 3
 tags: [Tanzu, TKC, Cluster API, Pod Security, Harbor]
 ---
 
-這篇整理我建立 Tanzu Kubernetes Cluster（TKC）的完整流程，分成三段：**vCenter 端準備 → 產生正確的 YAML → 部署後開放權限**。
+這篇整理建立 Tanzu Kubernetes Cluster（TKC）的完整流程，分成三段：**vCenter 端準備 → 產生正確的 YAML → 部署後開放權限**。
 
 ## 一、在 vCenter 建立 vSphere Namespace
 

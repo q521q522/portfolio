@@ -1,7 +1,7 @@
 ---
 title: Harbor 離線安裝與 Trivy 弱點掃描
 description: 在內網用離線安裝包架設 Harbor 的注意事項，以及 Trivy 需要開通哪些外部網址才能更新弱點資料庫。
-date: 2024-01-15
+date: 2026-12-28
 series: harbor
 order: 1
 tags: [Harbor, Trivy, Docker, Registry]
@@ -46,7 +46,7 @@ tags: [Harbor, Trivy, Docker, Registry]
    sudo systemctl restart docker
    ```
 
-> **HTTP 只適合測試。**正式環境請啟用 HTTPS，憑證的 SAN 要同時包含 IP 與 FQDN。我在重建 Tanzu 時就因為憑證只有 FQDN 而卡住，詳見〈重建 Tanzu 環境的除錯日誌〉。
+> **HTTP 只適合測試。**正式環境請啟用 HTTPS，憑證的 SAN 要同時包含 IP 與 FQDN。憑證只有 FQDN 時可能導致拉取失敗，詳見〈重建 Tanzu 環境的除錯日誌〉。
 
 ## Trivy：弱點資料庫更新需要連外
 

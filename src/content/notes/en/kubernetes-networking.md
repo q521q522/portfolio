@@ -1,7 +1,7 @@
 ---
 title: "Kubernetes Networking: From docker0 to Services"
 description: Container networking step by step — veth pairs and Linux bridges, how a CNI plugin is installed, how a Pod gets its network, and the difference between ClusterIP, NodePort and LoadBalancer.
-date: 2025-04-23
+date: 2026-12-28
 series: k8s
 order: 2
 tags: [Kubernetes, Networking, CNI, Flannel, Service]

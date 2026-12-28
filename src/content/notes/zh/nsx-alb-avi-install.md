@@ -1,13 +1,13 @@
 ---
 title: NSX ALB（AVI）安裝步驟：Tanzu 的負載平衡先準備好
 description: 依序完成 Controller 叢集、Default-Cloud、VIP 網段、IPAM/DNS Profile、憑證與授權，讓 Supervisor 啟用時拿得到 VIP。
-date: 2026-05-07
+date: 2026-12-28
 series: tanzu
 order: 2
 tags: [NSX ALB, AVI, Tanzu, Load Balancer]
 ---
 
-vSphere with Tanzu 搭配 NSX ALB（舊稱 AVI）時，**AVI 必須在啟用 Supervisor 之前就設定好**。Supervisor 的 API VIP、TKC 的 `LoadBalancer` Service 都從這裡配發。以下是我在正式環境的安裝順序。
+vSphere with Tanzu 搭配 NSX ALB（舊稱 AVI）時，**AVI 必須在啟用 Supervisor 之前就設定好**。Supervisor 的 API VIP、TKC 的 `LoadBalancer` Service 都從這裡配發。以下依序整理安裝步驟。
 
 ## 事前規劃
 

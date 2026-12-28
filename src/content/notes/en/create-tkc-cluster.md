@@ -1,13 +1,13 @@
 ---
 title: "Creating a TKC: From vSphere Namespace to Cluster YAML"
 description: Create the namespace, set storage and permissions, find the available TKr, bake the Harbor CA into the Cluster YAML, then relax Pod Security after deployment.
-date: 2025-09-23
+date: 2026-12-28
 series: tanzu
 order: 3
 tags: [Tanzu, TKC, Cluster API, Pod Security, Harbor]
 ---
 
-My full workflow for creating a Tanzu Kubernetes Cluster (TKC), in three parts: **prepare vCenter → produce a correct YAML → open up permissions after deployment**.
+The full workflow for creating a Tanzu Kubernetes Cluster (TKC), in three parts: **prepare vCenter → produce a correct YAML → open up permissions after deployment**.
 
 ## 1. Create the vSphere Namespace in vCenter
 

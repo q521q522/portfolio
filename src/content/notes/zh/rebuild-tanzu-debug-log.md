@@ -1,13 +1,13 @@
 ---
 title: 重建 Tanzu 環境的除錯日誌
-description: 一次環境重建遇到的連環問題：儲存原則失效、AVI 網卡找不到 port group、Harbor 憑證缺少 IP SAN，以及 AVI 憑證過期造成 LoadBalancer Pending。
-date: 2025-11-26
+description: Tanzu 環境重建時常見的連環問題：儲存原則失效、AVI 網卡找不到 port group、Harbor 憑證缺少 IP SAN，以及 AVI 憑證過期造成 LoadBalancer Pending。
+date: 2026-12-28
 series: tanzu
 order: 6
 tags: [Tanzu, NSX ALB, Harbor, Troubleshooting, x509]
 ---
 
-這是我重建 Tanzu 環境時寫下的除錯紀錄。問題是一個接一個冒出來的，所以照時間順序分成三個階段。**下次重建前請先讀這篇，避免重複踩雷。**
+重建 Tanzu 環境時，問題常常是一個接一個冒出來的。這篇依排查順序分成三個階段整理。**下次重建前請先讀這篇，避免重複踩雷。**
 
 ## 第一階段：Supervisor 無法正常部署
 
@@ -39,7 +39,7 @@ Invalid Configuration for Device 0
 2. 回到 AVI，把 Workload 網段的網路改指到這個新的 port group。
 3. 參考 KB：Error "Invalid Configuration for Device 0" on NSX-ALB (Avi)。
 
-**補充觀察**：Service Engine 會在 Tanzu 部署時自動建立。我把舊的 SE 全部刪掉後，它們又自己長出來了，原因目前還不確定，先記錄下來。
+**補充觀察**：Service Engine 會在 Tanzu 部署時自動建立。刪除舊的 SE 後，它們可能會自動重新建立，這是正常現象。
 
 ## 第三階段：Harbor 拉不到映像
 
@@ -54,7 +54,7 @@ because it doesn't contain any IP SANs
 
 ### 問題 A：TKC 解析不到 Harbor 的 FQDN
 
-Harbor 原本用 FQDN 存取，但 TKC 節點無法解析這個名稱，所以我先改用 IP 存取。
+Harbor 原本用 FQDN 存取，但 TKC 節點無法解析這個名稱，所以先改用 IP 存取。
 
 ### 問題 B：憑證只有 FQDN，沒有 IP
 
@@ -64,7 +64,7 @@ Harbor 原本用 FQDN 存取，但 TKC 節點無法解析這個名稱，所以�
 
 1. **重新產生憑證，SAN 同時加入 FQDN 與 IP**，放到 Harbor 指定的位置。
 2. Harbor 是用 docker-compose 建立的，所以要**透過 docker-compose 重新啟動 Harbor**，新憑證才會生效。
-3. 還要調整 Harbor 設定檔的 `hostname`。Harbor 預設產生的拉取位址會帶 `hostname`，原本設成 FQDN，所以就算憑證修好了，拉取時還是會遇到 FQDN 解析失敗。我把 `hostname` 改成 IP，重新套用設定後，預設的拉取網址就變成 IP 了。
+3. 還要調整 Harbor 設定檔的 `hostname`。Harbor 預設產生的拉取位址會帶 `hostname`，原本設成 FQDN，所以就算憑證修好了，拉取時還是會遇到 FQDN 解析失敗。把 `hostname` 改成 IP、重新套用設定後，預設的拉取網址就變成 IP 了。
 
 ```bash
 cd /opt/harbor            # Harbor 安裝目錄

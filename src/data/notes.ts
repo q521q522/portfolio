@@ -5,8 +5,8 @@ import type { Lang } from '../i18n';
 export const series = {
   tanzu: {
     icon: 'layers',
-    name: { zh: 'vSphere with Tanzu 實戰', en: 'vSphere with Tanzu in practice' },
-    desc: { zh: '從 AVI、Supervisor 到 TKC：在企業內網建置與重建 Tanzu 的完整紀錄。', en: 'From AVI and the Supervisor to TKCs: building and rebuilding Tanzu on an enterprise network.' },
+    name: { zh: 'vSphere with Tanzu', en: 'vSphere with Tanzu' },
+    desc: { zh: '從 AVI、Supervisor 到 TKC：Tanzu 的架構、建置與除錯。', en: 'From AVI and the Supervisor to TKCs: Tanzu architecture, setup and troubleshooting.' },
   },
   harbor: {
     icon: 'database',
@@ -16,7 +16,7 @@ export const series = {
   container: {
     icon: 'server',
     name: { zh: '容器基礎', en: 'Container basics' },
-    desc: { zh: 'Docker 與 Compose 的日常指令，以及在企業內網使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a corporate proxy.' },
+    desc: { zh: 'Docker 與 Compose 的日常指令，以及在內網環境使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a proxy.' },
   },
   k8s: {
     icon: 'cpu',

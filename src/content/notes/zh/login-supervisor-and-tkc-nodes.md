@@ -1,7 +1,7 @@
 ---
 title: 登入 Supervisor 與 TKC 節點的三種方式
 description: 排錯時常需要進到節點裡看。整理 Supervisor Control Plane 的 root 登入，以及 TKC 節點用私鑰（推薦）或密碼登入的步驟。
-date: 2025-07-25
+date: 2026-12-28
 series: tanzu
 order: 4
 tags: [Tanzu, SSH, Troubleshooting]
@@ -63,7 +63,7 @@ kubectl get secret tkc-template-ssh-password -o jsonpath='{.data.ssh-passwordkey
 ssh vmware-system-user@<node-ip>
 ```
 
-> 我實測舊版 TKr 可以用密碼登入，新版常常登入不了，所以現在都改用私鑰。
+> 舊版 TKr 通常可以用密碼登入，新版則常常無法登入，建議一律改用私鑰。
 
 ## 該用哪一種？
 

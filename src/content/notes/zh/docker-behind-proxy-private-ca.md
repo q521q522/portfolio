@@ -1,13 +1,13 @@
 ---
-title: 企業內網的 Docker：Proxy、私有 CA 與第一個 Dockerfile
-description: 讓 Docker daemon 走公司 proxy、信任內部 CA 簽發的憑證，再用 Dockerfile 打包第一個映像並推到 Harbor。
-date: 2026-09-16
+title: 內網環境的 Docker：Proxy、私有 CA 與第一個 Dockerfile
+description: 讓 Docker daemon 走 proxy、信任內部 CA 簽發的憑證，再用 Dockerfile 打包第一個映像並推到 Harbor。
+date: 2026-12-28
 series: container
 order: 2
 tags: [Docker, Dockerfile, Proxy, Certificate]
 ---
 
-在企業內網使用 Docker，第一步通常不是寫 Dockerfile，而是先處理 **proxy** 和 **憑證**。
+在內網環境使用 Docker，第一步通常不是寫 Dockerfile，而是先處理 **proxy** 和 **憑證**。
 
 ## 讓 Docker daemon 走 proxy
 

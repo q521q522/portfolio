@@ -1,13 +1,13 @@
 ---
 title: Supervisor 安裝失敗的 6 種錯誤與解法
 description: 啟用 vSphere with Tanzu 時遇過的錯誤訊息、原因與處理方式：proxy、防火牆 port、系統 Pod 異常、離線映像，以及 Harbor 憑證。
-date: 2026-05-05
+date: 2026-12-28
 series: tanzu
 order: 5
 tags: [Tanzu, Supervisor, Troubleshooting, Proxy, Firewall]
 ---
 
-這篇整理我在不同時間安裝、重裝 Supervisor 時遇過的錯誤。每一則都寫成「錯誤訊息 → 原因 → 解法」，方便直接拿錯誤訊息搜尋。
+這篇整理安裝、重裝 Supervisor 時常見的錯誤。每一則都寫成「錯誤訊息 → 原因 → 解法」，方便直接拿錯誤訊息搜尋。
 
 ## 1. Supervisor Service 安裝逾時：`Client.Timeout exceeded`
 

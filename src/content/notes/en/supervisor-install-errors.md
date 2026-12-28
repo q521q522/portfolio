@@ -1,13 +1,13 @@
 ---
-title: Six Supervisor Install Errors and How I Fixed Them
-description: Errors I hit while enabling vSphere with Tanzu, with cause and fix — proxy, firewall ports, failing system Pods, offline images and Harbor certificates.
-date: 2026-05-05
+title: Six Supervisor Install Errors and How to Fix Them
+description: Common errors when enabling vSphere with Tanzu, with cause and fix — proxy, firewall ports, failing system Pods, offline images and Harbor certificates.
+date: 2026-12-28
 series: tanzu
 order: 5
 tags: [Tanzu, Supervisor, Troubleshooting, Proxy, Firewall]
 ---
 
-Errors from several Supervisor installs and reinstalls, each written as **message → cause → fix** so you can search by the error text.
+Common errors when installing or reinstalling the Supervisor, each written as **message → cause → fix** so you can search by the error text.
 
 ## 1. Supervisor Service install timeout: `Client.Timeout exceeded`
 

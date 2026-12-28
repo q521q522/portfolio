@@ -16,8 +16,8 @@ const zh = lang === 'zh';
       <h1>{zh ? '專案作品' : 'Projects'}</h1>
       <p class="lead">
         {zh
-          ? '我在工作中設計與實作的系統。為保護前雇主資訊，內容皆已去識別化，架構圖為重新繪製的示意圖。'
-          : 'Systems I designed and built at work. All details are de-identified to protect employer information; diagrams are redrawn for illustration.'}
+          ? '我設計與實作的系統案例。架構圖皆為重新繪製的示意圖，數字以概數呈現。'
+          : 'Systems I designed and built. Diagrams are redrawn illustrations and figures are rounded.'}
       </p>
       <div class="grid grid-2" style="margin-top:2rem">
         {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
