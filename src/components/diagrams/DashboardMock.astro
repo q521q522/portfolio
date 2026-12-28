@@ -34,6 +34,36 @@ const checks = zh
   : [['Interface status', 'UP / NORMAL'], ['Device reachability', 'REACHABLE'], ['Polling engine', 'ACTIVE']];
 const traffic = spark(40, 2.2);
 
+// 台灣輪廓（簡化示意）與據點燈號：點位以網格加抖動均勻分布，不代表實際據點位置或數量
+const outline: [number, number][] = [
+  [121.54, 25.3], [121.75, 25.16], [121.93, 25.01], [121.86, 24.9], [121.83, 24.78], [121.82, 24.66], [121.86, 24.56],
+  [121.83, 24.43], [121.74, 24.24], [121.64, 24.02], [121.58, 23.8], [121.51, 23.55], [121.44, 23.3], [121.36, 23.1],
+  [121.22, 22.88], [121.1, 22.7], [120.98, 22.52], [120.9, 22.32], [120.88, 22.1], [120.84, 21.9], [120.74, 21.95],
+  [120.7, 22.12], [120.62, 22.33], [120.45, 22.47], [120.29, 22.6], [120.24, 22.78], [120.15, 22.95], [120.06, 23.1],
+  [120.1, 23.3], [120.15, 23.47], [120.17, 23.64], [120.22, 23.8], [120.32, 23.97], [120.42, 24.12], [120.53, 24.28],
+  [120.6, 24.43], [120.72, 24.6], [120.86, 24.75], [120.94, 24.88], [121.03, 25.02], [121.2, 25.1], [121.4, 25.18],
+];
+const px = (lon: number) => (lon - 119.95) * 100;
+const py = (lat: number) => (25.42 - lat) * 110;
+const mapPath = outline.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ') + 'Z';
+const inside = (x: number, y: number) => {
+  let c = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, yi] = outline[i], [xj, yj] = outline[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+const sites: [number, number][] = [];
+for (let lat = 22.05; lat < 25.3; lat += 0.17) {
+  for (let lon = 120.1; lon < 121.95; lon += 0.17) {
+    const x = lon + (rnd() - 0.5) * 0.1, y = lat + (rnd() - 0.5) * 0.1;
+    // 中央山脈一帶較少，其餘均勻
+    const ridge = Math.abs(x - (120.75 + (y - 22.0) * 0.17)) < 0.22;
+    if (inside(x, y) && rnd() < (ridge ? 0.15 : 0.6)) sites.push([px(x), py(y)]);
+  }
+}
+
 // 服務：名稱與延遲皆為示意
 const services = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((k, i) => ({ n: zh ? `線上服務 ${k}` : `Service ${k}`, lat: [32, 28, 24, 15, 18, 10, 12][i], sp: spark(18) }));
 // WAF Session：示意資料，最後幾根超過門檻代表偵測到異常連線
@@ -98,7 +128,11 @@ const topSrc = [
         </div>
         <div class="panel sites">
           <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>
-          <div class="dotgrid">{Array.from({ length: 96 }, () => <i></i>)}</div>
+          <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
+            <path class="land" d={mapPath} />
+            {sites.map(([x, y]) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" />)}
+          </svg>
+          <span class="maplg"><i></i>{zh ? '設備正常' : 'Device up'}<em>{zh ? '點位為示意' : 'Illustrative positions'}</em></span>
         </div>
         <div class="panel checks">
           {checks.map(([a, b]) => (<div class="ck"><span>{a}</span><em>● {b}</em></div>))}
@@ -208,8 +242,12 @@ const topSrc = [
   /* 網路 */
   .branch { grid-template-columns: 1fr 1.2fr .9fr; align-items: start; }
   .left { display: grid; gap: .6rem; }
-  .dotgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
-  .dotgrid i { aspect-ratio: 1; border-radius: 50%; background: #4ade80; box-shadow: 0 0 5px rgba(74, 222, 128, .6); }
+  .twmap { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto; }
+  .twmap .land { fill: #1f2129; stroke: #3a3d4a; stroke-width: 1.2; stroke-linejoin: round; }
+  .twmap .site { fill: #4ade80; filter: drop-shadow(0 0 2px rgba(74, 222, 128, .8)); }
+  .maplg { display: flex; align-items: center; gap: .35rem; margin-top: .4rem; font-size: 10.5px; color: #9a9ba8; }
+  .maplg i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 4px rgba(74, 222, 128, .8); }
+  .maplg em { margin-left: auto; font-style: normal; opacity: .7; }
   .checks { display: grid; gap: .35rem; }
   .ck { display: flex; justify-content: space-between; border-left: 3px solid #22c55e; padding-left: .5rem; font-weight: 700; font-size: 11px; }
   .ck em { font-style: normal; color: #4ade80; font-size: 10px; }
