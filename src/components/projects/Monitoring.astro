@@ -52,9 +52,9 @@ const integrations = [
 const stack = ['RHEL', 'Kafka', 'Logstash', 'Elasticsearch', 'Grafana', 'Prometheus', 'Filebeat / Winlogbeat', 'Node Exporter', 'Process Exporter', 'Blackbox Exporter', 'MSSQL Exporter', 'Windows Exporter'];
 
 const results = [
-  { icon: 'server', v: '2,000+', l: zh ? '台設備納入健康監控' : 'devices under health checks' },
-  { icon: 'activity', v: '500+', l: zh ? '台網路設備' : 'network devices' },
-  { icon: 'search', v: '20+', l: zh ? '個線上服務持續探測' : 'online services probed' },
+  { icon: 'server', v: '1,000+', l: zh ? '台設備納入健康監控' : 'devices under health checks' },
+  { icon: 'activity', v: '100+', l: zh ? '台網路設備' : 'network devices' },
+  { icon: 'search', v: '10+', l: zh ? '個線上服務持續探測' : 'online services probed' },
   { icon: 'message', v: '24/7', l: zh ? '異常主動告警' : 'proactive alerting' },
 ] as const;
 ---
@@ -67,7 +67,7 @@ const results = [
       <h1>{p.title[lang]}</h1>
       <p class="lead">{p.summary[lang]}</p>
       <div class="meta">
-        <span><Icon name="server" size={16} /> {zh ? '金融機構・2,000+ 台設備' : 'Financial institution · 2,000+ devices'}</span>
+        <span><Icon name="server" size={16} /> {zh ? '金融機構・1,000+ 台設備' : 'Financial institution · 1,000+ devices'}</span>
         <span><Icon name="user" size={16} /> {zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
       </div>
       <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>

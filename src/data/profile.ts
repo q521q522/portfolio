@@ -15,14 +15,14 @@ export const profile = {
   },
 
   summary: {
-    zh: '10 年以上企業系統經驗，近 3 年深耕金融業基礎架構。專注於虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並符合金融業的資安與稽核要求。',
-    en: '10+ years in enterprise IT, the last 3 in banking infrastructure. I focus on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
+    zh: '10 年以上企業系統經驗，近年專注於基礎架構。熟悉虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並兼顧資安與稽核要求。',
+    en: '10+ years in enterprise IT, focused on infrastructure in recent years. I work on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
   },
 
   metrics: [
     { icon: 'clock', value: '10', label: { zh: '年企業系統經驗', en: 'years in enterprise IT' } },
-    { icon: 'server', value: '2,000', label: { zh: '台虛擬主機維運', en: 'VMs under management' } },
-    { icon: 'activity', value: '5,000', label: { zh: '台設備納管監控', en: 'devices under monitoring' } },
+    { icon: 'server', value: '1,000', label: { zh: '台虛擬主機維運', en: 'VMs under management' } },
+    { icon: 'activity', value: '1,000', label: { zh: '台設備納管監控', en: 'devices under monitoring' } },
     { icon: 'zap', value: '80%', label: { zh: '主機交付時間縮短', en: 'faster VM delivery' } },
   ],
 
@@ -98,15 +98,15 @@ export const profile = {
       color: '#a066ff',
       highlights: {
         zh: [
-          '維運 VMware / Hyper-V 平台（100+ 台實體機、2,000+ 台 VM），制定 OS 母版與資安基準',
+          '維運 VMware / Hyper-V 平台（100+ 台實體機、1,000+ 台 VM），制定 OS 母版與資安基準',
           '維運 VMware Tanzu、NSX ALB 與 Harbor 容器平台',
-          '獨立建置集中式監控與日誌平台，串接其他監控系統納管 5,000+ 台設備，並以即時通訊主動告警',
+          '獨立建置集中式監控與日誌平台，串接其他監控系統納管 1,000+ 台設備，並以即時通訊主動告警',
           '整合 Jira、Git、Jenkins、Ansible 打造主機交付自動化，部署時間縮短 80% 以上',
         ],
         en: [
-          'Run VMware / Hyper-V (100+ hosts, 2,000+ VMs); own golden images and security baselines',
+          'Run VMware / Hyper-V (100+ hosts, 1,000+ VMs); own golden images and security baselines',
           'Operate VMware Tanzu, NSX ALB and Harbor',
-          'Built a centralised monitoring & logging platform on my own, integrating existing monitoring systems to bring 5,000+ devices under one view, with chat alerting',
+          'Built a centralised monitoring & logging platform on my own, integrating existing monitoring systems to bring 1,000+ devices under one view, with chat alerting',
           'Automated VM delivery with Jira, Git, Jenkins and Ansible — over 80% faster',
         ],
       },

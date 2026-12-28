@@ -6,7 +6,7 @@ interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
 // 照片旁 4 個重點：簡短、直接（2026-12-28 與使用者確認的內容，不放公司名稱）
 const badges = [
-  { cls: "b1 left", icon: 'activity', v: zh ? '集中監控平台' : 'Unified monitoring', l: zh ? '一人建置・納管 5,000+ 台' : 'Built solo · 5,000+ devices' },
+  { cls: "b1 left", icon: 'activity', v: zh ? '集中監控平台' : 'Unified monitoring', l: zh ? '一人建置・納管 1,000+ 台' : 'Built solo · 1,000+ devices' },
   { cls: "b2 right", icon: 'layers', v: zh ? 'Kubernetes × 自動化' : 'Kubernetes × Automation', l: zh ? 'CKA・CKAD・RHCE・交付自動化' : 'CKA · CKAD · RHCE · delivery automation' },
   { cls: "b3 left", icon: 'cpu', v: zh ? 'AI 應用規劃' : 'AI application planning', l: zh ? 'iPAS 中級認證' : 'iPAS certified (Intermediate)' },
   { cls: "b4 right", icon: 'user', v: zh ? '產品經理出身' : 'Former Product Manager', l: zh ? '懂需求，也懂底層' : 'Business sense, deep tech' },

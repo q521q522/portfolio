@@ -13,9 +13,9 @@ export const projects = [
     },
     tags: ['Kafka', 'Logstash', 'Elasticsearch', 'Prometheus', 'Grafana', 'Filebeat', 'RHEL'],
     stats: [
-      { value: '2,000+', label: { zh: '台設備健康監控', en: 'devices health-checked' } },
-      { value: '500+', label: { zh: '台網路設備', en: 'network devices' } },
-      { value: '20+', label: { zh: '個線上服務探測', en: 'online services probed' } },
+      { value: '1,000+', label: { zh: '台設備健康監控', en: 'devices health-checked' } },
+      { value: '100+', label: { zh: '台網路設備', en: 'network devices' } },
+      { value: '10+', label: { zh: '個線上服務探測', en: 'online services probed' } },
     ],
     flow: [
       { icon: 'download', t: { zh: '收集', en: 'Collect' }, s: 'Beats · Exporter' },
@@ -37,7 +37,7 @@ export const projects = [
     tags: ['Jira', 'Jenkins', 'GitLab', 'Ansible', 'PowerCLI', 'VMware', 'Hyper-V'],
     stats: [
       { value: '80%+', label: { zh: '交付時間縮短', en: 'faster delivery' } },
-      { value: '300+', label: { zh: '張申請單', en: 'requests handled' } },
+      { value: '100+', label: { zh: '張申請單', en: 'requests handled' } },
       { value: '秒級', label: { zh: '單次執行時間', en: 'per run (seconds)' } },
     ],
     flow: [

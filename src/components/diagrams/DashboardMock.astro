@@ -69,16 +69,16 @@ const topSrc = [
             });
           })()}
         </svg>
-        <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>{total.toLocaleString('en-US')}</strong><span class="okt">● {zh ? '全數運作正常' : 'All healthy'}</span></div>
+        <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>1,000+</strong><span class="okt">● {zh ? '全數運作正常' : 'All healthy'}</span></div>
       </div>
       <div class="kpis">
-        <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>{total.toLocaleString('en-US')}</b></div>
-        <div><span>Up</span><b>{total.toLocaleString('en-US')}</b></div><div><span>Down</span><b class="z">0</b></div>
+        <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>1,000+</b></div>
+        <div><span>Up</span><b>1,000+</b></div><div><span>Down</span><b class="z">0</b></div>
       </div>
       <div class="groups">
         {groups.map((g, i) => (
           <div class="panel grp">
-            <div class="gh"><span>{g.n}</span><em>{g.v}</em></div>
+            <div class="gh"><span>{g.n}</span><em>100+</em></div>
             <div class="hc">{Array.from({ length: Math.round(g.v / 12) }, (_, k) => <i class={i === 1 && k < 2 ? 'w' : ''}></i>)}</div>
           </div>
         ))}
@@ -93,8 +93,8 @@ const topSrc = [
     <div class="body branch">
       <div class="left">
         <div class="kpis">
-          <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>500</b></div>
-          <div><span>Up</span><b>500</b></div><div><span>Down</span><b class="z">0</b></div>
+          <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>100+</b></div>
+          <div><span>Up</span><b>100+</b></div><div><span>Down</span><b class="z">0</b></div>
         </div>
         <div class="panel sites">
           <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>

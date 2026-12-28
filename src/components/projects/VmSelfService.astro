@@ -31,9 +31,9 @@ const actions = [
 
 const results = [
   { icon: 'zap', v: '80%+', l: zh ? '交付與異動作業時間縮短' : 'less time per request' },
-  { icon: 'file', v: '300+', l: zh ? '張申請單由平台自動完成' : 'requests completed automatically' },
+  { icon: 'file', v: '100+', l: zh ? '張申請單由平台自動完成' : 'requests completed automatically' },
   { icon: 'clock', v: zh ? '秒級' : 'Seconds', l: zh ? '快照／電源操作執行時間' : 'per snapshot / power run' },
-  { icon: 'branch', v: '370+', l: zh ? '次腳本版控提交' : 'commits to the script repo' },
+  { icon: 'branch', v: '100+', l: zh ? '次腳本版控提交' : 'commits to the script repo' },
 ] as const;
 ---
 
@@ -45,7 +45,7 @@ const results = [
       <h1>{p.title[lang]}</h1>
       <p class="lead">{p.summary[lang]}</p>
       <div class="meta">
-        <span><Icon name="server" size={16} /> {zh ? '金融機構・2,000+ 台 VM' : 'Financial institution · 2,000+ VMs'}</span>
+        <span><Icon name="server" size={16} /> {zh ? '金融機構・1,000+ 台 VM' : 'Financial institution · 1,000+ VMs'}</span>
         <span><Icon name="user" size={16} /> {zh ? '架構設計・流程整合・Pipeline 開發' : 'Architecture · integration · pipeline'}</span>
       </div>
       <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>
@@ -92,8 +92,8 @@ const results = [
         <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
         <p class="muted">
           {zh
-            ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合金融業稽核要求。'
-            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result — exactly what bank auditors ask for.'}
+            ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
+            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result — exactly what auditors ask for.'}
         </p>
       </div>
       <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>

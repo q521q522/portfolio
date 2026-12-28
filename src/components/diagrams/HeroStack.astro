@@ -3,9 +3,9 @@ import type { Lang } from '../../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
 const layers = [
-  { t: zh ? '服務與應用' : 'Services & Applications', s: zh ? '核心業務 · 內部系統' : 'Core banking · Internal apps', c: 'l4' },
+  { t: zh ? '服務與應用' : 'Services & Applications', s: zh ? '業務系統 · 內部系統' : 'Business systems · Internal apps', c: 'l4' },
   { t: 'Kubernetes', s: 'VMware Tanzu · Harbor · NSX ALB', c: 'l3' },
-  { t: zh ? '虛擬化平台' : 'Virtualization', s: 'VMware vSphere · Hyper-V · 2,000+ VMs', c: 'l2' },
+  { t: zh ? '虛擬化平台' : 'Virtualization', s: 'VMware vSphere · Hyper-V · 1,000+ VMs', c: 'l2' },
   { t: zh ? '實體基礎設施' : 'Physical infrastructure', s: zh ? '運算 · 儲存 · 網路' : 'Compute · Storage · Network', c: 'l1' },
 ];
 ---
