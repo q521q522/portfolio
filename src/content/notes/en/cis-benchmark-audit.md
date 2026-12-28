@@ -7,16 +7,16 @@ order: 4
 tags: [Kubernetes, CIS Benchmark, Security, Audit, Bash]
 ---
 
-For periodic configuration reviews, the commonly used CIS Kubernetes Benchmark items can be turned into two Bash scripts: run them, collect the CSVs, and the results serve as audit evidence and can be compared with the previous run.
+For periodic configuration reviews, the commonly used CIS Kubernetes Benchmark items can be turned into two Bash scripts, one cluster-level and one node-level: run them, collect the CSVs, and the results serve as audit evidence and can be compared with the previous run.
 
-## How the two scripts split the work
+## How the two levels split the work
 
-| Script | Runs on | CIS sections | Method |
+| Level | Runs on | CIS sections | Method |
 |---|---|---|---|
-| `k8s_cluster_audit.sh` | A jump host with kubectl access | 5: Policies | Queries RBAC, ServiceAccounts and NetworkPolicies with `kubectl` |
-| `k8s_node_audit.sh` | Every control-plane / worker node (root) | 1, 2, 3.2, 4 | File permissions and owners, component flags, kubelet config |
+| Cluster level | A jump host with kubectl access | 5: Policies | Queries RBAC, ServiceAccounts and NetworkPolicies with `kubectl` |
+| Node level | Every control-plane / worker node (root) | 1, 2, 3.2, 4 | File permissions and owners, component flags, kubelet config |
 
-The node script **detects** whether it runs on a control plane or a worker and only checks the relevant items.
+The node-level script can detect whether it runs on a control plane or a worker and only check the relevant items.
 
 ## What is checked
 
@@ -42,55 +42,17 @@ Each item gets one of four states:
 | `INFO` | Needs human judgement, e.g. roles with high-risk verbs listed for review |
 | `N/A` | The file doesn't exist on this node role |
 
-Results go to the screen and a CSV named with the cluster or host and a timestamp, e.g. `k8s_node_audit_<hostname>_<yyyymmdd_hhmmss>.csv`, filed by audit date.
 
-## Key techniques
+Results go to the screen and to a CSV named with the cluster or host and a timestamp, filed by audit date.
 
-**One result function** writes screen and CSV in a fixed format, which keeps consolidation easy.
+## Implementation notes
 
-```bash
-record_result() {
-  local id="$1" desc="$2" status="$3" detail="$4"
-  printf "[%-6s] %-8s | %-45s | %s\n" "$status" "$id" "$desc" "$detail"
-  echo "\"$id\",\"$desc\",\"$status\",\"$detail\"" >> "$REPORT_FILE"
-}
-```
+- **One result function**: every item goes through the same function that writes "ID, description, state, detail", so screen and CSV share one format that is easy to consolidate and diff.
+- **Compare permissions as octal**: for "no wider than 600", treat the value from `stat -c %a` and the limit as octal numbers rather than comparing strings.
+- **Read flags from the running process**: parse the real arguments of kube-apiserver, etcd and kubelet from `ps` — it reflects reality better than config files. kubelet settings may be on the command line or in `/var/lib/kubelet/config.yaml`, so check both.
+- **Missing files are N/A**: a worker has no control-plane config files; that is expected, not a FAIL.
 
-**Compare permissions as octal numbers** — "no wider than 600" means comparing actual and maximum as octal.
-
-```bash
-check_perm() {
-  local id="$1" desc="$2" file="$3" max_perm="$4"
-  [[ -e "$file" ]] || { record_result "$id" "$desc" "N/A" "file not found: $file"; return; }
-  local actual; actual=$(stat -c %a "$file")
-  if (( 8#$actual <= 8#$max_perm )); then
-    record_result "$id" "$desc" "PASS" "$file is $actual (required <= $max_perm)"
-  else
-    record_result "$id" "$desc" "FAIL" "$file is $actual (required <= $max_perm)"
-  fi
-}
-```
-
-**Read flags from the running process** — parse the real arguments from `ps`. kubelet settings may be on the command line or in `config.yaml`, so check both.
-
-```bash
-get_proc_arg() {   # usage: get_proc_arg "$APISERVER_CMD" "--anonymous-auth"
-  echo "$1" | grep -oE -- "$2=[^ ]+" | cut -d'=' -f2- | head -n 1
-}
-APISERVER_CMD=$(ps -ef | grep '[k]ube-apiserver' || true)
-```
-
-> `grep '[k]ube-apiserver'` keeps grep from matching its own process.
-
-## Running them
-
-```bash
-# cluster level: on the jump host, logged in to the target TKC
-bash k8s_cluster_audit.sh
-
-# node level: on each node (see "Three Ways to Log In")
-sudo bash k8s_node_audit.sh
-```
+> Community tools such as kube-bench already exist — run one first, then add your own custom checks on top.
 
 ## Practical advice
 

@@ -7,16 +7,17 @@ order: 4
 tags: [Kubernetes, CIS Benchmark, Security, Audit, Bash]
 ---
 
-需要定期做組態檢核時，可以把 CIS Kubernetes Benchmark 中常用的項目寫成兩支 Bash 腳本，每次檢核只要執行、收 CSV，結果可以直接當作稽核佐證，也能跟上一次的結果比對。
+需要定期做組態檢核時，可以把 CIS Kubernetes Benchmark 中常用的項目寫成叢集層與節點層兩支 Bash 腳本，每次檢核只要執行、收 CSV，結果可以直接當作稽核佐證，也能跟上一次的結果比對。
 
-## 兩支腳本的分工
 
-| 腳本 | 在哪裡執行 | 涵蓋章節 | 檢查方式 |
+## 兩層檢核的分工
+
+| 檢核層 | 在哪裡執行 | 涵蓋章節 | 檢查方式 |
 |---|---|---|---|
-| `k8s_cluster_audit.sh` | 有 kubectl 權限的跳板機 | 第 5 章：Policies | 用 `kubectl` 查詢 RBAC、ServiceAccount、NetworkPolicy |
-| `k8s_node_audit.sh` | 每一台 Control Plane／Worker（需要 root） | 第 1、2、3.2、4 章 | 檢查檔案權限與擁有者、元件啟動參數、kubelet 設定 |
+| 叢集層 | 有 kubectl 權限的跳板機 | 第 5 章：Policies | 用 `kubectl` 查詢 RBAC、ServiceAccount、NetworkPolicy |
+| 節點層 | 每一台 Control Plane／Worker（需要 root） | 第 1、2、3.2、4 章 | 檢查檔案權限與擁有者、元件啟動參數、kubelet 設定 |
 
-節點腳本會**自動偵測**目前是 Control Plane 還是 Worker，只檢查該角色相關的項目。
+節點層的腳本可以先判斷目前是 Control Plane 還是 Worker，只檢查該角色相關的項目。
 
 ## 檢核項目
 
@@ -42,55 +43,17 @@ tags: [Kubernetes, CIS Benchmark, Security, Audit, Bash]
 | `INFO` | 需要人工判斷，例如列出有高風險權限的 Role 供檢視 |
 | `N/A` | 這個角色的節點上沒有該檔案 |
 
-結果同時印在畫面上並寫入 CSV。檔名包含叢集或主機名稱與時間，例如 `k8s_node_audit_<hostname>_<yyyymmdd_hhmmss>.csv`，依檢核日期歸檔保存。
 
-## 關鍵寫法
+結果同時印在畫面上並寫入 CSV，檔名帶上叢集或主機名稱與時間，依檢核日期歸檔保存。
 
-**統一的結果紀錄函式**：畫面與 CSV 同時輸出，格式固定，後續好彙整。
+## 實作要點
 
-```bash
-record_result() {
-  local id="$1" desc="$2" status="$3" detail="$4"
-  printf "[%-6s] %-8s | %-45s | %s\n" "$status" "$id" "$desc" "$detail"
-  echo "\"$id\",\"$desc\",\"$status\",\"$detail\"" >> "$REPORT_FILE"
-}
-```
+- **統一的結果紀錄函式**：每個項目都透過同一個函式輸出「編號、說明、狀態、細節」，畫面與 CSV 格式一致，後續好彙整與比對。
+- **權限用八進位比較**：例如要求「不寬於 600」，就把 `stat -c %a` 取得的實際權限和上限都當成八進位數字比較，而不是比字串。
+- **從執行中的程序讀參數**：直接從 `ps` 解析 kube-apiserver、etcd、kubelet 實際的啟動參數，比讀設定檔更能反映真實狀態。kubelet 的設定可能寫在命令列，也可能寫在 `/var/lib/kubelet/config.yaml`，兩邊都要檢查。
+- **找不到檔案記為 N/A**：Worker 上沒有 Control Plane 的設定檔是正常的，不應該記成 FAIL。
 
-**權限檢查用八進位比較**：要求「不寬於 600」，就把實際權限和上限都當成八進位數字比較。
-
-```bash
-check_perm() {
-  local id="$1" desc="$2" file="$3" max_perm="$4"
-  [[ -e "$file" ]] || { record_result "$id" "$desc" "N/A" "檔案不存在: $file"; return; }
-  local actual; actual=$(stat -c %a "$file")
-  if (( 8#$actual <= 8#$max_perm )); then
-    record_result "$id" "$desc" "PASS" "$file 權限為 $actual (要求 <= $max_perm)"
-  else
-    record_result "$id" "$desc" "FAIL" "$file 權限為 $actual (要求 <= $max_perm)"
-  fi
-}
-```
-
-**從執行中的程序讀取參數**：直接從 `ps` 解析元件實際的啟動參數。kubelet 的設定可能寫在命令列，也可能寫在 `config.yaml`，所以兩邊都要檢查。
-
-```bash
-get_proc_arg() {   # 用法：get_proc_arg "$APISERVER_CMD" "--anonymous-auth"
-  echo "$1" | grep -oE -- "$2=[^ ]+" | cut -d'=' -f2- | head -n 1
-}
-APISERVER_CMD=$(ps -ef | grep '[k]ube-apiserver' || true)
-```
-
-> `grep '[k]ube-apiserver'` 的寫法可以避免 grep 自己的程序也被抓進來。
-
-## 執行方式
-
-```bash
-# 叢集層：在跳板機，已登入目標 TKC
-bash k8s_cluster_audit.sh
-
-# 節點層：登入每一台節點（方法見〈登入 Supervisor 與 TKC 節點〉）
-sudo bash k8s_node_audit.sh
-```
+> 社群也有現成工具，例如 kube-bench，可以先用它跑一次，再依自己的需求補上客製項目。
 
 ## 實務建議
 
