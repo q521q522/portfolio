@@ -27,12 +27,18 @@ const events = [
   { t: '09:22:38', h: 'VM-DB-02', m: zh ? '磁碟使用率偏高' : 'Disk usage high' },
 ];
 
-// 線路：名稱與使用率皆為示意
-const links = ['A', 'B', 'C', 'D', 'E', 'F'].map((k, i) => ({ n: zh ? `線路 ${k}` : `Link ${k}`, v: [42, 31, 12, 26, 35, 84][i] }));
+// 線路：名稱與使用率皆為示意（tx / rx 分開呈現）
+const mk = (prefix: string, keys: string[], tx: number[], rx: number[]) =>
+  keys.map((k, i) => ({ n: `${prefix} ${k}`, tx: tx[i], rx: rx[i] }));
+const backbone = mk(zh ? '骨幹線路' : 'Backbone', ['A', 'B', 'C', 'D', 'E', 'F'], [38, 28, 0.5, 7, 24, 94], [21, 0, 0.4, 20, 15, 8]);
+const siteLinks = mk(zh ? '據點線路' : 'Site link', ['01', '02', '03', '04', '05', '06'], [29, 0.5, 4, 39, 3, 5], [3, 0.8, 5, 8, 8, 2]);
+const linkSets = [
+  { h: zh ? '骨幹線路負載分析' : 'Backbone network load', rows: backbone, tr: spark(40, 2.4), top: zh ? '骨幹線路 F' : 'Backbone F' },
+  { h: zh ? '據點線路負載分析' : 'Site network load', rows: siteLinks, tr: spark(40, 1.6), top: zh ? '據點線路 04' : 'Site link 04' },
+];
 const checks = zh
   ? [['介面狀態', 'UP / NORMAL'], ['設備可達性', 'REACHABLE'], ['輪詢引擎', 'ACTIVE']]
   : [['Interface status', 'UP / NORMAL'], ['Device reachability', 'REACHABLE'], ['Polling engine', 'ACTIVE']];
-const traffic = spark(40, 2.2);
 
 // 台灣輪廓（簡化示意）與據點燈號：點位以網格加抖動均勻分布，不代表實際據點位置或數量
 const outline: [number, number][] = [
@@ -152,22 +158,36 @@ const topSrc = [
           {checks.map(([a, b]) => (<div class="ck"><span>{a}</span><em>● {b}</em></div>))}
         </div>
       </div>
-      <div class="panel links">
-        <span class="ptitle">{zh ? '線路負載' : 'Link load'}</span>
-        {links.map((l) => (
-          <div class="lk">
-            <span class="ln">{l.n}</span>
-            <span class="tr"><span class:list={['fl', { hot: l.v > 80 }]} style={`width:${l.v}%`}></span></span>
-            <span class:list={['pv', { hot: l.v > 80 }]}>{l.v.toFixed(1)}%</span>
+      <div class="nets">
+        {linkSets.map((set) => (
+          <div class="netsec">
+            <div class="sech">{set.h}</div>
+            <div class="netrow">
+              {(['tx', 'rx'] as const).map((dir) => (
+                <div class="panel links">
+                  {set.rows.map((l) => (
+                    <div class="lk">
+                      <span class="ln">{l.n}</span>
+                      <span class="tr"><span class:list={['fl', { hot: l[dir] > 80 }]} style={`width:${Math.max(l[dir], 1)}%`}></span></span>
+                      <span class:list={['pv', { hot: l[dir] > 80 }]}>{l[dir].toFixed(1)}%</span>
+                    </div>
+                  ))}
+                  <div class="lg2"><span class="g">— Note</span><span class="r2">— {dir}_percent</span></div>
+                </div>
+              ))}
+              <div class="panel chart">
+                <span class="ptitle">{set.top}</span>
+                <svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true">
+                  {[22, 44, 66].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
+                  <polyline class="pin" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${88 - v * 30}`).join(' ')} />
+                  <polyline class="pout" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${88 - v * 18}`).join(' ')} />
+                </svg>
+                <div class="axis"><span>12:00</span><span>18:00</span><span>00:00</span><span>06:00</span></div>
+                <div class="lg2"><span class="r2">— In</span><span class="pu">— Out</span></div>
+              </div>
+            </div>
           </div>
         ))}
-      </div>
-      <div class="panel chart">
-        <span class="ptitle">{zh ? '流量（In / Out）' : 'Traffic (in / out)'}</span>
-        <svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true">
-          <polyline class="pin" points={traffic.map((v, i) => `${(i / (traffic.length - 1)) * 200},${88 - v * 30}`).join(' ')} />
-          <polyline class="pout" points={traffic.map((v, i) => `${(i / (traffic.length - 1)) * 200},${88 - v * 18}`).join(' ')} />
-        </svg>
       </div>
     </div>
   )}
@@ -265,7 +285,17 @@ const topSrc = [
   .hn { color: #fff; font-weight: 700; }
 
   /* 網路 */
-  .branch { grid-template-columns: 1fr 1.2fr .9fr; align-items: start; }
+  .branch { grid-template-columns: minmax(220px, .62fr) 2fr; align-items: stretch; }
+  .nets { display: grid; gap: .7rem; }
+  .branch .kpis { gap: .3rem; padding: .55rem .6rem; }
+  .branch .kpis b { font-size: 1.05rem; }
+  .netsec { display: grid; gap: .5rem; }
+  .sech { background: linear-gradient(90deg, #1b1d24, #23263a 50%, #1b1d24); border: 1px solid #23242c; border-radius: 8px; padding: .45rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
+  .netrow { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: .5rem; }
+  .lg2 { display: flex; gap: .8rem; margin-top: .4rem; font-size: 10px; }
+  .lg2 .g { color: #6ee7b7; } .lg2 .r2 { color: #f87171; } .lg2 .pu { color: #c084fc; }
+  .gl { stroke: #262833; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .axis { display: flex; justify-content: space-between; font-size: 9.5px; color: #7d7e8a; margin-top: .2rem; }
   .left { display: grid; gap: .6rem; }
   .twmap { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto; }
   .twmap .land { fill: #1f2129; stroke: #3a3d4a; stroke-width: 1.2; stroke-linejoin: round; }
@@ -276,14 +306,15 @@ const topSrc = [
   .checks { display: grid; gap: .35rem; }
   .ck { display: flex; justify-content: space-between; border-left: 3px solid #22c55e; padding-left: .5rem; font-weight: 700; font-size: 11px; }
   .ck em { font-style: normal; color: #4ade80; font-size: 10px; }
-  .lk { display: grid; grid-template-columns: 1fr; gap: .2rem; margin-bottom: .5rem; position: relative; }
-  .lk .ln { color: #c8c9d3; font-size: 11px; }
+  .lk { display: grid; grid-template-columns: 1fr; gap: .15rem; margin-bottom: .42rem; position: relative; }
+  .lk .ln { color: #c8c9d3; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tr { display: block; height: 12px; background: #23242c; border-radius: 3px; overflow: hidden; margin-right: 3.2rem; }
   .fl { display: block; height: 100%; background: #6ee7b7; border-radius: 3px; }
   .fl.hot { background: linear-gradient(90deg, #6ee7b7, #f0abfc 60%, #f87171); }
   .pv { position: absolute; right: 0; bottom: -2px; color: #6ee7b7; font-weight: 700; font-size: 11px; }
   .pv.hot { color: #f87171; }
-  .chart svg { width: 100%; height: 150px; }
+  .chart { display: flex; flex-direction: column; }
+  .chart svg { width: 100%; flex: 1; min-height: 110px; }
   .pin, .pout { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .pin { stroke: #c084fc; } .pout { stroke: #f87171; opacity: .8; }
 
@@ -336,6 +367,10 @@ const topSrc = [
     .war { grid-template-columns: 1fr; grid-template-areas: 'donut' 'kpis' 'groups' 'feed'; }
     .groups { grid-template-columns: 1fr 1fr; }
     .branch, .service { grid-template-columns: 1fr; }
+    .netrow { grid-template-columns: 1fr 1fr; }
+    .netrow .chart { grid-column: 1 / -1; }
+    .netrow .chart svg { min-height: 90px; }
+    .netrow .lg2 { flex-wrap: wrap; gap: .4rem; }
     .ev { grid-template-columns: 64px 1fr; }
     .ev .tag { display: none; }
     .th, .tr2 { grid-template-columns: 30px minmax(60px, 1fr) 56px 96px 40px; }
