@@ -131,10 +131,10 @@ export const profile = {
       start: 2020.83, end: 2022.42,
       color: '#ff8f6b',
       highlights: {
-        zh: ['維運 CRM、AML 系統與關鍵批次；疫情期間調整遠端連線架構，確保客服不中斷'],
-        en: ['Ran CRM, AML and critical batch jobs; redesigned remote access during the pandemic with zero customer-service downtime'],
+        zh: ['維運 CRM、合規系統與關鍵批次；疫情期間調整遠端連線架構，確保客服不中斷'],
+        en: ['Ran CRM, compliance systems and critical batch jobs; redesigned remote access during the pandemic with zero customer-service downtime'],
       },
-      tech: ['CRM', 'AML', 'Networking'],
+      tech: ['CRM', 'Compliance', 'Networking'],
     },
     {
       company: { zh: '台灣微軟', en: 'Microsoft Taiwan' },
@@ -155,8 +155,8 @@ export const profile = {
       start: 2015.67, end: 2020.38,
       color: '#f5c84c',
       highlights: {
-        zh: ['為金融、電信業導入客服中心系統，負責平台、SQL Server 與 Web Server 建置整合'],
-        en: ['Delivered contact-centre platforms for banks and telcos — servers, SQL Server and web tier'],
+        zh: ['為企業客戶導入客服中心系統，負責平台、SQL Server 與 Web Server 建置整合'],
+        en: ['Delivered contact-centre platforms for enterprise clients — servers, SQL Server and web tier'],
       },
       tech: ['SQL Server', 'IIS / Web', 'Contact Center'],
     },
