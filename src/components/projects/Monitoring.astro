@@ -38,7 +38,7 @@ const exporters = [
 ];
 
 const dashboards = [
-  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依系統群組呈現健康狀態，下方即時列出虛擬化平台的異常事件。' : 'Every device grouped by system, with live virtualisation alerts underneath.' },
+  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依分類與子系統呈現健康狀態，每台設備一個燈號；外部服務端點顯示延遲走勢，下方即時列出虛擬化平台的異常事件。' : 'Every device shown by category and subsystem, one light per device; external endpoints show latency trends, with live virtualisation alerts underneath.' },
   { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '以地圖呈現各據點網路設備的燈號，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。' : 'A map lights up each site’s network devices, so an outage is visible at a glance, alongside link utilisation and traffic trends.' },
   { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數，憑證快到期會提前告警；同時監看 WAF Session，連線數一旦超過門檻就標示異常並告警，並列出來源與熱門 URL 排行，快速找出可疑連線。' : 'Health, live / average / peak latency and certificate days left for customer-facing services, with an early alert before a certificate expires; plus WAF session monitoring: when sessions cross the threshold the panel flags an anomaly, raises an alert and ranks sources and top URLs so suspicious connections stand out.' },
 ] as const;
