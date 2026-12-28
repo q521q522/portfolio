@@ -36,7 +36,15 @@ const traffic = spark(40, 2.2);
 
 // 服務：名稱與延遲皆為示意
 const services = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((k, i) => ({ n: zh ? `線上服務 ${k}` : `Service ${k}`, lat: [32, 28, 24, 15, 18, 10, 12][i], sp: spark(18) }));
-const sessions = spark(28, 0.6);
+// WAF Session：示意資料，最後幾根超過門檻代表偵測到異常連線
+const spikes = [0.78, 0.92, 0.84, 0.97, 0.88];
+const waf = Array.from({ length: 30 }, (_, i) => (i >= 25 ? spikes[i - 25] : 0.12 + i * 0.012 + rnd() * 0.08));
+const topSrc = [
+  { s: '9,8xx', ip: '203.0.113.47', org: 'ISP A', hot: true },
+  { s: '3,1xx', ip: '198.51.100.12', org: 'ISP B', hot: false },
+  { s: '2,2xx', ip: '203.0.113.8', org: 'ISP C', hot: false },
+  { s: '1,3xx', ip: '198.51.100.90', org: 'Mobile D', hot: false },
+];
 ---
 
 <div class="dash" aria-label={title}>
@@ -131,15 +139,26 @@ const sessions = spark(28, 0.6);
         ))}
       </div>
       <div class="right">
-        {[zh ? '連線數 A' : 'Sessions A', zh ? '連線數 B' : 'Sessions B'].map((k) => (
-          <div class="panel sess">
-            <span class="ptitle">{k}</span>
-            <div class="bars">
-              <span class="thr"></span>
-              {sessions.map((v, i) => <i style={`height:${(0.15 + v * 0.45 + i / 90) * 100}%`}></i>)}
-            </div>
+        <div class="panel sess">
+          <div class="sh">
+            <span class="ptitle">WAF Session History</span>
+            <span class="alert">● {zh ? '異常連線告警' : 'Anomaly alert'}</span>
           </div>
-        ))}
+          <div class="bars">
+            <span class="thr"><em>{zh ? '告警門檻' : 'Threshold'}</em></span>
+            {waf.map((h, i) => <i class:list={{ hot: h > 0.7 }} style={`height:${h * 100}%`}></i>)}
+          </div>
+          <div class="lg"><span class="g">■ Sessions</span><span class="r2">■ {zh ? '超過門檻' : 'Over threshold'}</span></div>
+        </div>
+        <div class="panel top">
+          <span class="ptitle">{zh ? 'WAF Session 來源排行' : 'Top sources by WAF sessions'}</span>
+          <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span></div>
+          {topSrc.map((r) => (
+            <div class:list={['tr3', { hot: r.hot }]}>
+              <span>{r.s}</span><span class="ip">{r.ip}</span><span>{r.org}{r.hot && <b class="flag">{zh ? '異常' : 'Anomaly'}</b>}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )}
@@ -222,7 +241,20 @@ const sessions = spark(28, 0.6);
   .right { display: grid; gap: .7rem; }
   .bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 110px; border-bottom: 1px solid #2b2c36; }
   .bars i { flex: 1; background: #a3e635; border-radius: 2px 2px 0 0; }
-  .thr { position: absolute; left: 0; right: 0; top: 30%; border-top: 1.5px dashed #f87171; }
+  .thr { position: absolute; left: 0; right: 0; top: 30%; border-top: 1.5px dashed #f87171; z-index: 1; }
+  .thr em { position: absolute; left: 0; top: -15px; font-style: normal; font-size: 10px; color: #f87171; }
+  .bars i.hot { background: #f87171; box-shadow: 0 0 8px rgba(248, 113, 113, .55); }
+  .sh { display: flex; align-items: center; justify-content: space-between; }
+  .sh .ptitle { margin-bottom: .5rem; }
+  .alert { font-size: 10.5px; font-weight: 700; color: #f87171; background: rgba(248, 113, 113, .12); border: 1px solid rgba(248, 113, 113, .4); border-radius: 999px; padding: .1rem .5rem; margin-bottom: .5rem; }
+  .lg { display: flex; gap: .8rem; margin-top: .45rem; font-size: 10.5px; color: #8b8c99; }
+  .lg .g { color: #a3e635; } .lg .r { color: #fb7185; } .lg .r2 { color: #f87171; }
+  .th3, .tr3 { display: grid; grid-template-columns: 70px 1fr 1fr; gap: .5rem; align-items: center; }
+  .th3 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
+  .tr3 { padding: .32rem .3rem; border-bottom: 1px solid #1e1f27; color: #f59e0b; }
+  .tr3 .ip { font-family: var(--mono, monospace); color: #d8d9e0; }
+  .tr3.hot { background: rgba(248, 113, 113, .1); border-radius: 6px; color: #f87171; }
+  .flag { margin-left: .4rem; font-size: 10px; color: #fff; background: #ef4444; border-radius: 4px; padding: 0 .3rem; }
 
   @media (max-width: 900px) {
     .war { grid-template-columns: 1fr; grid-template-areas: 'donut' 'kpis' 'groups' 'feed'; }
