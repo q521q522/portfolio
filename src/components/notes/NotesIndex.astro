@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import NoteCard from './NoteCard.astro';
+import { ui, type Lang } from '../../i18n';
+import { getNotes, series, seriesOrder } from '../../data/notes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const notes = await getNotes(lang);
+const groups = seriesOrder.map((k) => ({ k, s: series[k], items: notes.filter((n) => n.data.series === k) })).filter((g) => g.items.length);
+---
+
+<Base lang={lang} path="/notes" title={ui[lang].nav.notes}
+  description={zh ? '工作中整理的技術筆記：vSphere with Tanzu、Harbor、Docker 與 Kubernetes 維運實戰。' : 'Technical notes from the field: vSphere with Tanzu, Harbor, Docker and Kubernetes operations.'}>
+  <section class="hero-dark">
+    <div class="container head">
+      <span class="eyebrow">{zh ? '技術筆記' : 'Notes'}</span>
+      <h1 class="balance">{zh ? <>踩過的坑，<span class="grad-text">整理成筆記</span></> : <>Lessons from the field, <span class="grad-text">written down</span></>}</h1>
+      <p class="lead">
+        {zh
+          ? '在企業內網建置 vSphere with Tanzu、Harbor 與 Kubernetes 時累積的實戰紀錄。內容已去識別化，IP、網域與帳號皆為示意值。'
+          : 'Field notes from building vSphere with Tanzu, Harbor and Kubernetes on an enterprise network. Everything is de-identified — IPs, domains and accounts are placeholders.'}
+      </p>
+      <div class="filters" role="toolbar" aria-label={zh ? '依系列篩選' : 'Filter by series'}>
+        <button type="button" class="chip on" data-filter="all">{ui[lang].allNotes} <em>{notes.length}</em></button>
+        {groups.map((g) => (
+          <button type="button" class="chip" data-filter={g.k}><Icon name={g.s.icon} size={14} />{g.s.name[lang]} <em>{g.items.length}</em></button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {groups.map((g, i) => (
+    <section class:list={['section', 'grp', { alt: i % 2 === 1 }]} data-group={g.k}>
+      <div class="container">
+        <div class="gh">
+          <span class="icon-badge"><Icon name={g.s.icon} /></span>
+          <div>
+            <h2>{g.s.name[lang]}</h2>
+            <p class="muted">{g.s.desc[lang]}</p>
+          </div>
+        </div>
+        <div class="grid grid-3">{g.items.map((n) => <NoteCard note={n} lang={lang} />)}</div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.filters .chip');
+  const groups = document.querySelectorAll<HTMLElement>('.grp');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const f = c.dataset.filter;
+    chips.forEach((x) => x.classList.toggle('on', x === c));
+    groups.forEach((g) => { g.hidden = f !== 'all' && g.dataset.group !== f; });
+  }));
+</script>
+
+<style>
+  .balance { text-wrap: balance; }
+  .head { padding: 3rem 0 3rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; }
+  .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; }
+  .chip em { font-style: normal; font-family: var(--mono); font-size: .76rem; opacity: .8; }
+  .chip:hover { color: var(--text); }
+  .chip.on { color: #fff; background: var(--accent-soft); border-color: var(--accent); }
+  .gh { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.6rem; }
+  .gh h2 { margin: 0 0 .2rem; font-size: 1.5rem; }
+  .gh p { margin: 0; }
+</style>

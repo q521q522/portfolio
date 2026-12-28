@@ -1,0 +1,45 @@
+---
+import FlowStrip from './FlowStrip.astro';
+import { ui, url, type Lang } from '../i18n';
+import type { projects } from '../data/projects';
+
+interface Props { project: (typeof projects)[number]; lang: Lang }
+const { project: p, lang } = Astro.props;
+---
+
+<a class="card project" href={url(lang, `/projects/${p.slug}`)}>
+  <div class="visual">
+    <FlowStrip lang={lang} steps={p.flow} dark />
+  </div>
+  <div class="body">
+    <span class="eyebrow">{p.category}</span>
+    <h3>{p.title[lang]}</h3>
+    <p class="summary">{p.summary[lang]}</p>
+    <div class="stats">
+      {p.stats.map((s) => (
+        <div><span class="v">{s.value}</span><span class="l">{s.label[lang]}</span></div>
+      ))}
+    </div>
+    <ul class="tags">{p.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+    <span class="more">{ui[lang].viewProject} →</span>
+  </div>
+</a>
+
+<style>
+  .project { display: grid; grid-template-columns: 1fr; padding: 0; overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s; }
+  .project:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .visual {
+    padding: 2rem 1.5rem 1.6rem;
+    background:
+      radial-gradient(500px 200px at 90% 0%, rgba(127, 29, 255, .45), transparent 60%),
+      linear-gradient(135deg, #13131b, #1d1430);
+  }
+  .body { padding: 1.5rem; }
+  h3 { font-size: 1.35rem; }
+  .summary { color: var(--muted); }
+  .stats { display: flex; gap: 2rem; margin: .2rem 0 1rem; }
+  .stats div { display: flex; flex-direction: column; }
+  .v { font-weight: 800; color: var(--accent); font-size: 1.6rem; line-height: 1.1; }
+  .l { color: var(--muted); font-size: .85rem; }
+  .more { display: inline-block; margin-top: 1.2rem; color: var(--accent); font-weight: 600; }
+</style>

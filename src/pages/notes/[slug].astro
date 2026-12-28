@@ -1,0 +1,12 @@
+---
+import NotePost from '../../components/notes/NotePost.astro';
+import { getNotes } from '../../data/notes';
+
+export async function getStaticPaths() {
+  const notes = await getNotes('zh');
+  return notes.map((note) => ({ params: { slug: note.slug }, props: { note } }));
+}
+const { note } = Astro.props;
+---
+
+<NotePost lang="zh" note={note} />

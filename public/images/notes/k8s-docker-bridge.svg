@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3a3b5"/></marker></defs>
+  <rect width="980" height="400" fill="#15151d"/>
+  <rect x="30" y="24" width="920" height="300" rx="16" fill="none" stroke="#2b2b38" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="50" y="50" fill="#a3a3b5" font-size="13" font-weight="700" letter-spacing="1">DOCKER HOST</text>
+  <!-- containers -->
+  <g font-size="13">
+    <rect x="90" y="66" width="150" height="54" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="165" y="90" fill="#f3f3f7" font-weight="700" text-anchor="middle">container A</text><text x="165" y="108" fill="#a3a3b5" font-size="11.5" text-anchor="middle">eth0 · 172.17.x.2</text>
+    <rect x="270" y="66" width="150" height="54" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="345" y="90" fill="#f3f3f7" font-weight="700" text-anchor="middle">container B</text><text x="345" y="108" fill="#a3a3b5" font-size="11.5" text-anchor="middle">eth0 · 172.17.x.3</text>
+    <rect x="450" y="66" width="150" height="54" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="525" y="90" fill="#f3f3f7" font-weight="700" text-anchor="middle">container C</text><text x="525" y="108" fill="#a3a3b5" font-size="11.5" text-anchor="middle">eth0 · 172.17.x.4</text>
+  </g>
+  <g stroke="#e07a98" stroke-width="1.6" stroke-dasharray="4 3"><path d="M165,120 V170"/><path d="M345,120 V170"/><path d="M525,120 V170"/></g>
+  <text x="175" y="150" fill="#e07a98" font-size="11">veth pair</text>
+  <!-- docker0 -->
+  <rect x="70" y="170" width="550" height="62" rx="12" fill="#2a1d3d" stroke="#a066ff" stroke-width="2"/>
+  <text x="345" y="196" fill="#f3f3f7" font-size="15" font-weight="700" text-anchor="middle">docker0 (Linux bridge) · 172.17.x.x</text>
+  <text x="345" y="217" fill="#a3a3b5" font-size="12" text-anchor="middle">default bridge network · ports vethXXXX</text>
+  <!-- custom bridge -->
+  <rect x="660" y="170" width="250" height="62" rx="12" fill="#1d1d27" stroke="#2b2b38" stroke-width="1.5"/>
+  <text x="785" y="196" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">br-xxxxxxxx</text>
+  <text x="785" y="217" fill="#a3a3b5" font-size="12" text-anchor="middle">user-defined / compose network</text>
+  <!-- host nic -->
+  <rect x="380" y="290" width="220" height="60" rx="12" fill="#1d1d27" stroke="#e07a98" stroke-width="1.8"/>
+  <text x="490" y="316" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">ens192 (host NIC)</text>
+  <text x="490" y="336" fill="#a3a3b5" font-size="12" text-anchor="middle">corporate network</text>
+  <path d="M345,232 C345,270 420,270 440,288" stroke="#a3a3b5" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M785,232 C785,270 600,270 560,288" stroke="#a3a3b5" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <text x="330" y="268" fill="#a3a3b5" font-size="12">NAT (iptables MASQUERADE)</text>
+  <text x="660" y="268" fill="#a3a3b5" font-size="12">NAT</text>
+  <text x="490" y="385" fill="#a3a3b5" font-size="12" text-anchor="middle">If a bridge subnet overlaps a real corporate subnet, the host routes that traffic into the bridge instead of out of ens192.</text>
+</svg>

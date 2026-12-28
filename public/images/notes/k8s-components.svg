@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3a3b5"/></marker></defs>
+  <rect width="980" height="470" fill="#15151d"/>
+  <!-- control plane -->
+  <rect x="150" y="30" width="400" height="300" rx="16" fill="#1a1424" stroke="#a066ff" stroke-width="1.6"/>
+  <text x="170" y="56" fill="#a066ff" font-size="13" font-weight="700" letter-spacing="1">CONTROL PLANE</text>
+  <rect x="190" y="74" width="140" height="48" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="260" y="103" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">etcd</text>
+  <rect x="370" y="74" width="150" height="48" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="445" y="103" fill="#f3f3f7" font-size="13.5" font-weight="700" text-anchor="middle">cloud-controller</text>
+  <rect x="265" y="160" width="180" height="56" rx="12" fill="#2a1d3d" stroke="#a066ff" stroke-width="2"/><text x="355" y="194" fill="#f3f3f7" font-size="15" font-weight="700" text-anchor="middle">kube-apiserver</text>
+  <rect x="190" y="256" width="140" height="48" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="260" y="285" fill="#f3f3f7" font-size="13.5" font-weight="700" text-anchor="middle">kube-scheduler</text>
+  <rect x="370" y="256" width="150" height="48" rx="10" fill="#1d1d27" stroke="#2b2b38"/><text x="445" y="279" fill="#f3f3f7" font-size="13" font-weight="700" text-anchor="middle">kube-controller-</text><text x="445" y="295" fill="#f3f3f7" font-size="13" font-weight="700" text-anchor="middle">manager</text>
+  <path d="M300,158 L270,124" stroke="#a3a3b5" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M410,158 L440,124" stroke="#a3a3b5" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M270,254 L310,218" stroke="#a3a3b5" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M440,254 L400,218" stroke="#a3a3b5" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <!-- admin -->
+  <circle cx="70" cy="170" r="26" fill="#2a1d3d" stroke="#a066ff"/><text x="70" y="175" fill="#f3f3f7" font-size="12" text-anchor="middle">admin</text>
+  <text x="70" y="218" fill="#a3a3b5" font-size="11.5" text-anchor="middle">kubectl</text>
+  <text x="70" y="234" fill="#a3a3b5" font-size="11" text-anchor="middle">~/.kube/config</text>
+  <path d="M96,180 H263" stroke="#a066ff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <!-- worker -->
+  <rect x="640" y="110" width="200" height="220" rx="16" fill="#1d1d27" stroke="#e07a98" stroke-width="1.6"/>
+  <text x="660" y="136" fill="#e07a98" font-size="13" font-weight="700" letter-spacing="1">WORKER NODE</text>
+  <rect x="660" y="150" width="160" height="50" rx="10" fill="#2a1d3d"/><text x="740" y="172" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">kubelet</text><text x="740" y="190" fill="#a3a3b5" font-size="11" text-anchor="middle">systemd service</text>
+  <rect x="660" y="210" width="160" height="44" rx="10" fill="#2a1d3d"/><text x="740" y="237" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">kube-proxy</text>
+  <rect x="660" y="264" width="160" height="44" rx="10" fill="#2a1d3d"/><text x="740" y="291" fill="#f3f3f7" font-size="14" font-weight="700" text-anchor="middle">CRI (containerd)</text>
+  <path d="M447,188 H658" stroke="#e07a98" stroke-width="1.6" fill="none" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="552" y="180" fill="#a3a3b5" font-size="11.5" text-anchor="middle">:6443</text>
+  <circle cx="930" cy="232" r="24" fill="#2a1d3d" stroke="#e07a98"/><text x="930" y="236" fill="#f3f3f7" font-size="11" text-anchor="middle">user</text>
+  <path d="M904,232 H822" stroke="#e07a98" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <!-- files -->
+  <rect x="150" y="350" width="400" height="100" rx="12" fill="none" stroke="#2b2b38" stroke-dasharray="5 4"/>
+  <text x="166" y="372" fill="#a3a3b5" font-size="12" font-weight="700">CONTROL PLANE FILES</text>
+  <text x="166" y="394" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/etc/kubernetes/manifests/   (static pods)</text>
+  <text x="166" y="413" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/etc/kubernetes/pki/         (certs, keys)</text>
+  <text x="166" y="432" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/etc/kubernetes/{admin,scheduler,controller-manager}.conf</text>
+  <rect x="600" y="350" width="280" height="100" rx="12" fill="none" stroke="#2b2b38" stroke-dasharray="5 4"/>
+  <text x="616" y="372" fill="#a3a3b5" font-size="12" font-weight="700">NODE FILES</text>
+  <text x="616" y="394" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/var/lib/kubelet/config.yaml</text>
+  <text x="616" y="413" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/etc/kubernetes/kubelet.conf</text>
+  <text x="616" y="432" fill="#e9c2ff" font-size="12" font-family="Consolas, monospace">/etc/kubernetes/pki/ca.crt</text>
+</svg>

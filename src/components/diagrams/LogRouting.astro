@@ -1,0 +1,51 @@
+---
+// 日誌分流：來源 → Kafka Topic → Logstash Pipeline → Elasticsearch Data Stream
+// 名稱皆為示意，非實際命名
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const zh = Astro.props.lang === 'zh';
+const cols = zh
+  ? ['日誌來源', 'Kafka Topic', 'Logstash Pipeline', 'Data Stream']
+  : ['Source', 'Kafka topic', 'Logstash pipeline', 'Data stream'];
+const rows = [
+  { src: zh ? 'Windows 主機' : 'Windows hosts', sub: 'IIS · Event Log', topic: 'topic-windows', pipe: 'pipeline-windows', ds: 'logs-windows-*' },
+  { src: 'MSSQL', sub: zh ? '錯誤・排程作業' : 'Errors · agent jobs', topic: 'topic-database', pipe: 'pipeline-database', ds: 'logs-database-*' },
+  { src: zh ? 'Linux 主機' : 'Linux hosts', sub: zh ? '系統・排程' : 'System · scheduled jobs', topic: 'topic-linux', pipe: 'pipeline-linux', ds: 'logs-linux-*' },
+  { src: zh ? '網路設備' : 'Network devices', sub: 'Syslog', topic: 'topic-network', pipe: 'pipeline-network', ds: 'logs-network-*' },
+];
+---
+
+<div class="routing" role="table" aria-label={zh ? '日誌分流對照' : 'Log routing map'}>
+  <div class="row head" role="row">{cols.map((c) => <div role="columnheader">{c}</div>)}</div>
+  {rows.map((r) => (
+    <div class="row" role="row">
+      <div class="cell src" role="cell"><strong>{r.src}</strong><span>{r.sub}</span></div>
+      <div class="cell code t" role="cell">{r.topic}</div>
+      <div class="cell code p" role="cell">{r.pipe}</div>
+      <div class="cell code d" role="cell">{r.ds}</div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .routing { display: grid; gap: .55rem; }
+  .row { display: grid; grid-template-columns: 1.05fr 1fr 1fr 1.25fr; gap: 1.6rem; align-items: center; }
+  .head div { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .cell { position: relative; padding: .6rem .8rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); min-width: 0; }
+  .cell:not(.d)::after {
+    content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%);
+    color: var(--accent-2); font-weight: 700; font-family: var(--font); font-size: 1rem;
+  }
+  .src strong { display: block; font-size: .95rem; }
+  .src span { color: var(--muted); font-size: .78rem; }
+  .code { font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; }
+  .t { border-color: rgba(224, 122, 152, .45); }
+  .p { border-color: rgba(160, 102, 255, .45); }
+  .d { border-color: rgba(255, 233, 77, .4); }
+  @media (max-width: 760px) {
+    .head { display: none; }
+    .row { grid-template-columns: 1fr; gap: .35rem; padding: .8rem; border: 1px solid var(--border); border-radius: 12px; }
+    .cell:not(.d)::after { content: '↓'; right: auto; left: 1rem; top: auto; bottom: -.95rem; transform: none; z-index: 1; }
+    .row { gap: .9rem; }
+  }
+</style>

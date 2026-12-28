@@ -1,0 +1,44 @@
+---
+import type { Lang } from '../../i18n';
+import { profile } from '../../data/profile';
+interface Props { lang: Lang; now?: number }
+const { lang, now = 2027.0 } = Astro.props;
+const zh = lang === 'zh';
+
+const x0 = 2015, x1 = 2027;
+const left = 190, right = 940, top = 40, rowH = 44;
+const sx = (y: number) => left + ((y - x0) / (x1 - x0)) * (right - left);
+const jobs = [...profile.experience].reverse(); // 由舊到新
+const years = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
+const h = top + jobs.length * rowH + 30;
+---
+
+<svg viewBox={`0 0 960 ${h}`} class="tl" role="img" aria-label={zh ? '職涯時間軸' : 'Career timeline'}>
+  {years.map((y) => (
+    <g>
+      <line x1={sx(y)} x2={sx(y)} y1={top - 10} y2={h - 26} class="grid" />
+      <text x={sx(y)} y={top - 18} text-anchor="middle" class="yr">{y}</text>
+    </g>
+  ))}
+  {jobs.map((j, i) => {
+    const y = top + i * rowH;
+    const s = sx(j.start), e = sx(j.end ?? now);
+    return (
+      <g>
+        <text x={left - 14} y={y + 24} text-anchor="end" class="co">{j.company[lang]}</text>
+        <rect x={s} y={y + 8} width={Math.max(e - s, 8)} height="24" rx="6" fill={j.color} />
+        {j.end === null && <rect x={e - 2} y={y + 8} width="14" height="24" rx="6" fill={j.color} opacity=".35" />}
+      </g>
+    );
+  })}
+  <text x={sx(2023.42) + 10} y={top + (jobs.length - 1) * rowH + 25} class="in">{zh ? '金融業基礎架構' : 'Banking infrastructure'}</text>
+  <text x={sx(2015.67) + 10} y={top + 25} class="in">{zh ? '客服中心系統平台' : 'Contact-centre platforms'}</text>
+</svg>
+
+<style>
+  .tl { width: 100%; height: auto; font-family: var(--font); }
+  .grid { stroke: var(--border); stroke-width: 1; }
+  .yr { fill: var(--muted); font-size: 12px; }
+  .co { fill: var(--text); font-size: 13.5px; font-weight: 600; }
+  .in { fill: #fff; font-size: 12px; font-weight: 600; }
+</style>

@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import CertBadges from './CertBadges.astro';
+import Icon from './Icon.astro';
+import CareerTimeline from './diagrams/CareerTimeline.astro';
+import { profile } from '../data/profile';
+import { ui, asset, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+---
+
+<Base lang={lang} path="/about" title={ui[lang].nav.about}>
+  <section class="hero-dark">
+    <div class="container head">
+      <div class="avatar">
+        <img src={asset('images/profile.webp')} alt={zh ? `${profile.name.zh} 的大頭照` : `Portrait of ${profile.name.en}`} width="640" height="853" />
+      </div>
+      <div>
+        <span class="eyebrow">{zh ? '關於我' : 'About me'}</span>
+        <h1>{zh ? <>{profile.name.zh}<span class="en-name">{profile.name.en}</span></> : <span class="grad-text">{profile.name.en}</span>}</h1>
+        <p class="role">{profile.title[lang]}</p>
+        <p class="lead">{profile.summary[lang]}</p>
+        <a class="btn" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '職涯軌跡' : 'Career path'}</span>
+      <h2>{zh ? '十年，從客服平台到金融基礎架構' : 'A decade: from contact-centre platforms to banking infrastructure'}</h2>
+      <figure class="figure card"><CareerTimeline lang={lang} /></figure>
+
+      <ol class="jobs">
+        {profile.experience.map((job) => (
+          <li class="card" style={`--c:${job.color}`}>
+            <div class="job-head">
+              <div>
+                <h3>{job.company[lang]}{zh && <span class="co-en">{job.company.en}</span>}</h3>
+                <p class="job-role">{job.role[lang]}</p>
+              </div>
+              <span class="when">{job.period[lang]}</span>
+            </div>
+            <ul class="hl">
+              {job.highlights[lang].map((h) => <li>{h}</li>)}
+            </ul>
+            <ul class="tags">{job.tech.map((x) => <li class="tag">{x}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
+      <h2>{zh ? '證照' : 'Certifications'}</h2>
+      <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
+
+      <div class="card edu">
+        <span class="icon-badge lg"><Icon name="graduation" size={26} /></span>
+        <div>
+          <h3>{profile.education.school[lang]}</h3>
+          <p>{profile.education.degree[lang]} · {profile.education.period}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '技術棧' : 'Toolbox'}</span>
+      <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
+      <div class="skills">
+        {profile.skills.map((s) => (
+          <div class="row">
+            <div class="g">{s.group[lang]}</div>
+            <ul class="tags">{s.items.map((i) => <li class="tag">{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding: 4rem 0 4.5rem; display: grid; grid-template-columns: 260px 1fr; gap: 3rem; align-items: center; }
+  .avatar {
+    width: 260px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--grad);
+    box-shadow: 0 0 0 6px rgba(127, 29, 255, .18), 0 0 70px rgba(127, 29, 255, .55);
+  }
+  .avatar img { width: 100%; height: auto; display: block; margin-top: 8%; }
+  @media (max-width: 760px) { .head { grid-template-columns: 1fr; gap: 1.5rem; } .avatar { width: 180px; } }
+  .en-name { color: #a3a3b5; font-weight: 600; font-size: .55em; margin-left: .5em; }
+  .role { color: #c9a6ff; font-weight: 600; margin-bottom: 1rem; }
+  .head .lead { margin-bottom: 1.6rem; }
+
+  .jobs { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .jobs > li { border-left: 5px solid var(--c); }
+  .job-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+  .job-head h3 { margin-bottom: .2rem; }
+  .co-en { color: var(--muted); font-weight: 500; font-size: .82rem; margin-left: .6rem; }
+  .job-role { color: var(--c); font-weight: 600; margin: 0; }
+  .when { color: var(--muted); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+  .hl { margin: .8rem 0 1rem; padding-left: 1.1rem; }
+  .hl li { margin: .3rem 0; }
+
+  .edu { display: flex; gap: 1.2rem; align-items: center; margin-top: 1.5rem; }
+  .edu h3 { margin: 0 0 .2rem; }
+  .edu p { margin: 0; color: var(--muted); }
+
+  .skills { margin-top: 1.2rem; }
+  .row { display: grid; grid-template-columns: 230px 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); align-items: center; }
+  .g { font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .row { grid-template-columns: 1fr; gap: .4rem; }
+    .job-head { flex-direction: column; gap: .2rem; }
+  }
+</style>

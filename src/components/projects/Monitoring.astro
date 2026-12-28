@@ -1,0 +1,265 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import FlowStrip from '../FlowStrip.astro';
+import MonArchitecture from '../diagrams/MonArchitecture.astro';
+import LogRouting from '../diagrams/LogRouting.astro';
+import IlmLifecycle from '../diagrams/IlmLifecycle.astro';
+import DashboardMock from '../diagrams/DashboardMock.astro';
+import { projects } from '../../data/projects';
+import { ui, url, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const p = projects.find((x) => x.slug === 'monitoring-platform')!;
+
+const goals = [
+  { icon: 'search', t: zh ? '集中查詢' : 'One place to look', d: zh ? '所有主機的日誌與指標集中在同一個平台，不用再逐台登入查找。' : 'Logs and metrics from every host in one platform — no more logging into servers one by one.' },
+  { icon: 'layers', t: zh ? '高可用、扛得住尖峰' : 'Highly available', d: zh ? 'Kafka、Logstash、Elasticsearch 皆以多節點叢集部署；Kafka 吸收尖峰流量，下游維護也不掉資料。' : 'Kafka, Logstash and Elasticsearch all run as multi-node clusters; Kafka absorbs bursts so downstream maintenance loses nothing.' },
+  { icon: 'message', t: zh ? '主動告警' : 'Proactive alerting', d: zh ? '異常由 Grafana 主動推送 Email 與即時通訊，不靠人工巡檢發現。' : 'Grafana pushes anomalies to email and chat instead of waiting for someone to notice.' },
+  { icon: 'refresh', t: zh ? '好維運、好擴充' : 'Easy to run and extend', d: zh ? '新增日誌來源只要加一組 Topic 與 Pipeline；資料保存與清理全自動。' : 'A new log source is one topic plus one pipeline; retention and clean-up run themselves.' },
+] as const;
+
+const sources = [
+  { os: 'Windows', ap: 'IIS', d: zh ? '網頁存取日誌' : 'Web access log', c: 'Filebeat' },
+  { os: 'Windows', ap: 'MSSQL', d: zh ? '資料庫錯誤與排程作業日誌' : 'Database error and agent job logs', c: 'Filebeat' },
+  { os: 'Windows', ap: 'Event Log', d: zh ? '應用程式與系統事件' : 'Application & system events', c: 'Winlogbeat' },
+  { os: 'Linux', ap: 'OS', d: zh ? '系統、服務與排程日誌' : 'System, service and scheduled-job logs', c: 'Filebeat' },
+  { os: zh ? '可擴充' : 'Optional', ap: zh ? '資安稽核' : 'Security', d: zh ? '登入、帳號變更、權限提升' : 'Logons, account changes, privilege use', c: 'Beats' },
+];
+
+const exporters = [
+  { n: 'Node Exporter', d: zh ? 'Linux 主機資源' : 'Linux host resources' },
+  { n: 'Process Exporter', d: zh ? '關鍵程序存活' : 'Key process liveness' },
+  { n: 'Windows Exporter', d: zh ? 'Windows 主機與服務' : 'Windows hosts & services' },
+  { n: 'MSSQL Exporter', d: zh ? '資料庫效能' : 'Database performance' },
+  { n: 'Blackbox Exporter', d: zh ? '線上服務 HTTPS 探測' : 'HTTPS probes of online services' },
+];
+
+const dashboards = [
+  { v: 'war', t: zh ? '全行戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依系統群組呈現健康狀態，下方即時列出虛擬化平台的異常事件。' : 'Every device grouped by system, with live virtualisation alerts underneath.' },
+  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '網路設備的可達性，加上各線路的使用率與流量趨勢。' : 'Network device reachability plus link utilisation and traffic trends.' },
+  { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度與延遲，搭配連線數趨勢。' : 'Health and latency of customer-facing services alongside session trends.' },
+] as const;
+
+const integrations = [
+  { icon: 'lock', t: zh ? 'AD 帳號登入' : 'AD sign-in', d: zh ? 'Grafana 串接 AD，沿用既有帳號與群組權限。' : 'Grafana signs in against AD, reusing existing accounts and groups.' },
+  { icon: 'message', t: zh ? 'Email 告警' : 'Email alerts', d: zh ? '透過郵件伺服器寄送告警通知。' : 'Alerts delivered by email.' },
+  { icon: 'zap', t: zh ? '即時通訊告警' : 'Chat alerts', d: zh ? '串接即時通訊平台，值班人員第一時間收到通知。' : 'Pushed to chat so on-call staff hear first.' },
+] as const;
+
+const stack = ['RHEL', 'Kafka', 'Logstash', 'Elasticsearch', 'Grafana', 'Prometheus', 'Filebeat / Winlogbeat', 'Node Exporter', 'Process Exporter', 'Blackbox Exporter', 'MSSQL Exporter', 'Windows Exporter'];
+
+const results = [
+  { icon: 'server', v: '2,000+', l: zh ? '台設備納入健康監控' : 'devices under health checks' },
+  { icon: 'activity', v: '500+', l: zh ? '台網路設備' : 'network devices' },
+  { icon: 'search', v: '20+', l: zh ? '個線上服務持續探測' : 'online services probed' },
+  { icon: 'message', v: '24/7', l: zh ? '異常主動告警' : 'proactive alerting' },
+] as const;
+---
+
+<Base lang={lang} path="/projects/monitoring-platform" title={p.title[lang]} description={p.summary[lang]}>
+  <section class="hero-dark">
+    <div class="container head">
+      <a class="back" href={url(lang, '/projects')}>{ui[lang].backToProjects}</a>
+      <span class="eyebrow">{p.category} · {zh ? '專案案例' : 'Case study'}</span>
+      <h1>{p.title[lang]}</h1>
+      <p class="lead">{p.summary[lang]}</p>
+      <div class="meta">
+        <span><Icon name="server" size={16} /> {zh ? '金融機構・2,000+ 台設備' : 'Financial institution · 2,000+ devices'}</span>
+        <span><Icon name="user" size={16} /> {zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
+      </div>
+      <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>
+    </div>
+  </section>
+
+  <!-- 設計目標 -->
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '設計目標' : 'Goals'}</span>
+      <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
+      <div class="grid grid-4" style="margin-top:1.5rem">
+        {goals.map((g) => (
+          <div class="card goal">
+            <span class="icon-badge"><Icon name={g.icon} /></span>
+            <h3>{g.t}</h3>
+            <p class="muted">{g.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 架構 -->
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
+      <h2>{zh ? '兩條管線：日誌主動推送、指標定期抓取' : 'Two pipelines: logs are pushed, metrics are scraped'}</h2>
+      <p class="muted narrow">
+        {zh
+          ? '日誌由 Beats 推送到 Kafka，Logstash 依來源分流後寫入 Elasticsearch；指標由 Prometheus 定期向各 Exporter 抓取。兩條管線最後都匯入 Grafana，統一呈現與告警。'
+          : 'Beats push logs into Kafka; Logstash routes them by source into Elasticsearch. Prometheus scrapes the exporters. Both pipelines land in Grafana for one view and one alerting layer.'}
+      </p>
+      <figure class="figure card arch"><MonArchitecture lang={lang} /></figure>
+    </div>
+  </section>
+
+  <!-- 日誌分流 -->
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '日誌分流' : 'Log routing'}</span>
+      <h2>{zh ? '一種來源，一條專屬路徑' : 'One source, one dedicated lane'}</h2>
+      <p class="muted narrow">
+        {zh
+          ? '每種日誌來源對應一個 Kafka Topic 與一條 Logstash Pipeline，最後寫進各自的 Data Stream。同一台 Windows 主機上的 IIS 與 MSSQL 日誌，由 Filebeat 依來源欄位分送到不同 Topic；任一條管線調整都不影響其他來源。'
+          : 'Each source has its own Kafka topic and Logstash pipeline and lands in its own data stream. On a single Windows host, Filebeat splits IIS and MSSQL logs to different topics by a source field, so changing one lane never touches another.'}
+      </p>
+      <div class="card" style="margin-top:1.5rem"><LogRouting lang={lang} /></div>
+    </div>
+  </section>
+
+  <!-- 收集範圍 -->
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">{zh ? '收集範圍' : 'Coverage'}</span>
+      <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
+      <div class="cov">
+        <div class="card tbl-wrap">
+          <h3 class="ch"><Icon name="file" size={18} /> {zh ? '日誌（Beats）' : 'Logs (Beats)'}</h3>
+          <table class="tbl">
+            <thead><tr><th>OS</th><th>{zh ? '項目' : 'Source'}</th><th>{zh ? '說明' : 'What'}</th><th>{zh ? '收集器' : 'Agent'}</th></tr></thead>
+            <tbody>
+              {sources.map((s) => (<tr><td>{s.os}</td><td>{s.ap}</td><td>{s.d}</td><td>{s.c}</td></tr>))}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 class="ch"><Icon name="activity" size={18} /> {zh ? '指標（Exporter）' : 'Metrics (exporters)'}</h3>
+          <ul class="exp">{exporters.map((e) => <li><strong>{e.n}</strong><span>{e.d}</span></li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 生命週期 -->
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '資料生命週期' : 'Data lifecycle'}</span>
+      <h2>{zh ? '保存與清理全自動' : 'Retention runs itself'}</h2>
+      <p class="muted narrow">
+        {zh
+          ? '以 Index Template 搭配 ILM 政策：所有 logs-*-* 資料流建立時自動套用；日誌屬高流量、短週期資料，依查詢需求設定保存期限，到期自動刪除，也讓儲存空間可預估。'
+          : 'An index template plus an ILM policy: every logs-*-* data stream picks them up automatically. Logs are high-volume and short-lived, so a fixed retention period covers investigations and expired data is deleted automatically, keeping storage predictable.'}
+      </p>
+      <div style="margin-top:1.5rem"><IlmLifecycle lang={lang} /></div>
+    </div>
+  </section>
+
+  <!-- 儀表板 -->
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">Grafana</span>
+      <h2>{zh ? '三個儀表板，三種視角' : 'Three dashboards, three viewpoints'}</h2>
+      <div class="dashes">
+        {dashboards.map((d, i) => (
+          <figure class:list={['dfig', { rev: i % 2 === 1 }]}>
+            <div class="dtxt">
+              <span class="dn">0{i + 1}</span>
+              <h3>{d.t}</h3>
+              <p class="muted">{d.d}</p>
+            </div>
+            <div class="dmock"><DashboardMock lang={lang} variant={d.v} /></div>
+          </figure>
+        ))}
+      </div>
+      <p class="note">{zh ? '※ 儀表板為重新繪製的示意圖，所有名稱與數值皆為示意資料。' : '※ Dashboards are redrawn illustrations; all names and values are placeholders.'}</p>
+    </div>
+  </section>
+
+  <!-- 整合 -->
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '整合與技術棧' : 'Integrations & stack'}</span>
+      <h2>{zh ? '接上公司既有的帳號與通知管道' : 'Plugged into existing identity and messaging'}</h2>
+      <div class="grid grid-3" style="margin-top:1.5rem">
+        {integrations.map((g) => (
+          <div class="card goal">
+            <span class="icon-badge"><Icon name={g.icon} /></span>
+            <h3>{g.t}</h3>
+            <p class="muted">{g.d}</p>
+          </div>
+        ))}
+      </div>
+      <ul class="stack">
+        {stack.map((n) => <li><span>{n}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 成果 -->
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
+      <h2>{zh ? '規模' : 'Scale'}</h2>
+      <div class="grid grid-4" style="margin-top:1.5rem">
+        {results.map((r) => (
+          <div class="card res">
+            <span class="icon-badge"><Icon name={r.icon} /></span>
+            <div class="metric-value">{r.v}</div>
+            <div class="metric-label">{r.l}</div>
+          </div>
+        ))}
+      </div>
+      <p class="note">{zh ? '※ 本頁內容已去識別化，架構圖與儀表板皆為重新繪製的示意圖，數字以概數呈現，不包含任何雇主內部資訊。' : '※ This page is de-identified; all diagrams and dashboards are redrawn, figures are rounded, and nothing employer-internal is included.'}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding: 3rem 0 3.5rem; }
+  .back { display: block; width: fit-content; margin-bottom: 1.5rem; font-size: .92rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; color: #a3a3b5; font-size: .92rem; margin: 1.2rem 0 2.2rem; }
+  .meta span { display: inline-flex; align-items: center; gap: .4rem; }
+  .strip { max-width: 760px; }
+  .narrow { max-width: 46rem; }
+
+  .goal h3 { margin: .9rem 0 .4rem; font-size: 1.08rem; }
+  .goal p { margin: 0; font-size: .92rem; }
+
+  .cov { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
+  .ch { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin-bottom: .9rem; }
+  .ch :global(svg) { color: var(--accent); }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .tbl th { text-align: left; color: var(--muted); font-weight: 700; font-size: .76rem; letter-spacing: .04em; padding: .5rem .6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .tbl td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; color: var(--muted); }
+  .tbl code { font-family: var(--mono); font-size: .78rem; color: #e9c2ff; overflow-wrap: anywhere; }
+  .exp { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+  .exp li { display: flex; flex-direction: column; padding: .6rem .8rem; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--accent); }
+  .exp span { color: var(--muted); font-size: .84rem; }
+
+  .dashes { display: grid; gap: 2.6rem; margin-top: 1.8rem; }
+  .dfig { margin: 0; display: grid; grid-template-columns: 1fr 2.6fr; gap: 1.8rem; align-items: center; }
+  .dfig.rev { grid-template-columns: 2.6fr 1fr; }
+  .dfig.rev .dtxt { order: 2; }
+  .dn { font-weight: 800; font-size: 2.2rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dtxt h3 { margin: .2rem 0 .5rem; }
+  .dmock { box-shadow: 0 20px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(160, 102, 255, .15); border-radius: 14px; }
+
+  .stack { list-style: none; padding: 0; margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .stack li { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .75rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: .88rem; }
+  .stack em { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: .8rem; }
+
+  .arch { overflow-x: auto; }
+  @media (max-width: 760px) { .arch :global(svg) { min-width: 760px; } }
+  .res .metric-value { margin-top: .8rem; font-size: 2.2rem; }
+  .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
+
+  @media (max-width: 960px) {
+    .cov { grid-template-columns: 1fr; }
+    .dfig, .dfig.rev { grid-template-columns: 1fr; gap: 1rem; }
+    .dfig.rev .dtxt { order: 0; }
+  }
+</style>

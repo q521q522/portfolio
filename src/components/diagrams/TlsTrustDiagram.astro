@@ -1,0 +1,79 @@
+---
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const zh = Astro.props.lang === 'zh';
+const T = {
+  webhook: zh ? '① Webhook（HTTPS）' : '① Webhook (HTTPS)',
+  webhookNeed: zh ? 'Jira 必須信任 Jenkins 憑證' : 'Jira must trust the Jenkins cert',
+  api: zh ? '② REST API：留言、轉換狀態' : '② REST API: comment & transition',
+  apiNeed: zh ? 'Jenkins 必須信任 Jira 憑證' : 'Jenkins must trust the Jira cert',
+  jvm: 'JVM truststore',
+  java: 'Java truststore',
+  jenkinsCert: zh ? 'Jenkins 憑證' : 'Jenkins cert',
+  jiraCert: zh ? 'Jira 憑證' : 'Jira cert',
+};
+---
+
+<svg viewBox="0 0 960 300" class="diagram" role="img" aria-label={zh ? 'Jira 與 Jenkins 雙向憑證信任' : 'Two-way certificate trust between Jira and Jenkins'}>
+  <defs>
+    <marker id="tl-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="c1f" /></marker>
+    <marker id="tl-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="c2f" /></marker>
+  </defs>
+
+  <!-- Jira -->
+  <rect x="30" y="40" width="290" height="220" rx="14" class="box" />
+  <text x="175" y="88" text-anchor="middle" class="h">Jira</text>
+  <rect x="60" y="120" width="230" height="110" rx="10" class="store" />
+  <text x="175" y="146" text-anchor="middle" class="st">{T.jvm}</text>
+  <g transform="translate(95 162)">
+    <rect width="160" height="48" rx="8" class="cert c1" />
+    <path d="M18 14h22M18 24h16M18 34h20" class="lines" />
+    <circle cx="136" cy="24" r="9" class="seal1" />
+    <text x="88" y="29" text-anchor="middle" class="ct">{T.jenkinsCert}</text>
+  </g>
+
+  <!-- Jenkins -->
+  <rect x="640" y="40" width="290" height="220" rx="14" class="box" />
+  <text x="785" y="88" text-anchor="middle" class="h">Jenkins</text>
+  <rect x="670" y="120" width="230" height="110" rx="10" class="store" />
+  <text x="785" y="146" text-anchor="middle" class="st">{T.java}</text>
+  <g transform="translate(705 162)">
+    <rect width="160" height="48" rx="8" class="cert c2" />
+    <path d="M18 14h22M18 24h16M18 34h20" class="lines" />
+    <circle cx="136" cy="24" r="9" class="seal2" />
+    <text x="88" y="29" text-anchor="middle" class="ct">{T.jiraCert}</text>
+  </g>
+
+  <!-- ① Jira → Jenkins -->
+  <path d="M322,100 H636" class="a1" marker-end="url(#tl-a1)" />
+  <text x="480" y="88" text-anchor="middle" class="lbl c1t">{T.webhook}</text>
+  <text x="480" y="120" text-anchor="middle" class="need">{T.webhookNeed}</text>
+
+  <!-- ② Jenkins → Jira -->
+  <path d="M638,210 H324" class="a2" marker-end="url(#tl-a2)" />
+  <text x="480" y="198" text-anchor="middle" class="lbl c2t">{T.api}</text>
+  <text x="480" y="232" text-anchor="middle" class="need">{T.apiNeed}</text>
+</svg>
+
+<style>
+  .diagram { width: 100%; height: auto; font-family: var(--font); }
+  .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .store { fill: var(--surface-2); stroke: var(--border); stroke-dasharray: 5 4; }
+  .h { fill: var(--text); font-size: 22px; font-weight: 700; }
+  .st { fill: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+  .cert { fill: var(--surface); stroke-width: 2; }
+  .cert.c1 { stroke: var(--accent); }
+  .cert.c2 { stroke: var(--accent-2); }
+  .lines { stroke: var(--border); stroke-width: 3; stroke-linecap: round; }
+  .seal1 { fill: var(--accent); }
+  .seal2 { fill: var(--accent-2); }
+  .ct { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .a1 { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  .a2 { stroke: var(--accent-2); stroke-width: 2.2; fill: none; }
+  .c1f { fill: var(--accent); }
+  .c2f { fill: var(--accent-2); }
+  .lbl { font-size: 14px; font-weight: 700; }
+  .c1t { fill: var(--accent); }
+  .c2t { fill: var(--accent-2); }
+  .need { fill: var(--muted); font-size: 12.5px; }
+</style>

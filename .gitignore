@@ -1,0 +1,16 @@
+# 原始素材（不公開，只放整理後的內容到網站）
+materials/
+
+# 敏感資訊檢查用的封鎖詞 / 允許清單（本身就是敏感資料）
+.sensitive/
+
+# 建置產物與相依套件
+node_modules/
+dist/
+
+# 系統雜檔
+.DS_Store
+Thumbs.db
+
+# Astro
+.astro/

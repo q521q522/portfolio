@@ -1,0 +1,143 @@
+---
+import Icon from '../Icon.astro';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const zh = Astro.props.lang === 'zh';
+
+const params = ['JIRA_ISSUE_KEY', 'type', 'action', 'vm_name', 'vCenter / SCVMM'];
+const stages = [
+  {
+    n: 1, icon: 'play', name: 'Start', sub: zh ? '開始處理' : 'Pick up',
+    pts: zh ? ['申請單轉為 RUNNING', '申請人即時看到進度'] : ['Move ticket to RUNNING', 'Requester sees progress live'],
+  },
+  {
+    n: 2, icon: 'filter', name: 'Validate', sub: zh ? '輸入驗證' : 'Validate input',
+    pts: zh ? ['平台、操作白名單', 'VM 名稱格式檢查', '杜絕指令注入'] : ['Allow-list platform & action', 'Check VM name format', 'Block command injection'],
+  },
+  {
+    n: 3, icon: 'download', name: 'Checkout', sub: zh ? '取得腳本' : 'Fetch scripts',
+    pts: zh ? ['從 GitLab 拉最新版', '每張單獨立工作目錄', '憑證由 Credentials 管理'] : ['Clone latest from GitLab', 'Per-ticket workspace', 'Secrets via Credentials'],
+  },
+  {
+    n: 4, icon: 'zap', name: 'Run action', sub: zh ? '依平台執行' : 'Execute by platform',
+    branch: true,
+    pts: zh ? ['以 exit code 判斷成敗'] : ['Exit code decides result'],
+  },
+] as const;
+const post = [
+  { cls: 'ok', icon: 'check', t: 'success', d: zh ? '留言回寫結果\n申請單 → COMPLETED' : 'Comment with result\nTicket → COMPLETED' },
+  { cls: 'bad', icon: 'x', t: 'unsuccessful', d: zh ? '任何 stage 失敗都會\n留言附 log 連結 → FAILURE' : 'Any stage fails →\ncomment + log link → FAILURE' },
+  { cls: 'neutral', icon: 'trash', t: 'cleanup', d: zh ? '一律刪除工作目錄\n不留殘檔' : 'Always remove workspace\nnothing left behind' },
+] as const;
+---
+
+<div class="pipe">
+  <div class="trigger">
+    <span class="chip"><Icon name="link" size={16} /> {zh ? 'Jira 核准 → Webhook 觸發' : 'Jira approval → webhook'}</span>
+    <span class="params">
+      <span class="plabel">{zh ? '帶入參數' : 'Parameters'}</span>
+      {params.map((p) => <code>{p}</code>)}
+    </span>
+  </div>
+
+  <div class="options">
+    <Icon name="clock" size={16} />
+    <span><b>options</b> · timeout 30 min · timestamps · buildDiscarder</span>
+  </div>
+
+  <ol class="stages">
+    {stages.map((s) => (
+      <li class="stage">
+        <div class="sh">
+          <span class="num">{s.n}</span>
+          <span class="si"><Icon name={s.icon} size={20} /></span>
+        </div>
+        <div class="sn">{s.name}</div>
+        <div class="ss">{s.sub}</div>
+        {'branch' in s && s.branch && (
+          <div class="branch">
+            <div class="br"><b>VMware</b><span>Ansible · PowerCLI → vCenter</span></div>
+            <div class="br"><b>Hyper-V</b><span>SCVMM</span></div>
+          </div>
+        )}
+        <ul>{s.pts.map((p) => <li>{p}</li>)}</ul>
+      </li>
+    ))}
+  </ol>
+
+  <div class="post">
+    <span class="post-label">post</span>
+    {post.map((p) => (
+      <div class={`pc ${p.cls}`}>
+        <span class="pi"><Icon name={p.icon} size={18} /></span>
+        <div>
+          <div class="pt">{p.t}</div>
+          <div class="pd">{p.d}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .pipe { display: grid; gap: 1rem; }
+  .trigger { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem;
+    padding: .35rem .8rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  }
+  .params { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .plabel { color: var(--muted); font-size: .82rem; margin-right: .2rem; }
+  .params code { font-family: var(--mono); font-size: .76rem; padding: .1rem .45rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+
+  .options {
+    display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: 10px; padding: .5rem .8rem;
+  }
+  .options b { font-family: var(--mono); color: var(--text); }
+
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; }
+  .stage {
+    position: relative; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--accent);
+    border-radius: 12px; padding: 1rem 1rem 1.1rem;
+  }
+  .stage:not(:last-child)::after {
+    content: '›'; position: absolute; right: -1.2rem; top: 2.1rem; font-size: 1.6rem; line-height: 1;
+    color: var(--accent); font-weight: 700;
+  }
+  .sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+  .num { font-family: var(--mono); font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .si { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+  .sn { font-family: var(--mono); font-weight: 700; font-size: 1rem; }
+  .ss { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+  .stage ul { margin: 0; padding-left: 1rem; font-size: .86rem; }
+  .stage li { margin: .2rem 0; }
+  .branch { display: grid; gap: .35rem; margin: .2rem 0 .6rem; }
+  .br { display: flex; flex-direction: column; font-size: .78rem; padding: .35rem .55rem; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--accent-2); }
+  .br b { font-size: .82rem; }
+  .br span { color: var(--muted); }
+
+  .post {
+    display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .9rem; align-items: stretch;
+    border: 1px solid var(--border); border-radius: 12px; padding: .9rem; background: var(--surface-2);
+  }
+  .post-label { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--mono); font-weight: 700; color: var(--muted); text-align: center; letter-spacing: .1em; }
+  .pc { display: flex; gap: .7rem; align-items: flex-start; background: var(--surface); border-radius: 10px; padding: .8rem; border: 1px solid var(--border); }
+  .pi { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; color: #fff; }
+  .ok .pi { background: var(--ok); }
+  .bad .pi { background: var(--bad); }
+  .neutral .pi { background: var(--muted); }
+  .pt { font-family: var(--mono); font-weight: 700; font-size: .9rem; }
+  .pd { color: var(--muted); font-size: .84rem; white-space: pre-line; line-height: 1.5; }
+
+  @media (max-width: 860px) {
+    .stages { grid-template-columns: 1fr 1fr; }
+    .stage:nth-child(2)::after { display: none; }
+    .post { grid-template-columns: 1fr; }
+    .post-label { writing-mode: horizontal-tb; transform: none; text-align: left; }
+  }
+  @media (max-width: 520px) {
+    .stages { grid-template-columns: 1fr; }
+    .stage::after { display: none; }
+  }
+</style>

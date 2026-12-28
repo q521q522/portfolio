@@ -1,0 +1,108 @@
+---
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const T = {
+  requester: zh ? '申請人' : 'Requester',
+  approver: zh ? '主管 / 審核者' : 'Approver',
+  engineer: zh ? '維運工程師' : 'Ops engineer',
+  jiraSub1: zh ? '申請表單' : 'Request form',
+  jiraSub2: zh ? '核准流程' : 'Approval workflow',
+  jenkinsSub1: 'Declarative Pipeline',
+  jenkinsSub2: zh ? '依平台分流執行' : 'Routes by platform',
+  ansibleSub: zh ? '自動化腳本' : 'Automation',
+  gitlabSub: zh ? 'Playbook / 腳本版控' : 'Playbooks & scripts',
+  submit: zh ? '提出申請' : 'submit',
+  approve: zh ? '核准' : 'approve',
+  webhook: 'Webhook',
+  clone: zh ? '每次執行拉取最新版' : 'clone latest on every run',
+  push: 'git push',
+  writeBack: zh ? '回寫執行結果＋自動轉換狀態（REST API）' : 'write back result + transition status (REST API)',
+  exec: zh ? '執行' : 'execute',
+};
+---
+
+<svg viewBox="0 0 960 400" role="img" aria-labelledby="arch-title" class="diagram">
+  <title id="arch-title">{zh ? 'VM 自助服務自動化平台架構圖' : 'Self-service VM automation architecture'}</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="arrow-head" />
+    </marker>
+  </defs>
+
+  <!-- 回寫 Jira（Jenkins → Jira） -->
+  <path d="M500,100 V40 H275 V100" class="line dashed" marker-end="url(#arr)" />
+  <text x="388" y="30" class="label" text-anchor="middle">{T.writeBack}</text>
+
+  <!-- 人員 -->
+  <g><rect x="16" y="104" width="124" height="48" rx="24" class="actor" />
+    <text x="78" y="133" class="t" text-anchor="middle">{T.requester}</text></g>
+  <g><rect x="16" y="186" width="124" height="48" rx="24" class="actor" />
+    <text x="78" y="215" class="t" text-anchor="middle">{T.approver}</text></g>
+  <g><rect x="200" y="300" width="150" height="48" rx="24" class="actor" />
+    <text x="275" y="329" class="t" text-anchor="middle">{T.engineer}</text></g>
+
+  <path d="M140,128 H198" class="line" marker-end="url(#arr)" />
+  <text x="169" y="120" class="label" text-anchor="middle">{T.submit}</text>
+  <path d="M140,210 H198" class="line" marker-end="url(#arr)" />
+  <text x="169" y="202" class="label" text-anchor="middle">{T.approve}</text>
+
+  <!-- Jira -->
+  <g><rect x="200" y="100" width="150" height="140" rx="12" class="box key" />
+    <text x="275" y="146" class="h" text-anchor="middle">Jira</text>
+    <text x="275" y="174" class="s" text-anchor="middle">{T.jiraSub1}</text>
+    <text x="275" y="196" class="s" text-anchor="middle">{T.jiraSub2}</text></g>
+
+  <path d="M350,170 H418" class="line" marker-end="url(#arr)" />
+  <text x="384" y="162" class="label" text-anchor="middle">{T.webhook}</text>
+
+  <!-- Jenkins -->
+  <g><rect x="420" y="100" width="160" height="140" rx="12" class="box key" />
+    <text x="500" y="146" class="h" text-anchor="middle">Jenkins</text>
+    <text x="500" y="174" class="s" text-anchor="middle">{T.jenkinsSub1}</text>
+    <text x="500" y="196" class="s" text-anchor="middle">{T.jenkinsSub2}</text></g>
+
+  <!-- GitLab -->
+  <g><rect x="420" y="296" width="160" height="56" rx="12" class="box" />
+    <text x="500" y="320" class="h sm" text-anchor="middle">GitLab</text>
+    <text x="500" y="340" class="s" text-anchor="middle">{T.gitlabSub}</text></g>
+  <path d="M350,324 H418" class="line" marker-end="url(#arr)" />
+  <text x="384" y="316" class="label" text-anchor="middle">{T.push}</text>
+  <path d="M500,296 V242" class="line" marker-end="url(#arr)" />
+  <text x="510" y="274" class="label">{T.clone}</text>
+
+  <!-- Ansible / PowerCLI -->
+  <path d="M580,170 H648" class="line" marker-end="url(#arr)" />
+  <text x="614" y="162" class="label" text-anchor="middle">{T.exec}</text>
+  <g><rect x="650" y="120" width="140" height="100" rx="12" class="box" />
+    <text x="720" y="160" class="h sm" text-anchor="middle">Ansible</text>
+    <text x="720" y="182" class="h sm" text-anchor="middle">PowerCLI</text>
+    <text x="720" y="204" class="s" text-anchor="middle">{T.ansibleSub}</text></g>
+
+  <!-- 目標平台 -->
+  <path d="M790,150 H828" class="line" marker-end="url(#arr)" />
+  <path d="M790,192 H828" class="line" marker-end="url(#arr)" />
+  <g><rect x="830" y="112" width="120" height="56" rx="12" class="box target" />
+    <text x="890" y="137" class="h sm" text-anchor="middle">VMware</text>
+    <text x="890" y="156" class="s" text-anchor="middle">vCenter</text></g>
+  <g><rect x="830" y="174" width="120" height="56" rx="12" class="box target" />
+    <text x="890" y="199" class="h sm" text-anchor="middle">Hyper-V</text>
+    <text x="890" y="218" class="s" text-anchor="middle">SCVMM</text></g>
+</svg>
+
+<style>
+  .diagram { font-family: var(--font); }
+  .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .box.key { stroke: var(--accent); stroke-width: 2; }
+  .box.target { fill: var(--surface-2); }
+  .actor { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .t { fill: var(--text); font-size: 14px; font-weight: 600; }
+  .h { fill: var(--text); font-size: 20px; font-weight: 700; }
+  .h.sm { font-size: 15px; }
+  .s { fill: var(--muted); font-size: 12.5px; }
+  .label { fill: var(--muted); font-size: 12px; }
+  .line { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .line.dashed { stroke: var(--accent); stroke-dasharray: 6 5; }
+  .arrow-head { fill: var(--muted); }
+</style>

@@ -1,0 +1,45 @@
+---
+// 資料生命週期：Index Template 自動套用 → Hot 寫入 → Rollover → 到期刪除
+import Icon from '../Icon.astro';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const zh = Astro.props.lang === 'zh';
+const steps = [
+  { icon: 'file', t: zh ? '自動套用範本' : 'Template auto-applies', s: zh ? '新的 logs-*-* 資料流建立時自動綁定設定與生命週期' : 'Every new logs-*-* data stream picks up mappings and policy' },
+  { icon: 'download', t: zh ? 'Hot：持續寫入' : 'Hot: writing', s: zh ? 'Logstash 以 Data Stream 自動路由寫入' : 'Logstash writes through data-stream auto-routing' },
+  { icon: 'refresh', t: 'Rollover', s: zh ? '依時間或大小門檻自動換新索引' : 'New backing index on an age or size threshold' },
+  { icon: 'trash', t: zh ? '到期自動刪除' : 'Delete on expiry', s: zh ? '不需人工清理，磁碟用量可預估' : 'No manual clean-up; disk usage stays predictable' },
+] as const;
+---
+
+<ol class="ilm">
+  {steps.map((s, i) => (
+    <li>
+      <span class="ic"><Icon name={s.icon} size={20} /></span>
+      <span class="n">0{i + 1}</span>
+      <strong>{s.t}</strong>
+      <span class="s">{s.s}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .ilm { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; counter-reset: s; }
+  .ilm li { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1.2rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+  .ilm li:not(:last-child)::after {
+    content: ''; position: absolute; top: 50%; right: -1rem; width: 1rem; border-top: 2px dashed var(--accent); opacity: .7;
+  }
+  .ilm li:last-child { border-color: rgba(248, 113, 113, .45); }
+  .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: #c9a6ff; }
+  .n { position: absolute; top: 1rem; right: 1.1rem; font-weight: 800; color: var(--border); font-size: 1.4rem; }
+  strong { margin-top: .4rem; }
+  .s { color: var(--muted); font-size: .86rem; }
+  @media (max-width: 860px) {
+    .ilm { grid-template-columns: 1fr 1fr; }
+    .ilm li:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 520px) {
+    .ilm { grid-template-columns: 1fr; }
+    .ilm li::after { display: none; }
+  }
+</style>
