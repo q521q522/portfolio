@@ -8,12 +8,13 @@ import HeroStack from './diagrams/HeroStack.astro';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import NoteCard from './notes/NoteCard.astro';
-import { latestNotes } from '../data/notes';
+import { featuredNotes, seriesStats } from '../data/notes';
 import { ui, url, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const latest = await latestNotes(lang, 3);
+const featured = await featuredNotes(lang);
+const stats = await seriesStats(lang);
 const t = ui[lang];
 const zh = lang === 'zh';
 ---
@@ -97,8 +98,21 @@ const zh = lang === 'zh';
         </div>
         <a class="btn ghost" href={url(lang, '/notes')}>{t.allNotes} →</a>
       </div>
-      <div class="grid grid-3" style="margin-top:2rem">
-        {latest.map((n) => <NoteCard note={n} lang={lang} />)}
+      <p class="muted notes-lead">{zh ? '虛擬化、Linux、容器與 Kubernetes 的建置步驟與錯誤排除，以技術分享的角度整理。' : 'Build steps and troubleshooting for virtualization, Linux, containers and Kubernetes, written up as technical notes.'}</p>
+      <div class="series-grid">
+        {stats.map((x) => (
+          <a class="card sg" href={url(lang, `/notes/#${x.k}`)}>
+            <span class="icon-badge"><Icon name={x.s.icon} /></span>
+            <div>
+              <h3>{x.s.name[lang]} <em>{x.count} {zh ? '篇' : x.count > 1 ? 'posts' : 'post'}</em></h3>
+              <p>{x.s.desc[lang]}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+      <h3 class="feat-h">{zh ? '精選筆記' : 'Featured notes'}</h3>
+      <div class="grid grid-3">
+        {featured.map((n) => <NoteCard note={n} lang={lang} />)}
       </div>
     </div>
   </section>
@@ -129,6 +143,16 @@ const zh = lang === 'zh';
 
 <style>
   .notes-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; }
+  .notes-lead { margin: .8rem 0 0; max-width: 46rem; }
+  .series-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.8rem; }
+  .sg { display: flex; gap: .9rem; align-items: flex-start; color: var(--text); padding: 1.1rem 1.2rem; transition: border-color .15s, transform .15s; }
+  .sg:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .sg h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  .sg h3 em { font-style: normal; font-family: var(--mono); font-size: .75rem; color: var(--accent); margin-left: .35rem; font-weight: 600; }
+  .sg p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.55; }
+  .feat-h { margin: 2.4rem 0 1rem; font-size: 1.1rem; }
+  @media (max-width: 960px) { .series-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .series-grid { grid-template-columns: 1fr; } }
   .hero-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem; align-items: center; padding: 3.5rem 0 4rem; }
   .intro h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1.1; }
   .en-name { display: block; font-size: .36em; color: var(--muted); font-weight: 600; letter-spacing: .02em; margin-top: .4rem; }

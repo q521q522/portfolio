@@ -9,7 +9,7 @@ export const series = {
     desc: { zh: 'vCenter／ESXi 的升級、網路設定、憑證與常見錯誤排除，以及用 PowerCLI 批次作業。', en: 'Upgrading vCenter and ESXi, host networking, certificates, common errors, and batch work with PowerCLI.' },
   },
   linux: {
-    icon: 'cpu',
+    icon: 'activity',
     name: { zh: 'Linux 維運', en: 'Linux operations' },
     desc: { zh: 'RHEL 的網路、校時、磁碟擴充、版本升級與開機故障救援。', en: 'RHEL networking, time sync, disk growth, upgrades and boot recovery.' },
   },
@@ -24,7 +24,7 @@ export const series = {
     desc: { zh: '離線安裝、弱點掃描，以及網路問題的排查。', en: 'Offline install, vulnerability scanning and network troubleshooting.' },
   },
   container: {
-    icon: 'server',
+    icon: 'download',
     name: { zh: '容器基礎', en: 'Container basics' },
     desc: { zh: 'Docker 與 Compose 的日常指令，以及在離線環境使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a proxy.' },
   },
@@ -65,4 +65,17 @@ export function readingMinutes(body: string | undefined, lang: Lang) {
   const text = src.replace(/```[\s\S]*?```/g, ' ');
   const units = lang === 'zh' ? (text.match(/[\u4e00-\u9fff]/g)?.length ?? 0) + (text.match(/[A-Za-z]+/g)?.length ?? 0) / 2 : text.split(/\s+/).length;
   return Math.max(1, Math.round(units / (lang === 'zh' ? 300 : 200) + codeLines / 20));
+}
+
+/** 首頁精選：跨系列各挑一篇（依 slug） */
+export const featuredSlugs = ['powercli-batch-operations', 'rebuild-tanzu-debug-log', 'harbor-docker-network-conflict'];
+export async function featuredNotes(lang: Lang): Promise<Note[]> {
+  const all = await getNotes(lang);
+  return featuredSlugs.map((s) => all.find((n) => n.slug === s)).filter((n): n is Note => !!n);
+}
+
+/** 各系列篇數（依 seriesOrder） */
+export async function seriesStats(lang: Lang) {
+  const all = await getNotes(lang);
+  return seriesOrder.map((k) => ({ k, s: series[k], count: all.filter((n) => n.data.series === k).length })).filter((x) => x.count);
 }
