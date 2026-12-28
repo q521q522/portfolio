@@ -59,6 +59,14 @@ const zh = lang === 'zh';
     </div>
   </section>
 
+  <section class="section alt" id="certs">
+    <div class="container">
+      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
+      <h2>{zh ? '證照' : 'Certified'}</h2>
+      <div style="margin-top:2rem"><CertBadges lang={lang} /></div>
+    </div>
+  </section>
+
   <section class="section" id="focus">
     <div class="container focus-grid">
       <div class="focus-intro">
@@ -117,13 +125,6 @@ const zh = lang === 'zh';
     </div>
   </section>
 
-  <section class="section alt" id="certs">
-    <div class="container">
-      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
-      <h2>{zh ? '證照' : 'Certified'}</h2>
-      <div style="margin-top:2rem"><CertBadges lang={lang} /></div>
-    </div>
-  </section>
 
   <section class="section">
     <div class="container">
