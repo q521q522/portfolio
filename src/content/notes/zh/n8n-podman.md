@@ -34,6 +34,10 @@ n8n 要呼叫內部 HTTPS API 時，常見的寫法是 `NODE_TLS_REJECT_UNAUTHOR
 -e NODE_EXTRA_CA_CERTS=/certs/internal-ca.crt
 ```
 
+### 資料目錄
+
+用 `N8N_USER_FOLDER=/data` 把 n8n 的資料（流程、帳號、加密金鑰）集中放在 `/data/.n8n`，再掛上 volume。`:U` 是 Podman 的選項，會把 volume 的擁有者改成容器內的執行帳號，避免權限不足而無法寫入。
+
 ## 做法一：n8n 直接提供 HTTPS
 
 ```bash

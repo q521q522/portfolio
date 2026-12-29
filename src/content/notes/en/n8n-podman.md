@@ -34,6 +34,10 @@ When n8n calls internal HTTPS APIs, people often set `NODE_TLS_REJECT_UNAUTHORIZ
 -e NODE_EXTRA_CA_CERTS=/certs/internal-ca.crt
 ```
 
+### Data folder
+
+`N8N_USER_FOLDER=/data` keeps n8n's data (workflows, accounts, the encryption key) under `/data/.n8n`, with a volume mounted there. `:U` is a Podman option that hands the volume to the user the container runs as, so n8n can write to it.
+
 ## Layout 1: n8n serves HTTPS
 
 ```bash
