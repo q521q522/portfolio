@@ -168,6 +168,16 @@ const short: Record<string, { zh: string; en: string }> = {
   </section>
 </Base>
 
+<script>
+  // 縮圖縮放到剛好填滿欄寬
+  const fit = () => document.querySelectorAll<HTMLElement>('.zoom').forEach((z) => {
+    const w = z.parentElement?.clientWidth;
+    if (w) z.style.zoom = String(w / 1040);
+  });
+  fit();
+  addEventListener('resize', fit);
+</script>
+
 <style>
   .hero { padding: 4.5rem 0 3.5rem; }
   .hero h1 { max-width: 720px; }
@@ -200,7 +210,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .more { font-weight: 600; }
   .pvis { display: block; min-width: 0; overflow: hidden; }
   .pvis:hover { text-decoration: none; }
-  /* 戰情儀表板原本是寬版，縮放成縮圖 */
+  /* 戰情儀表板以 1040px 的桌機版面繪製，再縮放到欄寬（比例由下方 script 依欄寬計算，CSS 值為備援） */
   .zoom { width: 1040px; zoom: .5; }
   .cap { display: block; margin-top: .6rem; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
 
@@ -258,7 +268,7 @@ const short: Record<string, { zh: string; en: string }> = {
     .m { padding: 1.2rem 1rem; }
     .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
     .m:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .zoom { zoom: .32; max-height: 1500px; overflow: hidden; }
+    .zoom { zoom: .32; }
     .jzoom { width: 520px; zoom: .64; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
     .scope th { width: 7rem; }
