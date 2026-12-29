@@ -41,10 +41,14 @@ const endpoints = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((k, i) => ({
   lat: [10.3, 11.0, 13.7, 16.6, 24.8, 9.7, 12.4, 9.5][i],
   sp: spark(14, 1.5),
 }));
-// 事件：每種類型留一筆
+// 事件：異常那筆固定在最上方，其餘近期事件以跑馬燈輪播
 const events = [
-  { t: '10:07:46', d: '00h 02m', h: 'VM-APP-01', m: zh ? 'Guest OS CPU 佇列偏高' : 'Guest OS CPU queue high' },
-  { t: '09:22:38', d: '00h 47m', h: 'VM-DB-02', m: zh ? '磁碟使用率偏高' : 'Disk usage high' },
+  { t: '10:07:46', d: '00h 02m', g: 'Virtual Machine', h: 'VM-APP-01', m: zh ? 'Guest OS CPU 佇列偏高' : 'Guest OS CPU queue high' },
+  { t: '09:58:12', d: '00h 04m', g: 'Network', h: 'net-a1-01', m: zh ? '回應延遲偏高（警告）' : 'Response time high (warning)' },
+  { t: '09:41:05', d: '00h 12m', g: 'Virtual Machine', h: 'VM-WEB-03', m: zh ? '記憶體使用率偏高' : 'Memory usage high' },
+  { t: '09:22:38', d: '00h 47m', g: 'Virtual Machine', h: 'VM-DB-02', m: zh ? '磁碟使用率偏高' : 'Disk usage high' },
+  { t: '09:05:51', d: '-', g: 'Service', h: 'svc-c', m: zh ? '憑證剩餘 21 天，已發送提醒' : 'Certificate expires in 21 days, reminder sent' },
+  { t: '08:47:20', d: '00h 06m', g: 'Network', h: 'net-b1-03', m: zh ? '介面恢復正常' : 'Interface back up' },
 ];
 
 // 線路：名稱與使用率皆為示意（tx / rx 分開呈現）
@@ -85,12 +89,12 @@ const sites: [number, number][] = ([
 ] as [number, number][]).map(([x, y]) => [px(x), py(y)]);
 
 // 服務：名稱與延遲皆為示意
-const services = ['A', 'B', 'C', 'D', 'E', 'F'].map((k, i) => ({
+const services = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'].map((k, i) => ({
   n: zh ? `線上服務 ${k}` : `Service ${k}`,
-  lat: [32, 28, 24, 15, 18, 10, 12][i],
-  avg: [26, 30, 22, 14, 19, 11, 10][i],
-  peak: [46, 144, 95, 39, 103, 31, 27][i],
-  cert: [82, 82, 21, 109, 82, 109, 82][i],
+  lat: [32, 28, 24, 15, 18, 10, 12, 21, 17, 26, 14][i],
+  avg: [26, 30, 22, 14, 19, 11, 10, 18, 15, 23, 13][i],
+  peak: [46, 144, 95, 39, 103, 31, 27, 58, 42, 77, 36][i],
+  cert: [82, 82, 21, 109, 82, 109, 82, 64, 145, 64, 145][i],
   sp: spark(18),
 }));
 // Top URLs：網域皆為示意（example.com），數值以概數呈現
@@ -108,7 +112,7 @@ const kv = (rows: KV[]) => JSON.stringify(rows);
 const today = Date.UTC(2026, 11, 29);
 const ymd = (d: number) => new Date(today + d * 864e5).toISOString().slice(0, 10);
 const svcTip = (s: (typeof services)[number], i: number) => kv([
-  [zh ? '網址' : 'URL', `https://svc-${'abcdefg'[i]}.example.com`],
+  [zh ? '網址' : 'URL', `https://svc-${'abcdefghijk'[i]}.example.com`],
   [zh ? '狀態' : 'Status', zh ? '正常' : 'Up', 'ok'],
   [zh ? '目前延遲' : 'Latency now', `${s.lat} ms`],
   [zh ? '平均／尖峰' : 'Avg / peak', `${s.avg} / ${s.peak} ms`],
@@ -251,7 +255,13 @@ const units = [
             </div>}
       {!compact && <div class="panel feed">
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span>{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
-        {events.map((e) => (<div class="ev"><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">Virtual Machine</span><span class="hn">{e.h}</span><span>{e.m}</span></div>))}
+        <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
+          <div class="track">
+            {[0, 1].map((copy) => events.map((e) => (
+              <div class="ev" aria-hidden={copy ? 'true' : undefined}><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">{e.g}</span><span class="hn">{e.h}</span><span>{e.m}</span></div>
+            )))}
+          </div>
+        </div>
       </div>}
     </div>
   )}
@@ -327,7 +337,7 @@ const units = [
           <div class="tr2" data-tt={tips ? s.n : undefined} data-kv={tips ? svcTip(s, i) : undefined} data-demo={tips && i === 2 ? '' : undefined}>
             <span class="up">Up</span>
             <span class="nm">{s.n}</span>
-            <span class="url">svc-{'abcdefg'[i]}.example.com</span>
+            <span class="url">svc-{'abcdefghijk'[i]}.example.com</span>
             <span class="code">200</span>
             <span class="hb"><i></i>100%</span>
             <span class="lat">{s.lat} ms<span class="sp">{s.sp.map((v) => <i style={`height:${v * 100}%`}></i>)}</span></span>
@@ -365,13 +375,13 @@ const units = [
             </div>
           ))}
         </div>
-      </div>
-      <div class="panel urls">
-        <span class="ptitle">{zh ? 'Top URLs（依 Session 數）' : 'Top URLs by sessions'}</span>
-        <div class="th4"><span>Type</span><span>Hostname</span><span>{zh ? '占比' : 'Share'}</span><span class="num">Count</span><span class="num">Traffic</span></div>
-        {topUrls.map((u) => (
-          <div class="tr4"><span class="ty">{u.type}</span><span class="ip">{u.host}</span><span class="shr"><i style={`width:${u.sh * 0.82}%`}></i><em>{u.sh}%</em></span><span class="num cnt">{u.c}</span><span class="num">{u.tr}</span></div>
-        ))}
+        <div class="panel urls">
+          <span class="ptitle">{zh ? 'Top URLs（依 Session 數）' : 'Top URLs by sessions'}</span>
+          <div class="th4"><span>Type</span><span>Hostname</span><span>{zh ? '占比' : 'Share'}</span><span class="num">Count</span><span class="num">Traffic</span></div>
+          {topUrls.map((u) => (
+            <div class="tr4"><span class="ty">{u.type}</span><span class="ip">{u.host}</span><span class="shr"><i style={`width:${u.sh * 0.82}%`}></i><em>{u.sh}%</em></span><span class="num cnt">{u.c}</span><span class="num">{u.tr}</span></div>
+          ))}
+        </div>
       </div>
     </div>
   )}
@@ -403,10 +413,11 @@ const units = [
           ))}
         </div>
       </div>
-      <div class="sech dsh"><span>{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</span>
-        <span class="kc">{tiles2.map((t) => <span><em>{t.n}</em><b>{t.v}</b></span>)}</span>
-      </div>
+      <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
       <div class="hrow">
+        <div class="panel kinfo">
+          {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
+        </div>
         <div class="panel">
           <span class="ptitle">{zh ? '分割區可用空間' : 'Free space per partition'}</span>
           <div class="pth"><span>{zh ? '裝置' : 'Device'}</span><span>{zh ? '掛載點' : 'Mount'}</span><span class="num">{zh ? '總量' : 'Size'}</span><span class="num">{zh ? '可用' : 'Free'}</span><span>{zh ? '使用率' : 'Used'}</span></div>
@@ -499,6 +510,13 @@ const units = [
   .ev2 b { color: #4ade80; }
   .feed { grid-column: 1 / -1; display: grid; gap: .3rem; font-family: var(--mono); font-size: 11px; }
   .ev { display: grid; grid-template-columns: 70px 64px 110px 90px 1fr; gap: .6rem; align-items: center; }
+  /* 跑馬燈：近期事件往上輪播，滑鼠移上去暫停；減少動態效果時不播放 */
+  .tick { height: 48px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .tick .ev { height: 24px; }
+  .track { animation: dtick 21s linear infinite; }
+  .feed:hover .track, .feed:focus-within .track { animation-play-state: paused; }
+  @keyframes dtick { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
   .tm { color: #8b8c99; }
   .du { color: #8b8c99; }
   .tag { color: #a3a3b5; border: 1px solid #3a3d4a; border-radius: 4px; text-align: center; font-size: 10px; }
@@ -563,8 +581,9 @@ const units = [
   .tr2 .cert.warn { color: var(--warn); font-weight: 700; }
   .certnote { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; font-size: 10.5px; color: #9a9ba8; }
   .certnote i { width: 8px; height: 8px; border-radius: 2px; background: var(--warn); }
-  .urls { grid-column: 1 / -1; }
-  .th4, .tr4 { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1.3fr) 80px 80px; gap: .7rem; align-items: center; }
+  .urls { min-width: 0; }
+  .th4, .tr4 { display: grid; grid-template-columns: 34px minmax(0, 1.25fr) minmax(0, 1fr) 46px 50px; gap: .5rem; align-items: center; font-size: 10.5px; }
+  .tr4 .ip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shr { display: flex; gap: .45rem; align-items: center; min-width: 0; }
   .shr i { flex: none; height: 6px; border-radius: 3px; background: #3b82f6; min-width: 2px; }
   .shr em { font-style: normal; font-size: 10.5px; color: #a3a3b5; }
@@ -624,7 +643,11 @@ const units = [
   .ub em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: #d8d9e0; }
   .ub { background: linear-gradient(#23242c, #23242c) 0 50% / calc(100% - 38px - .3rem) 10px no-repeat; }
   .hrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .hrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr) minmax(0, 1.25fr); gap: .6rem; }
+  .hrow { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.4fr) minmax(0, .85fr) minmax(0, 1.15fr); gap: .6rem; }
+  .kinfo { display: grid; gap: .3rem; grid-auto-rows: 1fr; padding: .45rem; }
+  .kinfo div { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; padding: .15rem .6rem; border-radius: 6px; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .35); }
+  .kinfo span { font-size: 10px; color: #9a9ba8; }
+  .kinfo b { font-size: 13px; color: #fff; }
   .cap { stroke: #6b6d7a; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   .hu { fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .host .chart svg { min-height: 70px; }
@@ -685,11 +708,23 @@ const units = [
 
   /* 較窄時拿掉網路群組 B，網路群組 A 改回單欄，避免名稱被截斷、欄高不一 */
   @container (max-width: 860px) { .subs.grp { grid-template-columns: 1fr; } .war .xb { display: none; } }
+  @container (max-width: 1000px) {
+    .th4, .tr4 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 46px 50px; }
+    .th4 > :nth-child(1), .tr4 > :nth-child(1) { display: none; }
+  }
   @container (max-width: 860px) {
     .ovw .hth, .ovw .htr { grid-template-columns: 50px 74px 36px repeat(3, minmax(0, 1fr)); }
     .ovw .hth > :nth-child(3), .ovw .htr > :nth-child(3), .ovw .hth > :nth-child(n+8), .ovw .htr > :nth-child(n+8) { display: none; }
     .th, .tr2 { grid-template-columns: 36px minmax(60px, 1fr) 52px 88px 40px 46px 38px; }
     .th > :nth-child(3), .th > :nth-child(4), .tr2 > :nth-child(3), .tr2 > :nth-child(4) { display: none; }
+    .th4, .tr4 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 46px; }
+    .th4 > :nth-child(5), .tr4 > :nth-child(5) { display: none; }
+    .utr { grid-template-columns: 1fr 44px; }
+    .utr > :first-child { display: none; }
+    .pth, .ptr { grid-template-columns: 40px 46px 50px minmax(0, 1fr); gap: .35rem; }
+    .pth > :nth-child(3), .ptr > :nth-child(3) { display: none; }
+    .th3, .tr3 { grid-template-columns: 52px minmax(0, 1.1fr) minmax(0, 1fr); }
+    .tr3 > :last-child { white-space: nowrap; }
   }
   @container (max-width: 640px) {
     /* 手機：只留主機、IP 與三個使用率 */
@@ -706,12 +741,16 @@ const units = [
     .netrow .chart svg { min-height: 90px; }
     .netrow .lg2 { flex-wrap: wrap; gap: .4rem; }
     .ev { grid-template-columns: 64px 1fr; }
+    .tick { height: auto; -webkit-mask-image: none; mask-image: none; }
+    .tick .ev { height: auto; }
+    .track { animation: none; display: grid; gap: .3rem; }
+    .track > .ev:nth-child(n+3) { display: none; }
     .ev .du { display: none; }
     .ev .tag { display: none; }
     .th, .tr2 { grid-template-columns: 30px minmax(60px, 1fr) 56px 96px 40px; }
     .th > :nth-child(3), .th > :nth-child(4), .tr2 > :nth-child(3), .tr2 > :nth-child(4),
     .th > :nth-child(7), .th > :nth-child(8), .tr2 > :nth-child(7), .tr2 > :nth-child(8) { display: none; }
-    .th4, .tr4 { grid-template-columns: 60px 1fr 64px; }
+    .th4, .tr4 { grid-template-columns: minmax(0, 1fr) 64px; }
     .th4 > :nth-child(3), .tr4 > :nth-child(3), .th4 > :nth-child(5), .tr4 > :nth-child(5) { display: none; }
   }
   @container (max-width: 460px) {
