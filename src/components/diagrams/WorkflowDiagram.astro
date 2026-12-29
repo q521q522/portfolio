@@ -61,14 +61,16 @@ const nodes = [
   <text x="350" y="394" class="label auto">{L.fail}</text>
 
   <!-- Reopen 迴圈 -->
-  <path d="M60,450 H28 V60 H298" class="line dashed" marker-end="url(#wfarr)" />
-  <path d="M440,450 H660 V60 H462" class="line dashed" marker-end="url(#wfarr)" />
-  <path d="M610,250 H660" class="line dashed" />
-  <text x="672" y="250" class="label">{L.reopen}</text>
-  <text x="36" y="250" class="label">{L.reopen}</text>
+  <g class="nd ro" data-st="Reopen" tabindex="0" aria-label="Reopen">
+    <path d="M60,450 H28 V60 H298" class="line dashed" marker-end="url(#wfarr)" />
+    <path d="M440,450 H660 V60 H462" class="line dashed" marker-end="url(#wfarr)" />
+    <path d="M610,250 H660" class="line dashed" />
+    <text x="672" y="250" class="label">{L.reopen}</text>
+    <text x="36" y="250" class="label">{L.reopen}</text>
+  </g>
 
   {nodes.map((n) => (
-    <g>
+    <g class="nd" data-st={n.label} tabindex="0" aria-label={n.label}>
       <rect x={n.x} y={n.y} width={n.w} height="40" rx="8" class={`st ${n.cls}`} />
       <text x={n.x + n.w / 2} y={n.y + 25} class={`st-t ${n.cls}`} text-anchor="middle">{n.label}</text>
     </g>
@@ -101,4 +103,15 @@ const nodes = [
   .line.dashed { stroke-dasharray: 5 5; stroke-width: 1.3; }
   .arrow-head { fill: var(--muted); }
   .arrow-head.auto { fill: var(--text); }
+  .st.ok:not(.solid) { stroke: var(--success); }
+  .st-t.bad { fill: var(--danger); }
+  .st-t.ok:not(.solid) { fill: var(--success); }
+  .st-t.wait { fill: var(--warn); }
+  .nd { cursor: pointer; outline: none; }
+  .nd .st, .nd .st-t, .nd .line, .nd .label { transition: opacity .15s, stroke-width .15s; }
+  :global([data-wf].hl) .nd:not(.on) { opacity: .28; }
+  .nd.on .st { stroke-width: 3.2; filter: drop-shadow(0 0 4px rgba(23, 24, 27, .18)); }
+  .nd.on.ro .line { stroke: var(--text); stroke-width: 2; }
+  .nd.on.ro .label { fill: var(--text); font-weight: 700; }
+  .nd:focus-visible .st { stroke: var(--accent); stroke-width: 3; }
 </style>

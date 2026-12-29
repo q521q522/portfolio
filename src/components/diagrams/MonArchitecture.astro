@@ -1,5 +1,8 @@
 ---
 // 監控平台架構總覽（依原始架構圖重繪，已移除所有 IP、主機名稱與網域）
+// 箭頭一律畫資料流向；日誌＝log 色實線、指標＝metric 色虛線。
+// ①–④ 對應下方段落：日誌分流、收集範圍、資料生命週期、儀表板（可點擊跳轉）。
+// 桌機用橫向 SVG；760px 以下改用由上往下的 HTML 版，不需要橫向捲動。
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
@@ -9,8 +12,8 @@ const T = {
   net: zh ? '網路設備' : 'Network devices',
   svc: zh ? '線上服務' : 'Online services',
   probe: zh ? 'HTTPS 探測' : 'HTTPS probe',
-  logs: zh ? '日誌管線（Push）' : 'Log pipeline (push)',
-  metrics: zh ? '指標管線（Pull）' : 'Metric pipeline (pull)',
+  logs: zh ? '日誌管線（主動推送）' : 'Log pipeline (pushed)',
+  metrics: zh ? '指標管線（定期抓取）' : 'Metric pipeline (scraped)',
   kafkaS: zh ? '多 Topic・叢集' : 'topics · cluster',
   lsS: zh ? '多 Pipeline・叢集' : 'pipelines · cluster',
   esS: zh ? 'Data Stream・叢集' : 'data streams · cluster',
@@ -21,127 +24,245 @@ const T = {
   promS: '+ Blackbox Exporter',
   grafS: zh ? '儀表板・告警' : 'dashboards · alerts',
   ad: zh ? 'AD 帳號登入' : 'AD sign-in',
-  mail: zh ? 'Email 告警' : 'Email alerts',
-  im: zh ? '即時通訊告警' : 'Chat alerts',
-  scrape: zh ? '定期抓取' : 'scrape',
+  auth: zh ? '驗證' : 'sign-in',
+  out: zh ? '告警輸出' : 'alerts out',
+  mail: zh ? 'Email · SMTP' : 'Email · SMTP',
+  im: zh ? '即時通訊' : 'Chat',
+  scrape: zh ? '定期抓取' : 'scraped',
   legendL: zh ? '日誌（主動推送）' : 'Logs (pushed)',
   legendM: zh ? '指標（定期抓取）' : 'Metrics (scraped)',
+  legendI: zh ? '帳號與通知' : 'Identity and alerts',
+  legendN: zh ? '點編號看對應段落' : 'Click a number for its section',
+  cluster: zh ? '疊層＝多節點叢集' : 'Stacked = multi-node cluster',
 };
+const sec = { routing: '#routing', coverage: '#coverage', lifecycle: '#lifecycle', dashboards: '#dashboards' };
 const chip = (y: number, label: string, kind: 'L' | 'M') => ({ y, label, kind });
-const win = [chip(72, 'Filebeat', 'L'), chip(98, 'Winlogbeat', 'L'), chip(124, 'Windows Exporter', 'M'), chip(150, 'MSSQL Exporter', 'M')];
-const linux = [chip(222, 'Filebeat', 'L'), chip(248, 'Node Exporter', 'M'), chip(274, 'Process Exporter', 'M')];
+const win = [chip(86, 'Filebeat', 'L'), chip(112, 'Winlogbeat', 'L'), chip(138, 'Windows Exporter', 'M'), chip(164, 'MSSQL Exporter', 'M')];
+const linux = [chip(244, 'Filebeat', 'L'), chip(270, 'Node Exporter', 'M'), chip(296, 'Process Exporter', 'M')];
+// 編號標記：位置在對應節點的右上角
+const marks = [
+  { n: '1', x: 604, y: 46, href: sec.routing, t: zh ? '日誌分流' : 'Log routing' },
+  { n: '2', x: 212, y: 36, href: sec.coverage, t: zh ? '收集範圍' : 'Coverage' },
+  { n: '3', x: 794, y: 46, href: sec.lifecycle, t: zh ? '資料生命週期' : 'Data lifecycle' },
+  { n: '4', x: 942, y: 238, href: sec.dashboards, t: zh ? '儀表板' : 'Dashboards' },
+];
+// 疊層卡片：後面兩層表示叢集
+const stack = (x: number, y: number, w: number, h: number) => [
+  { x: x + 8, y: y - 8, w, h }, { x: x + 4, y: y - 4, w, h },
+];
+const pipes = [
+  { x: 300, w: 120, h: 'Kafka', a: T.buffer, b: T.kafkaS },
+  { x: 460, w: 130, h: 'Logstash', a: T.process, b: T.lsS, href: sec.routing },
+  { x: 630, w: 150, h: 'Elasticsearch', a: T.store, b: T.esS, href: sec.lifecycle },
+];
 ---
 
-<svg viewBox="0 0 1000 500" role="img" aria-labelledby="mon-arch-title" class="diagram">
+<div class="marc">
+<svg viewBox="0 0 1090 570" role="img" aria-labelledby="mon-arch-title" class="diagram">
   <title id="mon-arch-title">{zh ? '監控與日誌平台架構圖' : 'Monitoring and logging platform architecture'}</title>
   <defs>
     <marker id="ma-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-l" /></marker>
     <marker id="ma-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-m" /></marker>
+    <marker id="ma-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-i" /></marker>
   </defs>
 
-  <!-- 來源 -->
-  <rect x="20" y="40" width="200" height="136" rx="12" class="src" />
-  <text x="34" y="60" class="h sm">{T.win}</text>
-  {win.map((c) => (<g><rect x="34" y={c.y - 10} width="172" height="20" rx="6" class:list={['chip', c.kind]} /><text x="44" y={c.y + 4} class="ct">{c.label}</text></g>))}
+  <!-- 來源（② 收集範圍） -->
+  <a href={sec.coverage} class="lk" aria-label={zh ? '收集範圍' : 'Coverage'}>
+    <rect x="20" y="40" width="190" height="146" rx="12" class="src" />
+    <text x="32" y="62" class="h sm">{T.win}</text>
+    {win.map((c) => (<g><rect x="32" y={c.y - 10} width="166" height="20" rx="6" class:list={['chip', c.kind]} /><text x="42" y={c.y + 4} class="ct">{c.label}</text></g>))}
 
-  <rect x="20" y="190" width="200" height="110" rx="12" class="src" />
-  <text x="34" y="210" class="h sm">{T.linux}</text>
-  {linux.map((c) => (<g><rect x="34" y={c.y - 10} width="172" height="20" rx="6" class:list={['chip', c.kind]} /><text x="44" y={c.y + 4} class="ct">{c.label}</text></g>))}
+    <rect x="20" y="198" width="190" height="120" rx="12" class="src" />
+    <text x="32" y="220" class="h sm">{T.linux}</text>
+    {linux.map((c) => (<g><rect x="32" y={c.y - 10} width="166" height="20" rx="6" class:list={['chip', c.kind]} /><text x="42" y={c.y + 4} class="ct">{c.label}</text></g>))}
 
-  <rect x="20" y="314" width="200" height="52" rx="12" class="src" />
-  <text x="34" y="334" class="h sm">{T.net}</text>
-  <rect x="34" y="342" width="172" height="18" rx="6" class="chip L" /><text x="44" y="355" class="ct">Syslog 514/UDP</text>
+    <rect x="20" y="330" width="190" height="66" rx="12" class="src" />
+    <text x="32" y="352" class="h sm">{T.net}</text>
+    <rect x="32" y="366" width="166" height="20" rx="6" class="chip L" /><text x="42" y="380" class="ct">Syslog 514/UDP</text>
 
-  <rect x="20" y="380" width="200" height="52" rx="12" class="src" />
-  <text x="34" y="400" class="h sm">{T.svc}</text>
-  <rect x="34" y="408" width="172" height="18" rx="6" class="chip M" /><text x="44" y="421" class="ct">{T.probe}</text>
-
-  <!-- 日誌匯流排 → Kafka -->
-  <path d="M206,72 H262 M206,98 H262 M206,222 H262 M262,72 V222" class="ln L" />
-  <path d="M262,110 H316" class="ln L" marker-end="url(#ma-l)" />
-  
-  <!-- Syslog → 收集器 → Kafka -->
-  <path d="M206,351 H370 V302" class="ln L" marker-end="url(#ma-l)" />
-  <rect x="300" y="240" width="140" height="60" rx="10" class="box" />
-  <text x="370" y="265" class="h sm" text-anchor="middle">Collector</text>
-  <text x="370" y="284" class="s" text-anchor="middle">{T.collector}</text>
-  <path d="M370,240 V172" class="ln L" marker-end="url(#ma-l)" />
-
-  <!-- 指標匯流排 ← Prometheus -->
-  <path d="M206,124 H240 M206,150 H240 M206,248 H240 M206,274 H240 M206,417 H240 M240,124 V417" class="ln M" />
-  <path d="M498,430 H242" class="ln M" marker-end="url(#ma-m)" />
-  <text x="300" y="424" class="lbl">{T.scrape}</text>
+    <rect x="20" y="408" width="190" height="66" rx="12" class="src" />
+    <text x="32" y="430" class="h sm">{T.svc}</text>
+    <rect x="32" y="444" width="166" height="20" rx="6" class="chip M" /><text x="42" y="458" class="ct">{T.probe}</text>
+  </a>
 
   <!-- 管線標題 -->
   <text x="300" y="34" class="lane L">{T.logs}</text>
-  <text x="500" y="372" class="lane M">{T.metrics}</text>
+  <text x="470" y="452" class="lane M">{T.metrics}</text>
 
-  <!-- Kafka / Logstash / Elasticsearch -->
-  <g><rect x="318" y="50" width="122" height="120" rx="12" class="box key" />
-    <text x="379" y="88" class="h" text-anchor="middle">Kafka</text>
-    <text x="379" y="110" class="s" text-anchor="middle">{T.buffer}</text>
-    <text x="379" y="130" class="s" text-anchor="middle">{T.kafkaS}</text>
-    <circle cx="363" cy="152" r="4" class="node" /><circle cx="379" cy="152" r="4" class="node" /><circle cx="395" cy="152" r="4" class="node" /></g>
-  <path d="M440,110 H486" class="ln L" marker-end="url(#ma-l)" />
-  <g><rect x="488" y="50" width="132" height="120" rx="12" class="box key" />
-    <text x="554" y="88" class="h" text-anchor="middle">Logstash</text>
-    <text x="554" y="110" class="s" text-anchor="middle">{T.process}</text>
-    <text x="554" y="130" class="s" text-anchor="middle">{T.lsS}</text>
-    <circle cx="538" cy="152" r="4" class="node" /><circle cx="554" cy="152" r="4" class="node" /><circle cx="570" cy="152" r="4" class="node" /></g>
-  <path d="M620,110 H666" class="ln L" marker-end="url(#ma-l)" />
-  <g><rect x="668" y="50" width="150" height="120" rx="12" class="box key" />
-    <text x="743" y="88" class="h" text-anchor="middle">Elasticsearch</text>
-    <text x="743" y="110" class="s" text-anchor="middle">{T.store}</text>
-    <text x="743" y="130" class="s" text-anchor="middle">{T.esS}</text>
-    <circle cx="727" cy="152" r="4" class="node" /><circle cx="743" cy="152" r="4" class="node" /><circle cx="759" cy="152" r="4" class="node" /></g>
+  <!-- 日誌：Beats → Kafka -->
+  <path d="M198,86 H250 M198,112 H250 M198,244 H250 M250,86 V244" class="ln L" />
+  <path d="M250,120 H298" class="ln L" marker-end="url(#ma-l)" />
 
-  <!-- Prometheus -->
-  <g><rect x="500" y="390" width="170" height="80" rx="12" class="box key m" />
-    <text x="585" y="424" class="h" text-anchor="middle">Prometheus</text>
-    <text x="585" y="448" class="s" text-anchor="middle">{T.promS}</text></g>
+  <!-- 日誌：Syslog → 收集器 → Kafka -->
+  <path d="M198,376 H360 V312" class="ln L" marker-end="url(#ma-l)" />
+  <rect x="290" y="250" width="140" height="60" rx="10" class="box" />
+  <text x="360" y="275" class="h sm" text-anchor="middle">Collector</text>
+  <text x="360" y="295" class="s" text-anchor="middle">{T.collector}</text>
+  <path d="M360,250 V184" class="ln L" marker-end="url(#ma-l)" />
 
-  <!-- Grafana -->
-  <path d="M818,110 H905 V198" class="ln L" marker-end="url(#ma-l)" />
-  <path d="M670,430 H905 V312" class="ln M" marker-end="url(#ma-m)" />
-  <g><rect x="850" y="200" width="130" height="110" rx="12" class="box grafana" />
-    <text x="915" y="246" class="h" text-anchor="middle">Grafana</text>
-    <text x="915" y="270" class="s" text-anchor="middle">{T.grafS}</text></g>
+  <!-- Kafka → Logstash → Elasticsearch（疊層＝叢集） -->
+  {pipes.map((b) => {
+    const body = (
+      <g>
+        {stack(b.x, 60, b.w, 120).map((r) => <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="12" class="box stk" />)}
+        <rect x={b.x} y="60" width={b.w} height="120" rx="12" class="box key" />
+        <text x={b.x + b.w / 2} y="108" class="h" text-anchor="middle">{b.h}</text>
+        <text x={b.x + b.w / 2} y="132" class="s" text-anchor="middle">{b.a}</text>
+        <text x={b.x + b.w / 2} y="152" class="s" text-anchor="middle">{b.b}</text>
+      </g>
+    );
+    return b.href ? <a href={b.href} class="lk" aria-label={b.h}>{body}</a> : body;
+  })}
+  <path d="M420,120 H458" class="ln L" marker-end="url(#ma-l)" />
+  <path d="M590,120 H628" class="ln L" marker-end="url(#ma-l)" />
 
-  <!-- 整合 -->
-  <path d="M850,222 H812 M850,255 H812 M850,288 H812" class="ln I" />
-  <rect x="660" y="208" width="150" height="28" rx="14" class="pill" /><text x="735" y="227" class="pt" text-anchor="middle">{T.ad}</text>
-  <rect x="660" y="241" width="150" height="28" rx="14" class="pill" /><text x="735" y="260" class="pt" text-anchor="middle">{T.mail} · SMTP</text>
-  <rect x="660" y="274" width="150" height="28" rx="14" class="pill" /><text x="735" y="293" class="pt" text-anchor="middle">{T.im}</text>
+  <!-- 指標：Exporter → Prometheus（線上標註定期抓取） -->
+  <path d="M198,138 H232 M198,164 H232 M198,270 H232 M198,296 H232 M198,454 H232 M232,138 V497" class="ln M" />
+  <path d="M232,497 H468" class="ln M" marker-end="url(#ma-m)" />
+  <rect x="300" y="482" width="78" height="20" rx="4" class="lblbg" />
+  <text x="339" y="496" class="lbl M" text-anchor="middle">{T.scrape}</text>
+  <rect x="470" y="462" width="170" height="70" rx="12" class="box key m" />
+  <text x="555" y="492" class="h" text-anchor="middle">Prometheus</text>
+  <text x="555" y="515" class="s" text-anchor="middle">{T.promS}</text>
+
+  <!-- 兩條管線匯入 Grafana（④ 儀表板） -->
+  <path d="M780,120 H850 V238" class="ln L" marker-end="url(#ma-l)" />
+  <path d="M640,497 H870 V342" class="ln M" marker-end="url(#ma-m)" />
+  <a href={sec.dashboards} class="lk" aria-label="Grafana">
+    <rect x="800" y="240" width="140" height="100" rx="12" class="box grafana" />
+    <text x="870" y="284" class="h" text-anchor="middle">Grafana</text>
+    <text x="870" y="308" class="s" text-anchor="middle">{T.grafS}</text>
+  </a>
+
+  <!-- 進：AD 驗證（上方）；出：告警（右側） -->
+  <rect x="880" y="168" width="120" height="28" rx="14" class="pill" /><text x="940" y="187" class="pt" text-anchor="middle">{T.ad}</text>
+  <path d="M940,196 V238" class="ln I" marker-end="url(#ma-i)" />
+  <text x="948" y="222" class="lbl">{T.auth}</text>
+  <text x="962" y="252" class="lbl">{T.out}</text>
+  <path d="M940,276 H960" class="ln I" marker-end="url(#ma-i)" />
+  <path d="M940,316 H960" class="ln I" marker-end="url(#ma-i)" />
+  <rect x="962" y="262" width="116" height="28" rx="14" class="pill" /><text x="1020" y="281" class="pt" text-anchor="middle">{T.mail}</text>
+  <rect x="962" y="302" width="116" height="28" rx="14" class="pill" /><text x="1020" y="321" class="pt" text-anchor="middle">{T.im}</text>
+
+  <!-- 編號（對應下方段落） -->
+  {marks.map((m) => (
+    <a href={m.href} class="mk" aria-label={`${m.n} ${m.t}`}>
+      <circle cx={m.x} cy={m.y} r="12" /><text x={m.x} y={m.y + 4.5} text-anchor="middle">{m.n}</text>
+    </a>
+  ))}
 
   <!-- 圖例 -->
-  <path d="M720,480 H750" class="ln L" /><text x="756" y="484" class="lbl">{T.legendL}</text>
-  <path d="M860,480 H890" class="ln M" /><text x="896" y="484" class="lbl">{T.legendM}</text>
+  <path d="M470,556 H500" class="ln L" /><text x="506" y="560" class="lbl">{T.legendL}</text>
+  <path d="M630,556 H660" class="ln M" /><text x="666" y="560" class="lbl">{T.legendM}</text>
+  <path d="M790,556 H820" class="ln I" /><text x="826" y="560" class="lbl">{T.legendI}</text>
+  <text x="20" y="510" class="lbl">{T.cluster}</text>
+  <circle cx="28" cy="550" r="9" class="mkd" /><text x="28" y="554" class="mkt" text-anchor="middle">1</text><text x="44" y="554" class="lbl">{T.legendN}</text>
 </svg>
 
+<!-- 手機版：由上往下 -->
+<div class="mob" role="img" aria-label={zh ? '監控與日誌平台架構圖（直式）' : 'Monitoring and logging platform architecture (vertical)'}>
+  <a class="mh" href={sec.coverage}><span class="mn">2</span>{zh ? '來源' : 'Sources'}</a>
+  <div class="msrc">
+    <div><b>{T.win}</b><span class="c L">Filebeat · Winlogbeat</span><span class="c M">Windows / MSSQL Exporter</span></div>
+    <div><b>{T.linux}</b><span class="c L">Filebeat</span><span class="c M">Node / Process Exporter</span></div>
+    <div><b>{T.net}</b><span class="c L">Syslog 514/UDP</span></div>
+    <div><b>{T.svc}</b><span class="c M">{T.probe}</span></div>
+  </div>
+  <div class="lanes">
+    <div class="lane-l">
+      <span class="lt L">{T.logs}</span>
+      <div class="mb sk"><b>Kafka</b><span>{T.buffer} · {T.kafkaS}</span></div>
+      <i class="ar L">↓</i>
+      <a class="mb sk" href={sec.routing}><span class="mn">1</span><b>Logstash</b><span>{T.process} · {T.lsS}</span></a>
+      <i class="ar L">↓</i>
+      <a class="mb sk" href={sec.lifecycle}><span class="mn">3</span><b>Elasticsearch</b><span>{T.store} · {T.esS}</span></a>
+      <span class="mnote">{zh ? '網路設備的 Syslog 先經收集器再進 Kafka' : 'Network syslog goes through a collector into Kafka'}</span>
+    </div>
+    <div class="lane-m">
+      <span class="lt M">{T.metrics}</span>
+      <div class="mb m"><b>Prometheus</b><span>{T.scrape} · {T.promS}</span></div>
+    </div>
+  </div>
+  <i class="ar both">↓</i>
+  <div class="gwrap">
+    <span class="pin">{T.ad} → </span>
+    <a class="mb g" href={sec.dashboards}><span class="mn">4</span><b>Grafana</b><span>{T.grafS}</span></a>
+    <span class="pin">→ {T.mail} · {T.im}</span>
+  </div>
+  <p class="mleg"><span class="l1">{T.legendL}</span><span class="l2">{T.legendM}</span><span>{T.cluster}</span></p>
+</div>
+</div>
+
 <style>
-  .diagram { font-family: var(--font); width: 100%; height: auto; }
+  .diagram { font-family: var(--font); width: 100%; height: auto; display: block; }
   .src { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.4; }
   .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .box.stk { fill: var(--surface); stroke: var(--log-line); stroke-width: 1.3; }
   .box.key { stroke: var(--log); stroke-width: 2; }
   .box.key.m { stroke: var(--metric); stroke-dasharray: 6 4; }
   .box.grafana { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
   .chip.L { fill: var(--log-soft); stroke: var(--log-line); }
   .chip.M { fill: var(--metric-soft); stroke: var(--metric-line); stroke-dasharray: 4 3; }
-  .ct { fill: var(--text); font-size: 11.5px; font-weight: 600; }
+  .ct { fill: var(--text); font-size: 12px; font-weight: 600; }
   .h { fill: var(--text); font-size: 17px; font-weight: 700; }
-  .h.sm { font-size: 13.5px; }
-  .s { fill: var(--muted); font-size: 11.5px; }
-  .lbl { fill: var(--muted); font-size: 11px; }
-  .lane { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+  .h.sm { font-size: 14px; }
+  .s { fill: var(--muted); font-size: 12px; }
+  .lbl { fill: var(--muted); font-size: 12px; }
+  .lbl.M { fill: var(--metric); font-weight: 600; }
+  .lblbg { fill: var(--surface); }
+  .lane { font-size: 13px; font-weight: 700; letter-spacing: .03em; }
   .lane.L { fill: var(--log); }
   .lane.M { fill: var(--metric); }
   .ln { fill: none; stroke-width: 1.7; }
   .ln.L { stroke: var(--log); }
   .ln.M { stroke: var(--metric); stroke-dasharray: 6 5; }
-  .ln.I { stroke: var(--muted); stroke-opacity: .7; }
+  .ln.I { stroke: var(--muted); stroke-opacity: .8; }
   .head-l { fill: var(--log); }
   .head-m { fill: var(--metric); }
-  .node { fill: var(--log); }
+  .head-i { fill: var(--muted); }
   .pill { fill: var(--surface-2); stroke: var(--border); }
-  .pt { fill: var(--text); font-size: 11.5px; font-weight: 600; }
+  .pt { fill: var(--text); font-size: 12px; font-weight: 600; }
+  .mk circle, .mkd { fill: var(--text); }
+  .mk text, .mkt { fill: var(--bg); font-size: 13px; font-weight: 700; }
+  .mkt { font-size: 12px; }
+  .mk:hover circle, .mk:focus-visible circle { fill: var(--accent); }
+  .lk:hover .box.key, .lk:hover .box.grafana, .lk:hover .src { stroke-width: 2.6; }
+  .lk:focus-visible, .mk:focus-visible { outline: 2px solid var(--accent); }
+
+  .mob { display: none; }
+  @media (max-width: 760px) {
+    .diagram { display: none; }
+    .mob { display: grid; gap: .6rem; font-size: .88rem; }
+  }
+  .mn { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--text); color: var(--bg); font-size: .78rem; font-weight: 700; margin-right: .4rem; flex: none; }
+  .mh { display: inline-flex; align-items: center; font-weight: 700; color: var(--text); }
+  .msrc { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .msrc div { display: grid; gap: .25rem; align-content: start; padding: .55rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+  .msrc b { color: var(--text); font-size: .86rem; }
+  .c { font-size: .78rem; font-weight: 600; color: var(--text); padding: .1rem .4rem; border-radius: 5px; line-height: 1.4; }
+  .c.L { background: var(--log-soft); border: 1px solid var(--log-line); }
+  .c.M { background: var(--metric-soft); border: 1px dashed var(--metric-line); }
+  .lanes { display: grid; grid-template-columns: 1.25fr 1fr; gap: .6rem; padding-top: .4rem; border-top: 2px solid var(--log); }
+  .lane-l, .lane-m { display: grid; gap: .3rem; align-content: start; }
+  .lane-m { border-left: 2px dashed var(--metric); padding-left: .6rem; }
+  .lt { font-size: .8rem; font-weight: 700; }
+  .lt.L { color: var(--log); } .lt.M { color: var(--metric); }
+  .mb { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0; padding: .5rem .6rem; border-radius: 8px; background: var(--surface); border: 2px solid var(--log); color: var(--body); }
+  .mb b { color: var(--text); grid-column: 2; }
+  .mb .mn { grid-row: span 2; }
+  .mb span:not(.mn) { grid-column: 2; font-size: .78rem; color: var(--muted); line-height: 1.4; }
+  a.mb:hover { text-decoration: none; background: var(--log-soft); }
+  .mb.sk { box-shadow: 4px -4px 0 -1px var(--surface), 4px -4px 0 0 var(--log-line); }
+  .mb.m { border: 2px dashed var(--metric); }
+  .mb.g { border-color: var(--text); }
+  .ar { font-style: normal; font-weight: 700; justify-self: center; line-height: 1; }
+  .ar.L { color: var(--log); }
+  .ar.both { color: var(--text); font-size: 1.1rem; }
+  .mnote { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+  .gwrap { display: grid; gap: .3rem; justify-items: center; text-align: center; }
+  .gwrap .mb { width: min(100%, 15rem); }
+  .pin { font-size: .78rem; color: var(--muted); }
+  .mleg { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .2rem 0 0; font-size: .76rem; color: var(--muted); }
+  .mleg .l1::before { content: ''; display: inline-block; width: 1.2rem; vertical-align: middle; margin-right: .3rem; border-top: 2px solid var(--log); }
+  .mleg .l2::before { content: ''; display: inline-block; width: 1.2rem; vertical-align: middle; margin-right: .3rem; border-top: 2px dashed var(--metric); }
 </style>
