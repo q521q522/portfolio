@@ -116,6 +116,29 @@ const topUrls = [
 // WAF Session：示意資料，最後幾根超過門檻代表偵測到異常連線
 const spikes = [0.78, 0.92, 0.84, 0.97, 0.88];
 const waf = Array.from({ length: 30 }, (_, i) => (i >= 25 ? spikes[i - 25] : 0.12 + i * 0.012 + rnd() * 0.08));
+// 提示框資料（服務儀表板）：[欄位, 值, 樣式]，皆為示意
+type KV = [string, string, string?];
+const kv = (rows: KV[]) => JSON.stringify(rows);
+const today = Date.UTC(2026, 11, 29);
+const ymd = (d: number) => new Date(today + d * 864e5).toISOString().slice(0, 10);
+const svcTip = (s: (typeof services)[number], i: number) => kv([
+  [zh ? '網址' : 'URL', `https://svc-${'abcdefg'[i]}.example.com`],
+  [zh ? '狀態' : 'Status', zh ? '正常' : 'Up', 'ok'],
+  [zh ? '目前延遲' : 'Latency now', `${s.lat} ms`],
+  [zh ? '平均／尖峰' : 'Avg / peak', `${s.avg} / ${s.peak} ms`],
+  [zh ? '憑證到期' : 'Cert expires', `${ymd(s.cert)}（${s.cert} ${zh ? '天' : 'd'}）`, s.cert < 30 ? 'wn' : ''],
+  [zh ? '探測方式' : 'Probe', 'Blackbox HTTPS'],
+]);
+const wafTip = (h: number, i: number) => {
+  const m = 180 - (30 - i) * 6;
+  const t = `${String(11 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const hot = h > 0.7;
+  return { t, kv: kv([
+    ['Sessions', `${Math.round(h * 100) / 10}k`],
+    [zh ? '告警門檻' : 'Threshold', '7k'],
+    [zh ? '狀態' : 'Status', hot ? (zh ? '超過門檻，已告警' : 'Over threshold, alerted') : (zh ? '正常' : 'Normal'), hot ? 'bad' : 'ok'],
+  ]) };
+};
 const topSrc = [
   { s: '9,8xx', ip: '203.0.113.47', org: 'ISP A', hot: true },
   { s: '3,1xx', ip: '198.51.100.12', org: 'ISP B', hot: false },
@@ -174,6 +197,9 @@ const net = line(40, 0.45, 0.6);
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="crumb">Dashboards › {title}</span>
+    {tips && (variant === 'war' || variant === 'branch' || variant === 'service') && (
+      <span class="tiphint"><span class="hv">{zh ? '滑鼠移上可看詳細' : 'Hover for details'}</span><span class="tp">{zh ? '點一下可看詳細' : 'Tap for details'}</span></span>
+    )}
     <span class="rng">{range} · Refresh 30s</span>
   </div>
 
@@ -234,7 +260,7 @@ const net = line(40, 0.45, 0.6);
                   <span class="sn">{s.n}</span>
                   <span class="shl">Health <em>100%</em></span>
                   <div class="hc">{Array.from({ length: s.c }, (_, k) => (
-                    <i class={k < (s.w ?? 0) ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined}></i>
+                    <i class={k < (s.w ?? 0) ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && ci === 0 && j === 1 && k === 10 ? '' : undefined}></i>
                   ))}</div>
                 </div>
               ))}
@@ -259,7 +285,7 @@ const net = line(40, 0.45, 0.6);
           <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
-            {sites.map(([x, y], i) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" data-site={tips ? i + 1 : undefined} />)}
+            {sites.map(([x, y], i) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" data-site={tips ? i + 1 : undefined} data-demo={tips && i === 20 ? '' : undefined} />)}
           </svg>
           <span class="maplg"><i></i>{zh ? '設備正常' : 'Device up'}<em>{zh ? '點位為示意' : 'Illustrative positions'}</em></span>
         </div>
@@ -306,8 +332,8 @@ const net = line(40, 0.45, 0.6);
       <div class="panel svc">
         <div class="kpi2"><span>Online <b>{services.length}</b></span><span>Down <b class="z">0</b></span></div>
         <div class="th"><span>Status</span><span>{zh ? '服務' : 'Service'}</span><span>Health</span><span>Latency</span><span class="num">Avg</span><span class="num">Peak</span><span class="num">{zh ? '憑證' : 'Cert'}</span></div>
-        {services.map((s) => (
-          <div class="tr2">
+        {services.map((s, i) => (
+          <div class="tr2" data-tt={tips ? s.n : undefined} data-kv={tips ? svcTip(s, i) : undefined} data-demo={tips && i === 2 ? '' : undefined}>
             <span class="up">Up</span>
             <span class="nm">{s.n}</span>
             <span class="hb"><i></i>100%</span>
@@ -327,7 +353,10 @@ const net = line(40, 0.45, 0.6);
           </div>
           <div class="bars">
             <span class="thr"><em>{zh ? '告警門檻' : 'Threshold'}</em></span>
-            {waf.map((h, i) => <i class:list={{ hot: h > 0.7 }} style={`height:${h * 100}%`}></i>)}
+            {waf.map((h, i) => {
+              const w = wafTip(h, i);
+              return <i class:list={{ hot: h > 0.7 }} style={`height:${h * 100}%`} data-tt={tips ? `WAF · ${w.t}` : undefined} data-kv={tips ? w.kv : undefined}></i>;
+            })}
           </div>
           <div class="lg"><span class="g">■ Sessions</span><span class="r2">■ {zh ? '超過門檻' : 'Over threshold'}</span></div>
         </div>
@@ -335,7 +364,10 @@ const net = line(40, 0.45, 0.6);
           <span class="ptitle">{zh ? 'WAF Session 來源排行' : 'Top sources by WAF sessions'}</span>
           <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span></div>
           {topSrc.map((r) => (
-            <div class:list={['tr3', { hot: r.hot }]}>
+            <div class:list={['tr3', { hot: r.hot }]} data-tt={tips ? r.ip : undefined} data-kv={tips ? kv([
+              ['Sessions', r.s], [zh ? '來源網路' : 'Network', r.org],
+              [zh ? '狀態' : 'Status', r.hot ? (zh ? '連線數異常' : 'Abnormal volume') : (zh ? '正常' : 'Normal'), r.hot ? 'bad' : 'ok'],
+            ]) : undefined}>
               <span>{r.s}</span><span class="ip">{r.ip}</span><span>{r.org}{r.hot && <b class="flag">{zh ? '異常' : 'Anomaly'}</b>}</span>
             </div>
           ))}
@@ -513,6 +545,17 @@ const net = line(40, 0.45, 0.6);
   [data-tips] .twmap .site:hover, [data-tips] .twmap .site.on { fill: #bbf7d0; }
   [data-tips] .hc i { cursor: pointer; }
   [data-tips] .hc i:hover, [data-tips] .hc i.on { outline: 1.5px solid #fff; outline-offset: 1px; }
+  [data-tips] [data-kv] { cursor: pointer; }
+  [data-tips] .tr2.on, [data-tips] .tr3.on { background: rgba(96, 165, 250, .1); }
+  [data-tips] .tr2:hover, [data-tips] .tr3:hover { background: rgba(96, 165, 250, .07); }
+  [data-tips] .bars i:hover, [data-tips] .bars i.on { filter: brightness(1.35); outline: 1px solid #fff; }
+  .tiphint { display: inline-flex; align-items: center; gap: .3rem; margin-left: auto; color: #fbbf24; font-size: 10.5px; border: 1px solid rgba(251, 191, 36, .4); border-radius: 999px; padding: .1rem .55rem; }
+  .tiphint::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; animation: tipdot 1.6s ease-in-out infinite; }
+  .tiphint + .rng { margin-left: 0; }
+  .tiphint .tp { display: none; }
+  @media (hover: none) { .tiphint .hv { display: none; } .tiphint .tp { display: inline; } }
+  @keyframes tipdot { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .tiphint::before { animation: none; } }
   .maplg { display: flex; align-items: center; gap: .35rem; margin-top: .4rem; font-size: 10.5px; color: #9a9ba8; }
   .maplg i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 4px rgba(74, 222, 128, .8); }
   .maplg em { margin-left: auto; font-style: normal; opacity: .7; }
@@ -647,12 +690,14 @@ const net = line(40, 0.45, 0.6);
   /* 儀表板提示框：掛在 body，避免被儀表板的 overflow 裁切 */
   .dtip { position: fixed; z-index: 60; max-width: 300px; background: #1c1e26; color: #d8d9e0; border: 1px solid #343743; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); padding: .55rem .7rem; font: 12px/1.45 var(--sans, system-ui, sans-serif); pointer-events: none; }
   .dtip[hidden] { display: none; }
+  .dtip.demo { border-color: rgba(251, 191, 36, .55); }
+  .dtip .dh { display: block; margin: -.15rem 0 .4rem; color: #fbbf24; font-size: 11px; font-weight: 700; }
   .dtip .tt { display: block; font-weight: 700; color: #fff; font-family: var(--mono, monospace); margin-bottom: .35rem; word-break: break-all; }
   .dtip .ts { display: block; color: #8b8c99; font-size: 11px; margin: -.25rem 0 .4rem; }
   .dtip dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: 0; }
   .dtip dt { color: #8b8c99; }
-  .dtip dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .dtip .ok { color: #4ade80; font-weight: 700; } .dtip .wn { color: #fbbf24; font-weight: 700; }
+  .dtip dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .dtip .ok { color: #4ade80; font-weight: 700; } .dtip .wn { color: #fbbf24; font-weight: 700; } .dtip .bad { color: #f87171; font-weight: 700; }
   .dtip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
   .dtip li { border-top: 1px solid #2a2c36; padding-top: .35rem; }
   .dtip li b { font-family: var(--mono, monospace); color: #e5e6ee; }
@@ -663,22 +708,35 @@ const net = line(40, 0.45, 0.6);
 <script>
   // 示意資料：由元素上的代號推算，不對應任何真實設備
   const L = {
-    zh: { st: '狀態', since: '上線時間', ip: 'IP 位址', up: '正常', warn: '警告', site: '據點', devs: (n: number) => `共 ${n} 台設備 · 全數正常`, types: ['防火牆', '路由器', '交換器', '交換器'] },
-    en: { st: 'Status', since: 'Up since', ip: 'IP address', up: 'Up', warn: 'Warning', site: 'Site', devs: (n: number) => `${n} devices · all up`, types: ['Firewall', 'Router', 'Switch', 'Switch'] },
+    zh: { st: '狀態', since: '上線時間', ip: 'IP 位址', up: '正常', warn: '警告', site: '據點', devs: (n: number) => `共 ${n} 台設備 · 全數正常`, types: ['防火牆', '路由器', '交換器', '交換器'],
+      demo: (t: boolean) => (t ? '示意：點一下燈號、點位或列表，就會顯示詳細資訊' : '示意：滑鼠移到燈號、點位或列表上，就會顯示詳細資訊') },
+    en: { st: 'Status', since: 'Up since', ip: 'IP address', up: 'Up', warn: 'Warning', site: 'Site', devs: (n: number) => `${n} devices · all up`, types: ['Firewall', 'Router', 'Switch', 'Switch'],
+      demo: (t: boolean) => (t ? 'Example: tap a light, map point or row to see its details' : 'Example: hover over a light, map point or row to see its details') },
   };
+  type T = typeof L.zh;
+  const touch = matchMedia('(hover: none)').matches;
   const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const pad = (n: number) => String(n).padStart(2, '0');
   const since = (h: number) => `2026-${pad(1 + (h % 11))}-${pad(1 + ((h >>> 4) % 28))} ${pad((h >>> 9) % 24)}:${pad((h >>> 13) % 60)}`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const SEL = '[data-tips] [data-h], [data-tips] [data-site], [data-tips] [data-kv]';
 
   let tip: HTMLDivElement | null = null;
   let cur: Element | null = null;
+  let demo = false;
   const box = () => {
     if (!tip) { tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.append(tip); }
     return tip;
   };
+  const langOf = (el: Element): T => L[(el.closest('.dash')?.getAttribute('data-lang') as 'zh' | 'en') ?? 'zh'] ?? L.zh;
 
-  function html(el: Element, t: typeof L.zh) {
+  function html(el: Element, t: T) {
+    const kv = el.getAttribute('data-kv');
+    if (kv) {
+      const rows = JSON.parse(kv) as [string, string, string?][];
+      return `<span class="tt">${esc(el.getAttribute('data-tt') ?? '')}</span><dl>`
+        + rows.map(([k, v, c]) => `<dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ''}>${esc(v)}</dd>`).join('') + '</dl>';
+    }
     const h = el.getAttribute('data-h');
     if (h) {
       const x = hash(h);
@@ -709,25 +767,54 @@ const net = line(40, 0.45, 0.6);
     b.style.top = `${Math.max(8, top)}px`;
   }
 
-  function show(el: Element, x: number, y: number) {
-    const dash = el.closest('.dash');
-    const t = L[(dash?.getAttribute('data-lang') as 'zh' | 'en') ?? 'zh'] ?? L.zh;
-    if (cur !== el) { cur?.classList.remove('on'); cur = el; el.classList.add('on'); box().innerHTML = html(el, t); }
+  function show(el: Element, x: number, y: number, asDemo = false) {
+    const t = langOf(el);
+    if (cur !== el || demo !== asDemo) {
+      cur?.classList.remove('on'); cur = el; el.classList.add('on'); demo = asDemo;
+      box().innerHTML = (asDemo ? `<span class="dh">${t.demo(touch)}</span>` : '') + html(el, t);
+      box().classList.toggle('demo', asDemo);
+    }
     box().hidden = false;
     place(x, y);
   }
-  function hide() { cur?.classList.remove('on'); cur = null; if (tip) tip.hidden = true; }
+  function hide() { cur?.classList.remove('on'); cur = null; demo = false; if (tip) tip.hidden = true; }
 
-  const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tips] [data-h], [data-tips] [data-site]') ?? null;
+  // 使用者互動：滑鼠移入或點擊；一互動過，就不再自動示意
+  const used = new WeakSet<Element>(); // 使用者已互動過的儀表板
+  const target = (e: Event) => (e.target as Element | null)?.closest?.(SEL) ?? null;
+  const dashOf = (e: Event) => (e.target as Element | null)?.closest?.('.dash[data-tips]') ?? null;
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
+    const d = dashOf(e);
+    if (d) used.add(d);
     const el = target(e);
-    el ? show(el, e.clientX, e.clientY) : cur && hide();
+    if (el) show(el, e.clientX, e.clientY);
+    else if (cur && (!demo || d)) hide();
   });
-  // 觸控：點一下顯示，點其他地方關閉
   document.addEventListener('click', (e) => {
+    const d = dashOf(e);
+    if (d) used.add(d);
     const el = target(e);
-    el ? show(el, e.clientX, e.clientY) : hide();
+    if (el) show(el, e.clientX, e.clientY); else hide();
   });
-  addEventListener('scroll', () => cur && hide(), { passive: true });
+
+  // 自動示意：儀表板捲進畫面時，在一個示意元素旁展開提示框
+  const demoAt = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    show(el, r.left + r.width / 2, r.top + r.height / 2, true);
+  };
+  const visible = new Map<Element, number>();
+  const pick = () => {
+    if (cur && !demo) return;
+    let best: Element | null = null, ratio = 0.55;
+    visible.forEach((v, d) => { if (v > ratio && !used.has(d)) { ratio = v; best = d; } });
+    const el = best ? (best as Element).querySelector('[data-demo]') : null;
+    if (el) demoAt(el); else if (demo) hide();
+  };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => visible.set(e.target, e.intersectionRatio)); pick(); }, { threshold: [0, .3, .55, .7, .85, 1] });
+  document.querySelectorAll('.dash[data-tips]').forEach((d) => d.querySelector('[data-demo]') && io.observe(d));
+  addEventListener('scroll', () => {
+    if (!cur) return;
+    if (demo) demoAt(cur); else hide();
+  }, { passive: true });
 </script>
