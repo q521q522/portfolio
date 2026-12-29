@@ -28,7 +28,41 @@ const actions = [
   { icon: 'trash', t: zh ? '刪除快照' : 'Delete snapshot' },
   { icon: 'refresh', t: zh ? '重新開機' : 'Restart' },
   { icon: 'power', t: zh ? '開機／關機' : 'Power on / off' },
+  { icon: 'search', t: zh ? '查詢 VM 資訊' : 'VM info' },
 ] as const;
+
+// 執行層：入口腳本、inventory 與 Playbook 的設計重點（依實際做法重新撰寫，不含任何環境資訊）
+const design = zh
+  ? [
+      { t: '依參數對應，不寫死', d: '入口腳本只看兩個參數：「環境」決定使用哪一組 Playbook、變數與金鑰；「操作」決定要執行哪一支 Playbook。新增一個環境，只要多一組目錄和一行對應。' },
+      { t: 'inventory 每次重新產生', d: '依申請單欄位即時產生這次要用的 inventory，多台 VM 用逗號分隔、一次處理。Playbook 本身不放任何主機資料，同一支可以在不同環境重複使用。' },
+      { t: '測試與正式分開', d: '每個環境各自一套 Playbook 與變數。新的操作先在測試環境跑過，確認結果後才套用到正式環境。' },
+      { t: '帳密加密，缺件就停', d: '平台帳密以 Ansible Vault 加密，每個環境各一份。執行前先確認 Playbook、inventory 與金鑰都在，缺一項就停止並回報，不會執行到一半。' },
+    ]
+  : [
+      { t: 'Mapped by parameters, not hard-coded', d: 'The entry script reads two parameters: the environment picks the playbooks, variables and vault key; the action picks the playbook to run. Adding an environment takes one folder and one mapping line.' },
+      { t: 'A fresh inventory every run', d: 'The inventory is generated from the ticket fields on each run, and several VMs can be listed comma-separated and handled together. Playbooks hold no host data, so one playbook serves every environment.' },
+      { t: 'Test and production kept apart', d: 'Each environment has its own playbooks and variables. A new action runs in test first and goes to production only after the result checks out.' },
+      { t: 'Encrypted secrets, fail fast', d: 'Platform credentials are encrypted with Ansible Vault, one file per environment. Before running, the script checks that the playbook, inventory and key are all present, and stops with a report if one is missing rather than running halfway.' },
+    ];
+
+const build = zh
+  ? [
+      { t: '先查同名 VM', d: '同名主機已存在就跳過後續步驟，重複送單也不會覆蓋既有的 VM。' },
+      { t: '從範本複製並自訂', d: 'Windows 設定主機名稱、IP、時區並加入網域；Linux 設定主機名稱與 IP。' },
+      { t: '接上正確網段', d: '使用 dvSwitch 時，把網卡切到申請單指定的 Port Group。' },
+      { t: '追加資料碟', d: '依申請單加上一顆或多顆資料碟。' },
+      { t: '開機並等待就緒', d: '以 VMware Tools 是否就緒判斷開機完成，再進行下一步。' },
+      { t: 'Linux 初始化', d: '透過 VMware Tools 進入主機：資料碟建立 LVM 並掛載，網路設為開機自動連線，過程寫入主機上的紀錄檔。' },
+    ]
+  : [
+      { t: 'Check for a VM with the same name', d: 'If one exists, the remaining steps are skipped, so a resubmitted ticket never overwrites an existing VM.' },
+      { t: 'Clone from template and customise', d: 'Windows gets its hostname, IP and time zone and joins the domain; Linux gets its hostname and IP.' },
+      { t: 'Attach the right network', d: 'On a dvSwitch, the NIC is moved to the port group named in the ticket.' },
+      { t: 'Add data disks', d: 'One or more data disks are added as requested.' },
+      { t: 'Power on and wait', d: 'The next step starts only once VMware Tools reports ready.' },
+      { t: 'Initialise Linux', d: 'Through VMware Tools: the data disk becomes an LVM volume and is mounted, the network is set to connect at boot, and every step is logged on the VM.' },
+    ];
 
 const results = [
   { icon: 'zap', v: '80%+', l: zh ? '交付與異動作業時間縮短' : 'less time per request' },
@@ -54,6 +88,7 @@ const results = [
         <a href="#architecture">{zh ? '系統架構' : 'Architecture'}</a>
         <a href="#workflow">{zh ? '申請單流程' : 'Ticket workflow'}</a>
         <a href="#pipeline">{zh ? 'Jenkins Pipeline' : 'Jenkins pipeline'}</a>
+        <a href="#execution">{zh ? '執行層' : 'Execution layer'}</a>
         <a href="#integration">{zh ? '整合重點' : 'Integration notes'}</a>
         <a href="#results">{zh ? '成果' : 'Results'}</a>
       </nav>
@@ -145,8 +180,45 @@ const results = [
     </div>
   </section>
 
+  <!-- 執行層 -->
+  <section class="section" id="execution">
+    <div class="container">
+      <span class="eyebrow">{zh ? '執行層' : 'Execution layer'}</span>
+      <h2>{zh ? '一個入口腳本，Playbook 不綁任何主機' : 'One entry script, playbooks that hold no hosts'}</h2>
+      <p class="muted narrow">
+        {zh
+          ? 'Jenkins 把申請單欄位交給平台對應的入口腳本，入口腳本選好環境與 Playbook、產生這次的 inventory，再交給 Ansible 執行。VMware 端用 community.vmware 模組直接呼叫 vCenter；Hyper-V 端由 Ansible 透過 WinRM 連到 SCVMM，以 PowerShell 處理檢查點與電源，多台逐一執行，任何一台失敗就中止並回報。'
+          : 'Jenkins hands the ticket fields to the entry script for that platform. The script picks the environment and playbook, generates this run\'s inventory and hands over to Ansible. On VMware the community.vmware modules talk to vCenter directly; on Hyper-V, Ansible connects to SCVMM over WinRM and uses PowerShell for checkpoints and power state, one VM at a time, stopping with a report if any VM fails.'}
+      </p>
+      <div class="exec-flow" style="margin-top:1.5rem">
+        <Pipeline size="md" text={zh ? 'Jenkins 參數 → 入口腳本（選環境與操作） → 產生 inventory → Ansible Playbook → vCenter · SCVMM → 結果回寫 Jira' : 'Jenkins parameters → entry script (environment + action) → generated inventory → Ansible playbook → vCenter · SCVMM → result back to Jira'} />
+      </div>
+      <div class="grid grid-4" style="margin-top:1.5rem">
+        {design.map((g, i) => (
+          <div class="card dz">
+            <span class="step">0{i + 1}</span>
+            <h3>{g.t}</h3>
+            <p class="muted">{g.d}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="sub" style="margin-top:2.5rem">{zh ? '建立 VM 的六個步驟' : 'Building a VM in six steps'}</h3>
+      <p class="muted narrow">{zh ? '目前只有 VMware 支援建立 VM，Windows 與 Linux 共用同一套步驟，差別在自訂設定與開機後的初始化。' : 'VM creation is VMware-only for now. Windows and Linux share the same steps and differ only in customisation and post-boot set-up.'}</p>
+      <ol class="grid grid-3 bsteps" style="margin-top:1.2rem">
+        {build.map((b, i) => (
+          <li class="card dz">
+            <span class="step">0{i + 1}</span>
+            <h3>{b.t}</h3>
+            <p class="muted">{b.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
   <!-- 整合難題 -->
-  <section class="section" id="integration">
+  <section class="section alt" id="integration">
     <div class="container">
       <span class="eyebrow">{zh ? '整合重點' : 'Integration notes'}</span>
       <h2>{zh ? '整合時遇到的問題與解法' : 'Integration problems I solved'}</h2>
@@ -196,12 +268,44 @@ const results = [
               : 'The Git account and token live in Jenkins Credentials and are exposed only inside the stage that needs them via withCredentials. They are never hard-coded in the pipeline or scripts, and are masked in build logs.'}
           </p>
         </div>
+        <div class="card tip">
+          <h3>{zh ? '6. Linux 複製後網卡沒接上' : '6. Cloned Linux VM comes up with its NIC disconnected'}</h3>
+          <p class="muted">
+            {zh
+              ? <>從範本複製的 Linux VM，網卡的「已連線」設定常在自訂過程中跑掉。開機前用 <code>vmware_guest_network</code> 再把網卡設為 connected 一次。</>
+              : <>On Linux clones the NIC's "connected" flag is often lost during customisation. Setting it again with <code>vmware_guest_network</code> before power-on fixes it.</>}
+          </p>
+        </div>
+        <div class="card tip">
+          <h3>{zh ? '7. 自訂腳本不可靠，改走 VMware Tools' : '7. Customisation scripts unreliable? Use VMware Tools'}</h3>
+          <p class="muted">
+            {zh
+              ? <>Linux 自訂設定裡附帶的腳本無法穩定執行。改成開機後先等 VMware Tools 就緒，再用 <code>vmware_vm_shell</code> 進主機跑初始化，結果也比較好追。</>
+              : <>Scripts attached to Linux customisation did not run reliably. Waiting for VMware Tools after boot and then running the set-up with <code>vmware_vm_shell</code> works every time and is easier to trace.</>}
+          </p>
+        </div>
+        <div class="card tip">
+          <h3>{zh ? '8. 連線名稱有空白' : '8. Connection names with spaces'}</h3>
+          <p class="muted">
+            {zh
+              ? <>自訂設定產生的 NetworkManager 連線名稱類似 <code>VMware customization ens192</code>。先從 <code>.nmconnection</code> 讀出完整的 <code>id</code>，整串加上引號再交給 <code>nmcli</code>，才不會被拆成好幾個參數。</>
+              : <>Customisation creates NetworkManager connections named like <code>VMware customization ens192</code>. Read the full <code>id</code> from the <code>.nmconnection</code> file and pass it to <code>nmcli</code> quoted, or it gets split into several arguments.</>}
+          </p>
+        </div>
+        <div class="card tip">
+          <h3>{zh ? '9. 只動沒用過的磁碟' : '9. Only touch unused disks'}</h3>
+          <p class="muted">
+            {zh
+              ? '自動建立 LVM 前，先跳過已有分割區或已掛載的磁碟，只處理全新的資料碟；找不到就停止並記錄，避免動到系統碟。'
+              : 'Before building LVM automatically, skip any disk that already has partitions or is mounted and work only on a blank data disk. If none is found, stop and log it so the system disk is never touched.'}
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 成果 -->
-  <section class="section alt" id="results">
+  <section class="section" id="results">
     <div class="container">
       <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
       <h2>{zh ? '成果' : 'Impact'}</h2>
@@ -270,6 +374,12 @@ const results = [
 
 
   .tip h3 { margin-top: 0; }
+  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
+  .dz h3 { margin: .6rem 0 .4rem; font-size: 1.05rem; }
+  .dz p { margin: 0; font-size: .92rem; }
+  .bsteps { list-style: none; padding: 0; margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .bsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .bsteps { grid-template-columns: 1fr; } }
   .tip code, .narrow code { font-family: var(--mono); font-size: .84em; background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
 
   .res .metric-value { font-size: 2rem; }
