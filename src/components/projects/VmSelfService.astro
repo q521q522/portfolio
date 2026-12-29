@@ -404,7 +404,7 @@ const toc = [
   .plug div { display: grid; gap: .1rem; padding-left: .7rem; border-left: 3px solid var(--accent); }
   .plug b { font-size: .9rem; color: var(--text); }
   .plug span { font-size: .85rem; color: var(--muted); line-height: 1.5; }
-  .plug code { font-family: var(--mono); font-size: .82em; background: var(--surface-2); border: 1px solid var(--border); padding: 0 .3rem; border-radius: 4px; }
+  .plug code { font-family: var(--mono); font-size: max(.82em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: 0 .3rem; border-radius: 4px; }
   .tips { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
   @media (max-width: 760px) { .tips { grid-template-columns: minmax(0, 1fr); } }
   .pts { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .45rem; }
@@ -413,8 +413,8 @@ const toc = [
   .tids span { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: .15rem .5rem; color: var(--muted); }
   .tids b { font-family: var(--mono); color: var(--accent); }
   @media (max-width: 960px) { .pair { grid-template-columns: 1fr; } .pcol .pts { min-height: 0; } .sts { grid-template-columns: 1fr 1fr; } }
-  /* 手機：狀態圖文字會縮得太小，改由表格以直式流程呈現（列與列之間加箭頭） */
-  @media (max-width: 640px) {
+  /* 860px 以下狀態圖文字會小於 12px，改由表格以直式流程呈現（列與列之間加箭頭） */
+  @media (max-width: 860px) {
     .sts { grid-template-columns: 1fr; gap: 1.1rem; }
     .sts div { position: relative; cursor: default; }
     .sts div:not(:last-child)::after { content: '↓'; position: absolute; left: 50%; bottom: -1.15rem; transform: translateX(-50%); color: var(--muted); font-weight: 700; line-height: 1; }
@@ -446,7 +446,7 @@ const toc = [
   .sf div + div dt { color: var(--accent); }
   .sf dd { margin: 0; font-size: .9rem; color: var(--body); line-height: 1.6; }
   .sf code { overflow-wrap: anywhere; }
-  .sf code, .tcode { font-family: var(--mono); font-size: .82em; background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
+  .sf code, .tcode { font-family: var(--mono); font-size: max(.82em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
   .tcode { display: block; margin-top: .8rem; padding: .45rem .6rem; font-size: .78rem; overflow-wrap: anywhere; }
   @media (max-width: 760px) { .tsteps { grid-template-columns: 1fr; } }
   .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
@@ -455,7 +455,7 @@ const toc = [
   .snips { margin-top: 1.2rem; }
   .snips .note { margin-top: .8rem; }
 
-  .tip code, .narrow code { font-family: var(--mono); font-size: .84em; background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
+  .tip code, .narrow code { font-family: var(--mono); font-size: max(.84em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
 
   .res .metric-value { font-size: 2rem; }
 

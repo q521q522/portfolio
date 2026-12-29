@@ -2,7 +2,7 @@
 // 監控平台架構總覽（依原始架構圖重繪，已移除所有 IP、主機名稱與網域）
 // 箭頭一律畫資料流向；日誌＝log 色實線、指標＝metric 色虛線。
 // ①–④ 對應下方段落：日誌分流、收集範圍、資料生命週期、儀表板（可點擊跳轉）。
-// 桌機用橫向 SVG；760px 以下改用由上往下的 HTML 版，不需要橫向捲動。
+// 桌機用橫向 SVG；1160px 以下 SVG 字會小於 12px，改用由上往下的 HTML 版。
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
@@ -203,11 +203,11 @@ const pipes = [
   .box.grafana { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
   .chip.L { fill: var(--log-soft); stroke: var(--log-line); }
   .chip.M { fill: var(--metric-soft); stroke: var(--metric-line); stroke-dasharray: 4 3; }
-  .ct { fill: var(--text); font-size: 12px; font-weight: 600; }
+  .ct { fill: var(--text); font-size: 12.4px; font-weight: 600; }
   .h { fill: var(--text); font-size: 17px; font-weight: 700; }
   .h.sm { font-size: 14px; }
-  .s { fill: var(--muted); font-size: 12px; }
-  .lbl { fill: var(--muted); font-size: 12px; }
+  .s { fill: var(--muted); font-size: 12.4px; }
+  .lbl { fill: var(--muted); font-size: 12.4px; }
   .lbl.M { fill: var(--metric); font-weight: 600; }
   .lblbg { fill: var(--surface); }
   .lane { font-size: 13px; font-weight: 700; letter-spacing: .03em; }
@@ -221,18 +221,18 @@ const pipes = [
   .head-m { fill: var(--metric); }
   .head-i { fill: var(--muted); }
   .pill { fill: var(--surface-2); stroke: var(--border); }
-  .pt { fill: var(--text); font-size: 12px; font-weight: 600; }
+  .pt { fill: var(--text); font-size: 12.4px; font-weight: 600; }
   .mk circle, .mkd { fill: var(--text); }
   .mk text, .mkt { fill: var(--bg); font-size: 13px; font-weight: 700; }
-  .mkt { font-size: 12px; }
+  .mkt { font-size: 12.4px; }
   .mk:hover circle, .mk:focus-visible circle { fill: var(--accent); }
   .lk:hover .box.key, .lk:hover .box.grafana, .lk:hover .src { stroke-width: 2.6; }
   .lk:focus-visible, .mk:focus-visible { outline: 2px solid var(--accent); }
 
   .mob { display: none; }
-  @media (max-width: 760px) {
+  @media (max-width: 1160px) {
     .diagram { display: none; }
-    .mob { display: grid; gap: .6rem; font-size: .88rem; }
+    .mob { display: grid; gap: .6rem; font-size: .88rem; max-width: 720px; margin: 0 auto; }
   }
   .mn { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--text); color: var(--bg); font-size: .78rem; font-weight: 700; margin-right: .4rem; flex: none; }
   .mh { display: inline-flex; align-items: center; font-weight: 700; color: var(--text); }
