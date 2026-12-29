@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import NoteCard from './NoteCard.astro';
-import { ui, type Lang } from '../../i18n';
+import { ui, url, type Lang } from '../../i18n';
 import { getNotes, series, seriesOrder } from '../../data/notes';
 
 interface Props { lang: Lang }
@@ -31,14 +30,21 @@ const groups = seriesOrder.map((k) => ({ k, s: series[k], items: notes.filter((n
     </div>
   </section>
 
-  {groups.map((g, i) => (
-    <section class:list={['section', 'grp', { alt: i % 2 === 1 }]} data-group={g.k}>
+  {groups.map((g) => (
+    <section class="section grp" data-group={g.k}>
       <div class="container">
         <div class="gh">
           <h2>{g.s.name[lang]}</h2>
           <p class="muted">{g.s.desc[lang]}</p>
         </div>
-        <div class="grid grid-3">{g.items.map((n) => <NoteCard note={n} lang={lang} />)}</div>
+        <ul class="nrows">
+          {g.items.map((n) => (
+            <li><a href={url(lang, `/notes/${n.slug}`)}>
+              <strong class="balance">{n.data.title}</strong>
+              <span>{n.data.description}</span>
+            </a></li>
+          ))}
+        </ul>
       </div>
     </section>
   ))}
@@ -75,4 +81,12 @@ const groups = seriesOrder.map((k) => ({ k, s: series[k], items: notes.filter((n
   .gh { margin-bottom: 1.6rem; }
   .gh h2 { margin: 0 0 .2rem; font-size: 1.5rem; }
   .gh p { margin: 0; }
+  /* 清單：整列可點，hover 加淺色底，鍵盤操作看得到 focus 框 */
+  .nrows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #dcdad3; }
+  .nrows li { border-bottom: 1px solid #dcdad3; }
+  .nrows a { display: flex; flex-direction: column; gap: .3rem; padding: 1rem .75rem; margin: 0 -.75rem; border-radius: 4px; color: var(--body); }
+  .nrows a:hover { text-decoration: none; background: #efede7; }
+  .nrows a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: #efede7; }
+  .nrows strong { color: var(--text); font-weight: 600; font-size: 1.02rem; line-height: 1.45; }
+  .nrows span { color: #5b5e66; font-size: .9rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 </style>
