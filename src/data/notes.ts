@@ -11,7 +11,17 @@ export const series = {
   linux: {
     icon: 'activity',
     name: { zh: 'Linux 維運', en: 'Linux operations' },
-    desc: { zh: 'RHEL 的網路、校時、磁碟擴充、版本升級與開機故障救援。', en: 'RHEL networking, time sync, disk growth, upgrades and boot recovery.' },
+    desc: { zh: 'RHEL 的網路、校時、磁碟擴充、版本升級、開機救援，以及 Nginx、Proxy 與防火牆。', en: 'RHEL networking, time sync, disk growth, upgrades and boot recovery, plus Nginx, proxies and firewalls.' },
+  },
+  automation: {
+    icon: 'zap',
+    name: { zh: '自動化工具', en: 'Automation tooling' },
+    desc: { zh: 'Ansible 與 Jenkins 在離線環境的安裝、Plugin 管理、Webhook 串接與憑證信任。', en: 'Ansible and Jenkins offline: installs, plugins, webhooks and certificate trust.' },
+  },
+  monitoring: {
+    icon: 'activity',
+    name: { zh: '監控與日誌', en: 'Monitoring & logs' },
+    desc: { zh: 'Grafana 的離線升級、Plugin 與面板技巧，以及用 rsyslog 集中日誌。', en: 'Grafana upgrades, plugins and panel tips offline, plus central logging with rsyslog.' },
   },
   tanzu: {
     icon: 'layers',
@@ -26,7 +36,7 @@ export const series = {
   container: {
     icon: 'download',
     name: { zh: '容器基礎', en: 'Container basics' },
-    desc: { zh: 'Docker 與 Compose 的日常指令，以及在離線環境使用的注意事項。', en: 'Everyday Docker and Compose, and what changes behind a proxy.' },
+    desc: { zh: 'Docker、Compose 與 Podman 的日常指令，以及在離線環境使用的注意事項。', en: 'Everyday Docker, Compose and Podman, and what changes behind a proxy.' },
   },
   k8s: {
     icon: 'cpu',
@@ -35,7 +45,7 @@ export const series = {
   },
 } as const;
 export type SeriesKey = keyof typeof series;
-export const seriesOrder: SeriesKey[] = ['vsphere', 'linux', 'tanzu', 'harbor', 'container', 'k8s'];
+export const seriesOrder: SeriesKey[] = ['vsphere', 'linux', 'automation', 'monitoring', 'tanzu', 'harbor', 'container', 'k8s'];
 
 export type Note = CollectionEntry<'notes'> & { slug: string; lang: Lang };
 

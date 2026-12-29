@@ -12,15 +12,15 @@ const groups = seriesOrder.map((k) => ({ k, s: series[k], items: notes.filter((n
 ---
 
 <Base lang={lang} path="/notes" title={ui[lang].nav.notes}
-  description={zh ? 'vSphere、Linux、Tanzu、Harbor、容器與 Kubernetes 的建置步驟與除錯筆記。' : 'Build steps and troubleshooting notes for vSphere, Linux, Tanzu, Harbor, containers and Kubernetes.'}>
+  description={zh ? 'vSphere、Linux、Ansible、Jenkins、Grafana、Tanzu、Harbor、容器與 Kubernetes 的建置步驟與除錯筆記。' : 'Build steps and troubleshooting notes for vSphere, Linux, Ansible, Jenkins, Grafana, Tanzu, Harbor, containers and Kubernetes.'}>
   <section class="hero-dark">
     <div class="container head">
       <span class="eyebrow">{zh ? '技術筆記' : 'Notes'}</span>
       <h1 class="balance">{zh ? <>架構、部署與<span class="grad-text">除錯筆記</span></> : <>Architecture, deployment <span class="grad-text">&amp; troubleshooting</span></>}</h1>
       <p class="lead">
         {zh
-          ? 'vSphere、Linux、Tanzu、Harbor、容器與 Kubernetes 的架構說明、部署步驟與除錯整理。文中的 IP、網域與帳號皆為示意值。'
-          : 'Architecture, deployment steps and troubleshooting for vSphere, Linux, Tanzu, Harbor, containers and Kubernetes. IPs, domains and accounts are placeholders.'}
+          ? 'vSphere、Linux、Ansible、Jenkins、Grafana、Tanzu、Harbor、容器與 Kubernetes 的架構說明、部署步驟與除錯整理。文中的 IP、網域與帳號皆為示意值。'
+          : 'Architecture, deployment steps and troubleshooting for vSphere, Linux, Ansible, Jenkins, Grafana, Tanzu, Harbor, containers and Kubernetes. IPs, domains and accounts are placeholders.'}
       </p>
       <div class="filters-wrap"><div class="filters" role="toolbar" aria-label={zh ? '依系列篩選' : 'Filter by series'}>
         <button type="button" class="chip on" data-filter="all">{ui[lang].allNotes} <em>{notes.length}</em></button>
