@@ -11,7 +11,7 @@ const zh = lang === 'zh';
 const strong = new Set<string>(profile.strengths);
 ---
 
-<Base lang={lang} path="/about" title={ui[lang].nav.about}>
+<Base lang={lang} path="/about" title={ui[lang].nav.about} description={zh ? '產品經理出身的基礎架構工程師，習慣先把作業標準化，再交給自動化與監控。持有 CKA、CKAD、RHCE 等證照。' : 'An infrastructure engineer who started out as a product manager. I standardise operations first, then hand them to automation and monitoring. Certified CKA, CKAD, RHCE and more.'}>
   <section class="hero-dark">
     <div class="container head">
       <div class="avatar">

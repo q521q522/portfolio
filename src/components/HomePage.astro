@@ -39,12 +39,15 @@ const short: Record<string, { zh: string; en: string }> = {
 };
 ---
 
-<Base lang={lang} path="/">
+<Base lang={lang} path="/" description={zh ? '廖祐賢 Eric Liao，資深基礎架構工程師，10 年以上 IT 系統經驗。專注 VMware、Kubernetes、集中監控與維運自動化。' : 'Eric Liao, senior infrastructure engineer with 10+ years in IT systems, focused on VMware, Kubernetes, centralised monitoring and operations automation.'}>
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="kicker mono">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
-        <h1>{zh ? <>我把上千台主機的維運，<br />做成標準化、可稽核的自動流程。</> : <>I turn the running of a thousand-plus hosts into standard, auditable, automated workflows.</>}</h1>
+        <div class="kick">
+          <img class="avatar" src={asset('images/profile.webp')} alt="" width="64" height="64" aria-hidden="true" />
+          <p class="kicker mono">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
+        </div>
+        <h1>{zh ? <>我把重複的維運工作，<br />做成穩定、可追蹤的<span class="nw">自動流程。</span></> : <>I turn repetitive operations work into steady, traceable automated workflows.</>}</h1>
         <p class="lead">{zh
           ? '10 年以上 IT 系統經驗，近年負責 VMware、Kubernetes 平台維運，一人建置集中監控平台，並把 VM 從申請到交付整段自動化，同時兼顧資安與稽核要求。'
           : '10+ years in IT systems. In recent years I have run VMware and Kubernetes platforms, built a centralised monitoring platform on my own, and automated VM delivery from request to hand-over, with security and audit requirements in mind.'}</p>
@@ -170,7 +173,11 @@ const short: Record<string, { zh: string; en: string }> = {
 <style>
   .hero { padding: 4.5rem 0 3.5rem; }
   .hero-grid { display: grid; grid-template-columns: 1fr 280px; gap: 4rem; align-items: center; }
-  .kicker { font-size: .82rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .nw { white-space: nowrap; }
+  .kick { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
+  .kicker { font-size: .82rem; color: var(--muted); margin: 0; }
+  /* 小頭像只在手機版出現 */
+  .avatar { display: none; width: 60px; height: 60px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 1px solid var(--border); background: var(--surface-2); }
   .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.35; margin-bottom: 1.2rem; }
   .cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
   .photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
@@ -249,10 +256,13 @@ const short: Record<string, { zh: string; en: string }> = {
     .zoom { zoom: .62; }
     .two { grid-template-columns: 1fr; gap: 3rem; }
   }
-  @media (max-width: 760px) {
-    .hero { padding: 2.5rem 0 2rem; }
+  @media (max-width: 767px) {
+    .hero { padding: 2rem 0 2rem; }
     .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
-    .photo { width: 200px; order: -1; }
+    /* 手機版：大照片改成標題列左側的小頭像，讓第一個畫面就看得到完整標題 */
+    .photo { display: none; }
+    .avatar { display: block; }
+    .hero h1 { font-size: 1.8rem; text-wrap: balance; }
     .metrics { grid-template-columns: 1fr 1fr; }
     .m { padding: 1.2rem 1rem; }
     .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }

@@ -54,7 +54,7 @@ export const projects = [
       zh: '已處理 100+ 張申請單，交付時間縮短 80% 以上，一般操作單次約數秒完成。',
       en: '100+ requests handled, delivery over 80% faster, and a typical run finishes in seconds.',
     },
-    role: { zh: '負責：架構設計、流程整合、Pipeline 開發', en: 'My part: architecture, integration and pipeline development' },
+    role: { zh: '一人負責：架構設計、流程整合、Pipeline 開發', en: 'Sole engineer: architecture, integration and pipeline development' },
     tags: ['Jira', 'Jenkins', 'GitLab', 'Ansible', 'PowerCLI', 'VMware', 'Hyper-V'],
     stats: [
       { value: '80%+', label: { zh: '交付時間縮短', en: 'faster delivery' } },

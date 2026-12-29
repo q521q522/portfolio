@@ -9,7 +9,7 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 ---
 
-<Base lang={lang} path="/projects" title={ui[lang].nav.projects}>
+<Base lang={lang} path="/projects" title={ui[lang].nav.projects} description={zh ? '兩個一人從規劃到上線的系統：集中式監控與日誌平台、VM 自助服務自動化平台。架構圖皆為重新繪製的示意圖。' : 'Two systems I took from planning to launch on my own: a centralised monitoring and logging platform, and a self-service VM automation platform. All architecture diagrams are redrawn illustrations.'}>
   <section class="section">
     <div class="container">
       <span class="eyebrow">{zh ? '專案作品' : 'Projects'}</span>
