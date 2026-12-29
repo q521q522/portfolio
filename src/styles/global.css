@@ -30,6 +30,9 @@
   --bad: var(--danger);
   --grad: #B4431B;
   --radius: 8px;
+  /* 深色示意視窗：同一組圓角與陰影，讓它們從米白底上浮起 */
+  --mock-radius: 10px;
+  --mock-shadow: 0 1px 2px rgba(23, 24, 27, .06), 0 14px 32px -16px rgba(23, 24, 27, .45);
   --shadow: none;
   --font: "Inter Variable", "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans TC", monospace;

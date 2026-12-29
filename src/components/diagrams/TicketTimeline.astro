@@ -53,11 +53,11 @@ const log: Ev[] = zh
 </div>
 
 <style>
-  .tk { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
+  .tk { border-radius: var(--mock-radius); overflow: hidden; background: #111217; border: 1px solid #23242c; box-shadow: var(--mock-shadow); font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
   .dots { display: flex; gap: 5px; flex: none; }
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
-  .dots i:first-child { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #4ade80; }
+  .dots i:first-child { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
   .crumb { color: #a3a3b5; font-weight: 600; min-width: 0; overflow-wrap: break-word; }
   .pill { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; color: #0b2a17; background: #4ade80; border-radius: 3px; padding: .1rem .45rem; }
   .body { padding: 1rem 1.1rem 1.1rem; display: grid; gap: .9rem; }
