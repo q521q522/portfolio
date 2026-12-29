@@ -54,7 +54,7 @@ const mins = readingMinutes(note.body, lang);
           </nav>
         )}
         <nav class="box series" aria-label={s.name[lang]}>
-          <span class="bt"><Icon name={s.icon} size={14} /> {s.name[lang]}</span>
+          <span class="bt">{s.name[lang]}</span>
           <ol>
             {siblings.map((n) => (
               <li><a href={url(lang, `/notes/${n.slug}`)} aria-current={n.id === note.id ? 'page' : undefined}>{n.data.title}</a></li>

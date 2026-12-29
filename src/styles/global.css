@@ -60,7 +60,7 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-h1, h2, h3, h4 { color: var(--text); line-height: 1.25; margin: 0 0 .6em; letter-spacing: -.015em; font-weight: 700; }
+h1, h2, h3, h4 { text-wrap: balance; color: var(--text); line-height: 1.25; margin: 0 0 .6em; letter-spacing: -.015em; font-weight: 700; }
 h1 { font-size: clamp(2rem, 4.2vw, 3rem); }
 h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
 h3 { font-size: 1.1rem; font-weight: 650; }

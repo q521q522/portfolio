@@ -1,6 +1,4 @@
 // 專案列表（首頁與專案頁的卡片）。新增專案時在這裡加一筆，並建立對應頁面。
-// flow：卡片與專案頁頂端的流程帶（icon 需存在於 Icon.astro）
-export type FlowStep = { icon: string; t: { zh: string; en: string }; s: string };
 
 export const projects = [
   {
@@ -28,14 +26,6 @@ export const projects = [
       { value: '100+', label: { zh: '台網路設備', en: 'network devices' } },
       { value: '10+', label: { zh: '個線上服務探測', en: 'online services probed' } },
     ],
-    flow: [
-      { icon: 'download', t: { zh: '收集', en: 'Collect' }, s: 'Beats · Exporter' },
-      { icon: 'layers', t: { zh: '緩衝', en: 'Buffer' }, s: 'Kafka' },
-      { icon: 'filter', t: { zh: '處理', en: 'Process' }, s: 'Logstash' },
-      { icon: 'database', t: { zh: '儲存', en: 'Store' }, s: 'Elasticsearch' },
-      { icon: 'activity', t: { zh: '視覺化', en: 'Visualise' }, s: 'Grafana' },
-      { icon: 'message', t: { zh: '告警', en: 'Alert' }, s: 'Email · IM' },
-    ] as FlowStep[],
   },
   {
     slug: 'vm-self-service',
@@ -61,13 +51,5 @@ export const projects = [
       { value: '100+', label: { zh: '張申請單', en: 'requests handled' } },
       { value: { zh: '秒級', en: 'Seconds' }, label: { zh: '快照／電源操作', en: 'per snapshot / power run' } },
     ],
-    flow: [
-      { icon: 'file', t: { zh: '線上申請', en: 'Request' }, s: 'Jira' },
-      { icon: 'user', t: { zh: '主管核准', en: 'Approve' }, s: 'Jira' },
-      { icon: 'play', t: { zh: '觸發 Pipeline', en: 'Trigger' }, s: 'Jenkins' },
-      { icon: 'zap', t: { zh: '自動執行', en: 'Execute' }, s: 'Ansible · PowerCLI' },
-      { icon: 'server', t: { zh: '平台異動', en: 'Change' }, s: 'VMware · Hyper-V' },
-      { icon: 'message', t: { zh: '結果回寫', en: 'Report' }, s: 'Jira' },
-    ] as FlowStep[],
   },
 ];

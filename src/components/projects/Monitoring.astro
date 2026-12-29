@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Icon from '../Icon.astro';
-import FlowStrip from '../FlowStrip.astro';
+import Pipeline from '../Pipeline.astro';
 import MonArchitecture from '../diagrams/MonArchitecture.astro';
 import LogRouting from '../diagrams/LogRouting.astro';
 import IlmLifecycle from '../diagrams/IlmLifecycle.astro';
@@ -67,8 +66,8 @@ const results = [
       <h1>{p.title[lang]}</h1>
       <p class="lead">{p.summary[lang]}</p>
       <div class="meta">
-        <span><Icon name="server" size={16} /> {zh ? '1,000+ 台設備' : '1,000+ devices'}</span>
-        <span><Icon name="user" size={16} /> {zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
+        <span>{zh ? '1,000+ 台設備' : '1,000+ devices'}</span>
+        <span>{zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
       </div>
       <nav class="toc mono" aria-label={zh ? '本頁段落' : 'On this page'}>
         <a href="#goals">{zh ? '設計目標' : 'Goals'}</a>
@@ -80,7 +79,7 @@ const results = [
         <a href="#stack">{zh ? '整合與技術棧' : 'Integrations'}</a>
         <a href="#results">{zh ? '成果' : 'Results'}</a>
       </nav>
-      <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>
+      <div class="strip"><Pipeline size="md" text={zh ? 'Beats/Exporter → Kafka → Logstash → Elasticsearch → Grafana → 告警（Email · IM）' : 'Beats/Exporter → Kafka → Logstash → Elasticsearch → Grafana → Alerts (Email · IM)'} /></div>
     </div>
   </section>
 
@@ -90,9 +89,9 @@ const results = [
       <span class="eyebrow">{zh ? '設計目標' : 'Goals'}</span>
       <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
       <div class="grid grid-4" style="margin-top:1.5rem">
-        {goals.map((g) => (
+        {goals.map((g, i) => (
           <div class="card goal">
-            <span class="icon-badge"><Icon name={g.icon} /></span>
+            <span class="step">0{i + 1}</span>
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -136,7 +135,7 @@ const results = [
       <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
       <div class="cov">
         <div class="card tbl-wrap">
-          <h3 class="ch"><Icon name="file" size={18} /> {zh ? '日誌（Beats）' : 'Logs (Beats)'}</h3>
+          <h3 class="ch">{zh ? '日誌（Beats）' : 'Logs (Beats)'}</h3>
           <table class="tbl">
             <thead><tr><th>OS</th><th>{zh ? '項目' : 'Source'}</th><th>{zh ? '說明' : 'What'}</th><th>{zh ? '收集器' : 'Agent'}</th></tr></thead>
             <tbody>
@@ -145,7 +144,7 @@ const results = [
           </table>
         </div>
         <div class="card">
-          <h3 class="ch"><Icon name="activity" size={18} /> {zh ? '指標（Exporter）' : 'Metrics (exporters)'}</h3>
+          <h3 class="ch">{zh ? '指標（Exporter）' : 'Metrics (exporters)'}</h3>
           <ul class="exp">{exporters.map((e) => <li><strong>{e.n}</strong><span>{e.d}</span></li>)}</ul>
         </div>
       </div>
@@ -195,7 +194,6 @@ const results = [
       <div class="grid grid-3" style="margin-top:1.5rem">
         {integrations.map((g) => (
           <div class="card goal">
-            <span class="icon-badge"><Icon name={g.icon} /></span>
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -215,7 +213,6 @@ const results = [
       <div class="grid grid-4" style="margin-top:1.5rem">
         {results.map((r) => (
           <div class="card res">
-            <span class="icon-badge"><Icon name={r.icon} /></span>
             <div class="metric-value">{r.v}</div>
             <div class="metric-label">{r.l}</div>
           </div>
@@ -234,12 +231,14 @@ const results = [
   .strip { max-width: 760px; }
   .narrow { max-width: 46rem; }
 
-  .goal h3 { margin: .9rem 0 .4rem; font-size: 1.08rem; }
+  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
+  .goal h3 { margin: .6rem 0 .4rem; font-size: 1.08rem; }
+  .grid-3 .goal h3 { margin-top: 0; }
   .goal p { margin: 0; font-size: .92rem; }
 
   .cov { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
   .ch { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin-bottom: .9rem; }
-  .ch :global(svg) { color: var(--accent); }
+
   .tbl-wrap { overflow-x: auto; }
   .tbl { width: 100%; border-collapse: collapse; font-size: .86rem; }
   .tbl th { text-align: left; color: var(--muted); font-weight: 700; font-size: .76rem; letter-spacing: .04em; padding: .5rem .6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -264,7 +263,7 @@ const results = [
 
   .arch { overflow-x: auto; }
   @media (max-width: 760px) { .arch :global(svg) { min-width: 760px; } }
-  .res .metric-value { margin-top: .8rem; font-size: 2.2rem; }
+  .res .metric-value { font-size: 2rem; }
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
 
   @media (max-width: 960px) {
