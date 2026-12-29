@@ -27,6 +27,6 @@ const { title, desc, file, code, lang, open = false } = Astro.props;
   .dd { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
   .body { border-top: 1px solid var(--border); }
   .body :global(pre) { margin: 0; padding: 1rem 1.15rem; overflow-x: auto; font-size: .8rem; line-height: 1.6; border-radius: 0 0 8px 8px; background: #FCFBF8 !important; }
-  .body :global(code) { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+  .body :global(code) { font-size: 1em; font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
   @media (max-width: 600px) { .ff { grid-row: auto; grid-column: 1 / -1; } }
 </style>

@@ -28,6 +28,7 @@ const T = {
 const tw = zh ? 44 : 60;
 ---
 
+<!-- 桌機用橫向 SVG；1050px 以下 SVG 字會小於 12px，改用由上往下的 HTML 版 -->
 <svg viewBox="0 0 960 410" role="img" aria-labelledby="arch-title" class="diagram">
   <title id="arch-title">{zh ? 'VM 自助服務自動化平台架構圖' : 'Self-service VM automation architecture'}</title>
   <defs>
@@ -104,7 +105,50 @@ const tw = zh ? 44 : 60;
     <text x="890" y="218" class="s" text-anchor="middle">SCVMM</text></g>
 </svg>
 
+<div class="amob" role="img" aria-label={zh ? 'VM 自助服務自動化平台架構圖（直式）' : 'Self-service VM automation architecture (vertical)'}>
+  <div class="az zm">
+    <p class="azh"><span class="ztg">{T.human}</span>{T.humanS}</p>
+    <div class="arow"><span class="ap">{T.requester}</span><i>{T.submit} →</i><span class="ap">{T.approver}</span><i>{T.approve} →</i></div>
+    <div class="ab key"><b>Jira</b><span>{T.jiraSub1} · {T.jiraSub2}</span></div>
+    <div class="arow"><span class="ap">{T.engineer}</span><i>{T.push} →</i><span class="ab sm"><b>GitLab</b><span>{T.gitlabSub}</span></span></div>
+  </div>
+  <i class="aar">↓ {T.webhook}</i>
+  <div class="az za">
+    <p class="azh"><span class="ztg">{T.auto}</span>{T.autoS}</p>
+    <div class="ab key"><b>Jenkins</b><span>{T.jenkinsSub1} · {T.jenkinsSub2}</span><span class="an">GitLab：{T.clone}</span></div>
+    <i class="aar">↓ {T.exec}</i>
+    <div class="ab"><b>Ansible</b><span>Playbook · WinRM · {T.ansibleSub}</span></div>
+    <i class="aar">↓</i>
+    <div class="atg"><div class="ab tg"><b>VMware</b><span>vCenter</span></div><div class="ab tg"><b>Hyper-V</b><span>SCVMM</span></div></div>
+    <p class="awb">↺ Jenkins → Jira：{T.writeBack}</p>
+  </div>
+</div>
+
 <style>
+  .amob { display: none; }
+  @media (max-width: 1050px) {
+    .diagram { display: none; }
+    .amob { display: grid; gap: .5rem; max-width: 720px; margin: 0 auto; font-size: .9rem; }
+  }
+  .az { display: grid; gap: .55rem; padding: .8rem; border-radius: 12px; border: 1px solid var(--border); }
+  .az.zm { background: rgba(91, 94, 102, .05); }
+  .az.za { background: var(--success-soft); border-color: rgba(47, 125, 79, .3); }
+  .azh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; font-size: .8rem; color: var(--muted); }
+  .ztg { font-size: .78rem; font-weight: 600; padding: .05rem .45rem; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); }
+  .za .ztg { color: var(--success); border-color: rgba(47, 125, 79, .45); }
+  .arow { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+  .arow i, .aar { font-style: normal; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .aar { justify-self: center; }
+  .ap { padding: .3rem .75rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); font-weight: 600; font-size: .85rem; }
+  .ab { display: grid; gap: .1rem; padding: .55rem .75rem; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--border); }
+  .ab.key { border: 2px solid var(--accent); }
+  .ab.sm { padding: .35rem .6rem; }
+  .ab b { color: var(--text); font-size: 1rem; }
+  .ab span { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+  .ab .an { color: var(--body); }
+  .atg { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .ab.tg { background: var(--surface-2); }
+  .awb { margin: 0; font-size: .8rem; color: var(--accent); font-weight: 600; line-height: 1.5; }
   .diagram { font-family: var(--font); }
   .zone { stroke-width: 1; }
   .zone.zm { fill: rgba(91, 94, 102, .05); stroke: var(--border); }

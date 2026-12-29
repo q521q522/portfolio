@@ -57,12 +57,12 @@ const osName = { win: 'Windows', lnx: 'Linux' };
   ol > li.only { border-top-color: var(--lnx); border-style: dashed; border-top-style: solid; }
   ol > li:not(:last-child)::after { content: '→'; position: absolute; right: -1.1rem; top: 1.1rem; color: var(--muted); font-weight: 700; }
   .no { display: flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
-  .no em { font-style: normal; font-family: var(--font); font-size: .7rem; font-weight: 700; color: #fff; background: var(--lnx); border-radius: 3px; padding: 0 .3rem; }
+  .no em { font-style: normal; font-family: var(--font); font-size: .75rem; font-weight: 700; color: #fff; background: var(--lnx); border-radius: 3px; padding: 0 .3rem; }
   b { color: var(--text); font-size: .95rem; line-height: 1.35; }
   p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.5; }
   .os { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
   .os li { font-size: .82rem; line-height: 1.45; color: var(--body); padding-left: .5rem; border-left: 3px solid var(--border); }
-  .os li span { display: block; font-size: .72rem; font-weight: 700; }
+  .os li span { display: block; font-size: .75rem; font-weight: 700; }
   .os li.win { border-left-color: var(--win); } .os li.win span { color: var(--win); }
   .os li.lnx { border-left-color: var(--lnx); } .os li.lnx span { color: var(--lnx); }
   .skip { margin-top: auto; align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--warn); background: rgba(168, 106, 12, .08); border: 1px dashed rgba(168, 106, 12, .5); border-radius: 4px; padding: .15rem .4rem; }
