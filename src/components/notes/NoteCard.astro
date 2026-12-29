@@ -1,28 +1,23 @@
 ---
-import Icon from '../Icon.astro';
-import { url, ui, type Lang } from '../../i18n';
-import { series, type Note } from '../../data/notes';
+import { url, type Lang } from '../../i18n';
+import type { Note } from '../../data/notes';
 interface Props { note: Note; lang: Lang }
 const { note: n, lang } = Astro.props;
-const s = series[n.data.series];
+// 卡片已經在分類區塊底下，不再重複顯示分類；標籤最多 3 個
+const tags = n.data.tags.slice(0, 3);
 ---
 
 <a class="card note" href={url(lang, `/notes/${n.slug}`)} data-series={n.data.series}>
-  <div class="top">
-    <span class="sr"><Icon name={s.icon} size={14} /> {s.name[lang]}</span>
-  </div>
   <h3>{n.data.title}</h3>
   <p>{n.data.description}</p>
-  <ul class="tags">{n.data.tags.map((t) => <li class="tag">{t}</li>)}</ul>
-  <span class="more">{ui[lang].readNote} →</span>
+  <ul class="tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>
 </a>
 
 <style>
-  .note { display: flex; flex-direction: column; gap: .55rem; color: var(--text); transition: border-color .15s, transform .15s; }
-  .note:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-size: .8rem; }
-  .sr { display: inline-flex; align-items: center; gap: .35rem; color: var(--accent); font-weight: 700; }
-  h3 { font-size: 1.08rem; line-height: 1.4; margin: .1rem 0 0; }
+  .note { display: flex; flex-direction: column; gap: .6rem; color: var(--text); }
+  .note:hover { text-decoration: none; border-color: var(--accent); }
+  .note:hover h3 { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .note:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-color: var(--accent); }
+  h3 { font-size: 1.08rem; line-height: 1.45; margin: 0; }
   p { color: var(--muted); font-size: .9rem; margin: 0; flex: 1; }
-  .more { color: var(--accent); font-weight: 600; font-size: .88rem; margin-top: .3rem; }
 </style>
