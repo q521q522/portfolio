@@ -8,6 +8,7 @@ import { ui, url, asset, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
+const strong = new Set<string>(profile.strengths);
 ---
 
 <Base lang={lang} path="/about" title={ui[lang].nav.about}>
@@ -21,8 +22,8 @@ const zh = lang === 'zh';
         <h1>{zh ? <>{profile.name.zh}<span class="en-name">{profile.name.en}</span></> : <span class="grad-text">{profile.name.en}</span>}</h1>
         <p class="role">{profile.title[lang]}</p>
         <p class="lead">{zh
-          ? '我喜歡處理「重複、容易出錯、出事才發現」的維運工作：先拆成標準步驟，再交給自動化，最後用監控確認每一步都照預期進行。比起一次次救火，我更在意讓同樣的問題不再發生。'
-          : 'The operations work I enjoy most is the repetitive, error-prone kind that only gets noticed when it breaks. I turn it into standard steps, hand it to automation, then use monitoring to confirm each step went as planned. I would rather stop a problem from coming back than keep fighting the same fire.'}</p>
+          ? '早期做產品經理，後來轉向底層，所以習慣先弄清楚需求再動手。我喜歡處理「重複、容易出錯、出事才發現」的維運工作：先拆成標準步驟，再交給自動化，最後用監控確認每一步都照預期進行。比起一次次救火，我更在意讓同樣的問題不再發生。'
+          : 'I started out as a product manager before moving down the stack, so I tend to pin down the requirements before I touch anything. The operations work I enjoy most is the repetitive, error-prone kind that only gets noticed when it breaks. I turn it into standard steps, hand it to automation, then use monitoring to confirm each step went as planned. I would rather stop a problem from coming back than keep fighting the same fire.'}</p>
       </div>
     </div>
   </section>
@@ -46,12 +47,15 @@ const zh = lang === 'zh';
 
   <section class="section alt">
     <div class="container">
-      <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
+      <div class="skh">
+        <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
+        <span class="legend"><span class="tag strong" aria-hidden="true"></span>{zh ? '擅長' : 'Strengths'}</span>
+      </div>
       <div class="skills">
         {profile.skills.map((s) => (
           <div class="row">
             <div class="g">{s.group[lang]}</div>
-            <ul class="tags">{s.items.map((i) => <li class="tag">{i}</li>)}</ul>
+            <ul class="tags">{[...s.items].sort((a, b) => Number(strong.has(b)) - Number(strong.has(a))).map((i) => strong.has(i) ? <li class="tag strong">{i}<span class="visually-hidden">{zh ? "（擅長）" : " (strength)"}</span></li> : <li class="tag">{i}</li>)}</ul>
           </div>
         ))}
       </div>
@@ -105,6 +109,10 @@ const zh = lang === 'zh';
   .more { margin-top: 1rem; }
   .more .btn { margin-left: auto; }
 
+  .skh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; }
+  .legend { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--body); }
+  .legend .tag { width: 14px; height: 14px; padding: 0; }
+  .tag.strong { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
   .skills { margin-top: 1.2rem; }
   .row { display: grid; grid-template-columns: 230px 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); align-items: center; }
   .g { font-weight: 600; }

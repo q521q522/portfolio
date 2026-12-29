@@ -86,6 +86,8 @@ export const profile = {
     },
     { code: 'iPAS', name: 'AI Application Planner (Intermediate)', nameZh: 'AI 應用規劃師（中級）', date: '2026.07', issuer: 'iPAS', color: '#7a4fd1', image: 'images/badges/ipas.webp' },
   ] as { code: string; name: string; nameZh?: string; date: string; issuer: string; color: string; image?: string; verify?: string }[],
+  // 技術能力中標為「擅長」的項目（名稱需與 skills.items 一致）；各分類內排在前面
+  strengths: ['RHEL', 'VMware ESXi / vCenter', 'Kubernetes', 'VMware Tanzu', 'Ansible', 'Jenkins', 'Git', 'Jira', 'PowerCLI', 'Shell Script', 'Prometheus', 'Grafana', 'Elasticsearch', 'Logstash', 'Kibana', 'Filebeat', 'Kafka'],
   credly: 'https://www.credly.com/users/yu-sian-liao.023f35f2/badges',
 
   // 能力頁「工作方式」：只寫做法，不寫在哪裡做的

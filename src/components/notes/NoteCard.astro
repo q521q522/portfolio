@@ -1,7 +1,7 @@
 ---
 import Icon from '../Icon.astro';
 import { url, ui, type Lang } from '../../i18n';
-import { series, fmtDate, type Note } from '../../data/notes';
+import { series, type Note } from '../../data/notes';
 interface Props { note: Note; lang: Lang }
 const { note: n, lang } = Astro.props;
 const s = series[n.data.series];
@@ -10,7 +10,6 @@ const s = series[n.data.series];
 <a class="card note" href={url(lang, `/notes/${n.slug}`)} data-series={n.data.series}>
   <div class="top">
     <span class="sr"><Icon name={s.icon} size={14} /> {s.name[lang]}</span>
-    <time datetime={n.data.date.toISOString().slice(0, 10)}>{fmtDate(n.data.date, lang)}</time>
   </div>
   <h3>{n.data.title}</h3>
   <p>{n.data.description}</p>
@@ -23,7 +22,6 @@ const s = series[n.data.series];
   .note:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
   .top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-size: .8rem; }
   .sr { display: inline-flex; align-items: center; gap: .35rem; color: var(--accent); font-weight: 700; }
-  time { color: var(--muted); font-family: var(--mono); font-size: .76rem; white-space: nowrap; }
   h3 { font-size: 1.08rem; line-height: 1.4; margin: .1rem 0 0; }
   p { color: var(--muted); font-size: .9rem; margin: 0; flex: 1; }
   .more { color: var(--accent); font-weight: 600; font-size: .88rem; margin-top: .3rem; }
