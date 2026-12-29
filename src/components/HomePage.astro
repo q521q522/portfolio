@@ -89,7 +89,7 @@ const short: Record<string, { zh: string; en: string }> = {
           </div>
           <a class="pvis" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
             {p.slug === 'monitoring-platform'
-              ? <div class="zoom"><DashboardMock lang={lang} variant="war" /></div>
+              ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} /></div>
               : <div class="jzoom"><JiraFormMock lang={lang} /></div>}
             <span class="cap">{zh ? '示意畫面，資料為假' : 'Illustration with placeholder data'}</span>
           </a>
