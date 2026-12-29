@@ -1,0 +1,84 @@
+---
+// 告警流向：規則觸發 → Grafana → 通知管道 → 值班人員；登入走 AD（示意，管道只寫通稱）
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+const rules = zh
+  ? ['憑證快到期', '服務探測失敗', '主機失聯', '關鍵程序消失', '磁碟 24 小時內用完']
+  : ['Certificate near expiry', 'Probe failing', 'Host silent', 'Key process missing', 'Disk full within 24 h'];
+const T = zh
+  ? {
+      alert: '告警', login: '登入',
+      rules: '告警規則', rulesD: 'PromQL 規則，例如：',
+      gf: 'Grafana Alerting', gfD: '持續一段時間才觸發，單次抓取失敗不會通知',
+      ch: '通知管道', mail: 'Email', mailD: '透過郵件伺服器寄送', im: '即時通訊', imD: '推送到值班群組',
+      oncall: '值班人員', oncallD: '第一時間收到通知',
+      user: '使用者', ad: 'AD 驗證', adD: '沿用既有帳號與群組權限', gf2: 'Grafana',
+    }
+  : {
+      alert: 'Alerts', login: 'Sign-in',
+      rules: 'Alert rules', rulesD: 'PromQL rules, for example:',
+      gf: 'Grafana Alerting', gfD: 'Fires only after a pending period, so one failed scrape pages nobody',
+      ch: 'Channels', mail: 'Email', mailD: 'sent through the mail server', im: 'Chat', imD: 'pushed to the on-call group',
+      oncall: 'On-call staff', oncallD: 'hear about it first',
+      user: 'Users', ad: 'AD sign-in', adD: 'existing accounts and groups', gf2: 'Grafana',
+    };
+---
+
+<div class="af">
+  <div class="row al" role="img" aria-label={zh ? '告警流向：告警規則觸發後由 Grafana 判斷，透過 Email 與即時通訊通知值班人員' : 'Alert flow: rules fire in Grafana, which notifies on-call staff by email and chat'}>
+    <span class="rl">{T.alert}</span>
+    <div class="nd rules">
+      <b>{T.rules}</b><span>{T.rulesD}</span>
+      <ul>{rules.map((r) => <li>{r}</li>)}</ul>
+    </div>
+    <span class="ar" aria-hidden="true"></span>
+    <div class="nd gf"><b>{T.gf}</b><span>{T.gfD}</span></div>
+    <span class="ar" aria-hidden="true"></span>
+    <div class="nd ch">
+      <b>{T.ch}</b>
+      <div class="sub"><strong>{T.mail}</strong><span>{T.mailD}</span></div>
+      <div class="sub"><strong>{T.im}</strong><span>{T.imD}</span></div>
+    </div>
+    <span class="ar" aria-hidden="true"></span>
+    <div class="nd end"><b>{T.oncall}</b><span>{T.oncallD}</span></div>
+  </div>
+  <div class="row lg" role="img" aria-label={zh ? '登入流程：使用者經 AD 驗證登入 Grafana，沿用既有帳號與群組權限' : 'Sign-in: users sign in to Grafana through AD with existing accounts and groups'}>
+    <span class="rl">{T.login}</span>
+    <div class="nd sm"><b>{T.user}</b></div>
+    <span class="ar" aria-hidden="true"></span>
+    <div class="nd sm"><b>{T.ad}</b><span>{T.adD}</span></div>
+    <span class="ar" aria-hidden="true"></span>
+    <div class="nd sm"><b>{T.gf2}</b></div>
+  </div>
+</div>
+
+<style>
+  .af { display: grid; gap: 1rem; }
+  .row { display: grid; align-items: center; gap: .6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .al { grid-template-columns: 4rem minmax(0, 1.5fr) 1.6rem minmax(0, 1.1fr) 1.6rem minmax(0, 1.1fr) 1.6rem minmax(0, .8fr); }
+  .lg { grid-template-columns: 4rem auto 1.6rem auto 1.6rem auto 1fr; justify-items: start; }
+  .rl { font-family: var(--mono); font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .nd { display: grid; gap: .25rem; min-width: 0; padding: .7rem .8rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+  .nd b { color: var(--text); font-size: .94rem; }
+  .nd > span { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+  .nd.gf { border-color: var(--accent); background: var(--accent-soft); }
+  .nd.end { border-color: rgba(47, 125, 79, .45); background: rgba(47, 125, 79, .07); }
+  .nd.sm { padding: .5rem .75rem; }
+  .rules ul { list-style: none; margin: .35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+  .rules li { font-size: .76rem; color: var(--body); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: .05rem .4rem; }
+  .sub { display: grid; padding: .35rem .5rem; margin-top: .15rem; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); }
+  .sub strong { font-size: .85rem; color: var(--text); }
+  .sub span { font-size: .78rem; color: var(--muted); }
+  .ar { justify-self: center; position: relative; width: 1.4rem; height: 2px; background: var(--muted); }
+  .ar::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--muted); border-right: 0; }
+
+  @media (max-width: 900px) {
+    .al, .lg { grid-template-columns: 1fr; justify-items: stretch; }
+    .lg { justify-items: start; }
+    .ar { width: 2px; height: 1.1rem; justify-self: start; margin-left: 1.2rem; }
+    .ar::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 7px solid var(--muted); border-bottom: 0; }
+  }
+</style>

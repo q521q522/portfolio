@@ -5,6 +5,8 @@ import MonArchitecture from '../diagrams/MonArchitecture.astro';
 import LogRouting from '../diagrams/LogRouting.astro';
 import IlmLifecycle from '../diagrams/IlmLifecycle.astro';
 import DashboardMock from '../diagrams/DashboardMock.astro';
+import CoverageMap from '../diagrams/CoverageMap.astro';
+import AlertFlow from '../diagrams/AlertFlow.astro';
 import CodeSnippet from '../CodeSnippet.astro';
 import filebeatCfg from '../../snippets/mon-filebeat.yml?raw';
 import logstashCfg from '../../snippets/mon-logstash.conf?raw';
@@ -25,34 +27,21 @@ const goals = [
   { icon: 'refresh', t: zh ? '好維運、好擴充' : 'Easy to run and extend', d: zh ? '新增日誌來源只要加一組 Topic 與 Pipeline；資料保存與清理全自動。' : 'A new log source is one topic plus one pipeline; retention and clean-up run themselves.' },
 ] as const;
 
-const sources = [
-  { os: 'Windows', ap: 'IIS', d: zh ? '網頁存取日誌' : 'Web access log', c: 'Filebeat' },
-  { os: 'Windows', ap: 'MSSQL', d: zh ? '資料庫錯誤與排程作業日誌' : 'Database error and agent job logs', c: 'Filebeat' },
-  { os: 'Windows', ap: 'Event Log', d: zh ? '應用程式與系統事件' : 'Application & system events', c: 'Winlogbeat' },
-  { os: 'Linux', ap: 'OS', d: zh ? '系統、服務與排程日誌' : 'System, service and scheduled-job logs', c: 'Filebeat' },
-  { os: zh ? '可擴充' : 'Optional', ap: zh ? '資安稽核' : 'Security', d: zh ? '登入、帳號變更、權限提升' : 'Logons, account changes, privilege use', c: 'Beats' },
+const K = zh ? { see: '看什麼', bad: '異常時', hover: '滑鼠移上去', pick: '選定主機' } : { see: 'What it shows', bad: 'When something fails', hover: 'On hover', pick: 'Pick a host' };
+const dashboards: { v: 'war' | 'branch' | 'service' | 'host'; t: string; d: [string, string][] }[] = [
+  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh
+    ? [[K.see, '所有設備依分類與子系統呈現健康狀態，以燈號顯示各子系統的設備；外部服務端點顯示延遲走勢，下方即時列出網路與虛擬化平台的異常事件。'], [K.bad, '燈號、所屬分類與總數一起轉成紅色，事件列表同時列出這筆異常。'], [K.hover, '燈號顯示設備名稱、狀態、上線或異常時間與 IP。']]
+    : [[K.see, 'Every device by category and subsystem, with a light for each device; external endpoints show latency trends, with live network and virtualisation alerts underneath.'], [K.bad, 'The light, its category and the totals turn red, and the event list records it.'], [K.hover, 'A light shows the device name, status, up or down time and IP.']] },
+  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh
+    ? [[K.see, '每個站點一個點位，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。'], [K.bad, '地圖點位轉紅，下方列出斷線時間、站點、設備與原因（Ping 逾時、介面中斷）。'], [K.hover, '地圖點位列出該站點的設備清單與各自狀態。']]
+    : [[K.see, 'Every site gets its own point on the map, alongside link utilisation and traffic trends.'], [K.bad, 'The point turns red and the list below shows the time, site, device and cause (ping timeout, interface down).'], [K.hover, 'A point on the map lists that site’s devices and their status.']] },
+  { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh
+    ? [[K.see, '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數；同時監看 WAF Session，列出來源與熱門 URL 排行。'], [K.bad, '憑證快到期會提前告警；Session 超過門檻就標示異常並告警，快速找出可疑連線。'], [K.hover, '服務列、長條或來源顯示網址、延遲、憑證到期日與 Session 數。']]
+    : [[K.see, 'Health, live / average / peak latency and certificate days left for customer-facing services, plus WAF sessions ranked by source and top URL.'], [K.bad, 'An early alert before a certificate expires; sessions over the threshold are flagged and alerted so suspicious connections stand out.'], [K.hover, 'A service, bar or source shows its URL, latency, certificate expiry and session count.']] },
+  { v: 'host', t: zh ? '主機資訊儀表板' : 'Host resource dashboard', d: zh
+    ? [[K.see, '由 Node Exporter 收集 Linux 主機資源，總覽表列出每台主機的健康分數、CPU、記憶體、磁碟與網路。'], [K.pick, '展開開機時間、核心數、分割區用量、CPU／記憶體使用率與系統服務狀態。'], [K.bad, '停止的服務一眼就看得到，快速找出資源瓶頸。']]
+    : [[K.see, 'Linux host resources from Node Exporter: an overview table gives each host a health score with CPU, memory, disk and network.'], [K.pick, 'Drill into uptime, cores, partitions, CPU and memory use and service status.'], [K.bad, 'A stopped service stands out, so bottlenecks are quick to find.']] },
 ];
-
-const exporters = [
-  { n: 'Node Exporter', d: zh ? 'Linux 主機資源' : 'Linux host resources' },
-  { n: 'Process Exporter', d: zh ? '關鍵程序存活' : 'Key process liveness' },
-  { n: 'Windows Exporter', d: zh ? 'Windows 主機與服務' : 'Windows hosts & services' },
-  { n: 'MSSQL Exporter', d: zh ? '資料庫效能' : 'Database performance' },
-  { n: 'Blackbox Exporter', d: zh ? '線上服務 HTTPS 探測' : 'HTTPS probes of online services' },
-];
-
-const dashboards = [
-  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依分類與子系統呈現健康狀態，以燈號顯示各子系統的設備狀態；外部服務端點顯示延遲走勢，下方即時列出網路與虛擬化平台的異常事件。有設備斷線時，燈號、所屬分類與總數會一起轉成紅色，事件列表也會列出這筆異常。滑鼠移到燈號上，可以看到設備名稱、狀態、上線或異常時間與 IP。' : 'Every device shown by category and subsystem, with lights for the device status in each subsystem; external endpoints show latency trends, with live network and virtualisation alerts underneath. When a device goes down, its light, its category and the totals turn red and the event list records it. Hover over a light to see the device name, status, up or down time and IP.' },
-  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '每個站點一個點位，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。站點設備斷線時，地圖點位轉紅，下方列出斷線時間、站點、設備與原因（Ping 逾時、介面中斷）。滑鼠移到地圖點位上，會列出該站點的設備清單與各自狀態。' : 'Every site gets its own point on the map, so an outage is visible at a glance, alongside link utilisation and traffic trends. When a site device drops, its point turns red and the list below shows the time, site, device and cause (ping timeout, interface down). Hover over a point on the map to list that site’s devices and their status.' },
-  { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數，憑證快到期會提前告警；同時監看 WAF Session，連線數一旦超過門檻就標示異常並告警，並列出來源與熱門 URL 排行，快速找出可疑連線。滑鼠移到服務列、長條或來源上，可以看到網址、延遲、憑證到期日與 Session 數。' : 'Health, live / average / peak latency and certificate days left for customer-facing services, with an early alert before a certificate expires; plus WAF session monitoring: when sessions cross the threshold the panel flags an anomaly, raises an alert and ranks sources and top URLs so suspicious connections stand out. Hover over a service, bar or source to see its URL, latency, certificate expiry and session count.' },
-  { v: 'host', t: zh ? '主機資訊儀表板' : 'Host resource dashboard', d: zh ? '由 Node Exporter 收集 Linux 主機資源：總覽表列出每台主機的健康分數、CPU、記憶體、磁碟與網路，選定主機後展開開機時間、核心數、分割區用量、CPU／記憶體使用率與系統服務狀態，服務停止一眼就看得到，快速找出資源瓶頸。' : 'Linux host resources from Node Exporter: an overview table gives each host a health score with CPU, memory, disk and network, pick a host to drill into uptime, cores, partitions, CPU and memory use and service status, so a stopped service stands out and bottlenecks are quick to find.' },
-] as const;
-
-const integrations = [
-  { icon: 'lock', t: zh ? 'AD 帳號登入' : 'AD sign-in', d: zh ? 'Grafana 串接 AD，沿用既有帳號與群組權限。' : 'Grafana signs in against AD, reusing existing accounts and groups.' },
-  { icon: 'message', t: zh ? 'Email 告警' : 'Email alerts', d: zh ? '透過郵件伺服器寄送告警通知。' : 'Alerts delivered by email.' },
-  { icon: 'zap', t: zh ? '即時通訊告警' : 'Chat alerts', d: zh ? '串接即時通訊平台，值班人員第一時間收到通知。' : 'Pushed to chat so on-call staff hear first.' },
-] as const;
 
 const stack = ['RHEL', 'Kafka', 'Logstash', 'Elasticsearch', 'Grafana', 'Prometheus', 'Filebeat / Winlogbeat', 'Node Exporter', 'Process Exporter', 'Blackbox Exporter', 'MSSQL Exporter', 'Windows Exporter'];
 
@@ -148,21 +137,7 @@ const results = [
     <div class="container">
       <span class="eyebrow">{zh ? '收集範圍' : 'Coverage'}</span>
       <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
-      <div class="cov">
-        <div class="card tbl-wrap">
-          <h3 class="ch">{zh ? '日誌（Beats）' : 'Logs (Beats)'}</h3>
-          <table class="tbl">
-            <thead><tr><th>OS</th><th>{zh ? '項目' : 'Source'}</th><th>{zh ? '說明' : 'What'}</th><th>{zh ? '收集器' : 'Agent'}</th></tr></thead>
-            <tbody>
-              {sources.map((s) => (<tr><td>{s.os}</td><td>{s.ap}</td><td>{s.d}</td><td>{s.c}</td></tr>))}
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <h3 class="ch">{zh ? '指標（Exporter）' : 'Metrics (exporters)'}</h3>
-          <ul class="exp">{exporters.map((e) => <li><strong>{e.n}</strong><span>{e.d}</span></li>)}</ul>
-        </div>
-      </div>
+      <div style="margin-top:1.5rem"><CoverageMap lang={lang} /></div>
     </div>
   </section>
 
@@ -197,7 +172,7 @@ const results = [
             <div class="dtxt">
               <span class="dn">0{i + 1}</span>
               <h3>{d.t}</h3>
-              <p class="muted">{d.d}</p>
+              <dl class="dk">{d.d.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
             </div>
             <div class="dmock"><DashboardMock lang={lang} variant={d.v} /></div>
           </figure>
@@ -217,14 +192,7 @@ const results = [
     <div class="container">
       <span class="eyebrow">{zh ? '整合與技術棧' : 'Integrations & stack'}</span>
       <h2>{zh ? '接上既有的帳號與通知管道' : 'Plugged into existing identity and messaging'}</h2>
-      <div class="grid grid-3" style="margin-top:1.5rem">
-        {integrations.map((g) => (
-          <div class="card goal">
-            <h3>{g.t}</h3>
-            <p class="muted">{g.d}</p>
-          </div>
-        ))}
-      </div>
+      <div style="margin-top:1.5rem"><AlertFlow lang={lang} /></div>
       <ul class="stack">
         {stack.map((n) => <li><span>{n}</span></li>)}
       </ul>
@@ -264,25 +232,18 @@ const results = [
   .snips { margin-top: 1.5rem; }
   .snips .note { margin-top: .8rem; }
 
-  .cov { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
-  .ch { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin-bottom: .9rem; }
 
-  .tbl-wrap { overflow-x: auto; }
-  .tbl { width: 100%; border-collapse: collapse; font-size: .86rem; }
-  .tbl th { text-align: left; color: var(--muted); font-weight: 700; font-size: .76rem; letter-spacing: .04em; padding: .5rem .6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  .tbl td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-  .tbl tr:last-child td { border-bottom: 0; color: var(--muted); }
-  .tbl code { font-family: var(--mono); font-size: .78rem; color: var(--text); overflow-wrap: anywhere; }
-  .exp { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-  .exp li { display: flex; flex-direction: column; padding: .6rem .8rem; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--accent); }
-  .exp span { color: var(--muted); font-size: .84rem; }
 
   .dashes { display: grid; gap: 2.6rem; margin-top: 1.8rem; }
   .dfig { margin: 0; display: grid; grid-template-columns: 1fr 2.6fr; gap: 1.8rem; align-items: start; }
   .dfig.rev { grid-template-columns: 2.6fr 1fr; }
   .dfig.rev .dtxt { order: 2; }
   .dn { font-family: var(--mono); font-weight: 600; font-size: 1.8rem; color: var(--text); }
-  .dtxt h3 { margin: .2rem 0 .5rem; }
+  .dtxt h3 { margin: .2rem 0 .7rem; }
+  .dk { margin: 0; display: grid; gap: .2rem; }
+  .dk dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--accent); }
+  .dk dd { margin: 0 0 .6rem; color: var(--muted); font-size: .93rem; line-height: 1.6; }
+  .dk dt { line-height: 1.3; margin: 0; }
   .dmock { border-radius: 8px; }
 
   .stack { list-style: none; padding: 0; margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -295,7 +256,7 @@ const results = [
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
 
   @media (max-width: 960px) {
-    .cov { grid-template-columns: 1fr; }
+
     .dfig, .dfig.rev { grid-template-columns: 1fr; gap: 1rem; }
     .dfig.rev .dtxt { order: 0; }
   }
