@@ -1,6 +1,6 @@
 // 個人資料（依履歷整理、濃縮重點）
 // 公開原則：只放姓名與 LinkedIn；不放電話、Email、求職條件。
-// 公司名稱只出現在「關於我／經歷」；專案頁一律匿名。
+// 網站上不出現任何公司名稱與任職經歷（避免與專案內容對上）；完整經歷只放 LinkedIn。
 
 export const profile = {
   name: { zh: '廖祐賢', en: 'Eric Liao' },
@@ -15,12 +15,12 @@ export const profile = {
   },
 
   summary: {
-    zh: '10 年以上企業系統經驗，近年專注於基礎架構。熟悉虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並兼顧資安與稽核要求。',
-    en: '10+ years in enterprise IT, focused on infrastructure in recent years. I work on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
+    zh: '10 年以上 IT 系統經驗，近年專注於基礎架構。熟悉虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並兼顧資安與稽核要求。',
+    en: '10+ years in IT systems, focused on infrastructure in recent years. I work on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
   },
 
   metrics: [
-    { icon: 'clock', value: '10', label: { zh: '年企業系統經驗', en: 'years in enterprise IT' } },
+    { icon: 'clock', value: '10', label: { zh: '年 IT 系統經驗', en: 'years in IT systems' } },
     { icon: 'server', value: '1,000', label: { zh: '台虛擬主機維運', en: 'VMs under management' } },
     { icon: 'activity', value: '1,000', label: { zh: '台設備納管監控', en: 'devices under monitoring' } },
     { icon: 'zap', value: '80%', label: { zh: '主機交付時間縮短', en: 'faster VM delivery' } },
@@ -88,77 +88,39 @@ export const profile = {
   ] as { code: string; name: string; nameZh?: string; date: string; issuer: string; color: string; image?: string; verify?: string }[],
   credly: 'https://www.credly.com/users/yu-sian-liao.023f35f2/badges',
 
-  // 經歷：start/end 用於時間軸圖（年份小數）
-  experience: [
+  // 能力頁「工作方式」：只寫做法，不寫在哪裡做的
+  principles: [
     {
-      company: { zh: '台中商業銀行', en: 'Taichung Commercial Bank' },
-      role: { zh: '資訊部 資深工程師', en: 'Senior Engineer, IT' },
-      period: { zh: '2023.06 – 至今', en: '2023.06 – Present' },
-      start: 2023.42, end: null as number | null,
-      color: '#a066ff',
-      highlights: {
-        zh: [
-          '負責企業級虛擬化平台維運（100+ 台實體機、1,000+ 台 VM），制定 OS 母版與資安基準',
-          '負責 Kubernetes 容器平台維運，涵蓋負載平衡與私有映像倉庫',
-          '獨立建置集中式監控與日誌平台，整合既有監控系統納管 1,000+ 台設備，異常主動告警',
-          '導入主機交付自動化，從申請、核准到執行全自動，部署時間縮短 80% 以上',
-        ],
-        en: [
-          'Run an enterprise virtualization platform (100+ hosts, 1,000+ VMs); own golden images and security baselines',
-          'Operate the Kubernetes container platform, including load balancing and a private registry',
-          'Built a centralised monitoring & logging platform on my own, integrating existing monitoring systems to cover 1,000+ devices with proactive alerting',
-          'Automated VM delivery end to end — request, approval and execution — over 80% faster',
-        ],
+      icon: 'layers',
+      title: { zh: '先標準化', en: 'Standardise first' },
+      desc: {
+        zh: 'OS 母版、資安基準與部署步驟先定成一份標準，每台主機長得一樣，問題才好重現、好排除。',
+        en: 'Golden images, security baselines and build steps become one standard, so every host looks the same and problems are easy to reproduce.',
       },
-      tech: ['Virtualization', 'Kubernetes', 'Observability', 'Automation'],
     },
     {
-      company: { zh: '星展銀行', en: 'DBS Bank' },
-      role: { zh: '資訊暨營運處 系統分析師', en: 'Systems Analyst, T&O' },
-      period: { zh: '2022.06 – 2023.05', en: '2022.06 – 2023.05' },
-      start: 2022.42, end: 2023.38,
-      color: '#e07a98',
-      highlights: {
-        zh: ['與新加坡團隊協作維運台灣客服系統；參與銀行併購整合專案的系統介接、資料移轉與上線切換'],
-        en: ['Ran the Taiwan contact-centre system with the Singapore team; interfaces, data migration and cut-over for a bank merger integration'],
+      icon: 'zap',
+      title: { zh: '再自動化', en: 'Then automate' },
+      desc: {
+        zh: '重複的人工作業交給 Ansible、Jenkins 與 PowerCLI，讓流程能一鍵執行、結果一致。',
+        en: 'Repeated manual work moves to Ansible, Jenkins and PowerCLI, so a process runs with one click and gives the same result every time.',
       },
-      tech: ['Migration', 'Cut-over'],
     },
     {
-      company: { zh: '樂天國際商業銀行', en: 'Rakuten Bank (Taiwan)' },
-      role: { zh: '資訊處 資深襄理', en: 'Senior Assistant Manager, IT' },
-      period: { zh: '2020.11 – 2022.06', en: '2020.11 – 2022.06' },
-      start: 2020.83, end: 2022.42,
-      color: '#ff8f6b',
-      highlights: {
-        zh: ['維運 CRM、合規系統與關鍵批次；疫情期間調整遠端連線架構，確保客服不中斷'],
-        en: ['Ran CRM, compliance systems and critical batch jobs; redesigned remote access during the pandemic with zero customer-service downtime'],
+      icon: 'activity',
+      title: { zh: '看得到才算穩', en: 'Visible means stable' },
+      desc: {
+        zh: '指標與日誌集中收集、異常主動告警，在使用者發現之前先知道哪裡出問題。',
+        en: 'Metrics and logs are collected in one place with proactive alerts, so I know what broke before users do.',
       },
-      tech: ['CRM', 'Compliance', 'Networking'],
     },
     {
-      company: { zh: '台灣微軟', en: 'Microsoft Taiwan' },
-      role: { zh: 'Support Engineer', en: 'Support Engineer' },
-      period: { zh: '2020.06 – 2020.11', en: '2020.06 – 2020.11' },
-      start: 2020.42, end: 2020.83,
-      color: '#5aa2ff',
-      highlights: {
-        zh: ['Azure、Exchange、Office 365 混合雲技術支援（AD Connect、Exchange Hybrid）'],
-        en: ['Hybrid-cloud support for Azure, Exchange and Office 365 (AD Connect, Exchange Hybrid)'],
+      icon: 'shield',
+      title: { zh: '每一步都可稽核', en: 'Every step is auditable' },
+      desc: {
+        zh: '從申請、核准到執行都留下紀錄；帳密集中管理、不寫死在腳本裡。',
+        en: 'Request, approval and execution are all on record; credentials are managed centrally, never hard-coded in scripts.',
       },
-      tech: ['Azure', 'Exchange', 'AD'],
-    },
-    {
-      company: { zh: '德鴻科技', en: 'Grandsys' },
-      role: { zh: '產品經理／主任工程師', en: 'Product Manager / Lead Engineer' },
-      period: { zh: '2015.09 – 2020.05', en: '2015.09 – 2020.05' },
-      start: 2015.67, end: 2020.38,
-      color: '#f5c84c',
-      highlights: {
-        zh: ['為企業客戶導入客服中心系統，負責平台、SQL Server 與 Web Server 建置整合'],
-        en: ['Delivered contact-centre platforms for enterprise clients — servers, SQL Server and web tier'],
-      },
-      tech: ['SQL Server', 'IIS / Web', 'Contact Center'],
     },
   ],
 

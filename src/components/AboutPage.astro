@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import CertBadges from './CertBadges.astro';
 import Icon from './Icon.astro';
-import CareerTimeline from './diagrams/CareerTimeline.astro';
 import { profile } from '../data/profile';
 import { ui, asset, type Lang } from '../i18n';
 
@@ -18,7 +17,7 @@ const zh = lang === 'zh';
         <img src={asset('images/profile.webp')} alt={zh ? `${profile.name.zh} 的大頭照` : `Portrait of ${profile.name.en}`} width="640" height="853" />
       </div>
       <div>
-        <span class="eyebrow">{zh ? '關於我' : 'About me'}</span>
+        <span class="eyebrow">{zh ? '技術能力' : 'Skills'}</span>
         <h1>{zh ? <>{profile.name.zh}<span class="en-name">{profile.name.en}</span></> : <span class="grad-text">{profile.name.en}</span>}</h1>
         <p class="role">{profile.title[lang]}</p>
         <p class="lead">{profile.summary[lang]}</p>
@@ -29,47 +28,24 @@ const zh = lang === 'zh';
 
   <section class="section">
     <div class="container">
-      <span class="eyebrow">{zh ? '職涯軌跡' : 'Career path'}</span>
-      <h2>{zh ? '十年，從客服平台到基礎架構' : 'A decade: from contact-centre platforms to infrastructure'}</h2>
-      <figure class="figure card"><CareerTimeline lang={lang} /></figure>
-
-      <ol class="jobs">
-        {profile.experience.map((job) => (
-          <li class="card" style={`--c:${job.color}`}>
-            <div class="job-head">
-              <div>
-                <h3>{job.company[lang]}{zh && <span class="co-en">{job.company.en}</span>}</h3>
-                <p class="job-role">{job.role[lang]}</p>
-              </div>
-              <span class="when">{job.period[lang]}</span>
+      <span class="eyebrow">{zh ? '工作方式' : 'How I work'}</span>
+      <h2>{zh ? <>標準化、自動化、<span class="grad-text">看得到、查得到</span></> : <>Standard, automated, <span class="grad-text">visible, auditable</span></>}</h2>
+      <div class="grid principles">
+        {profile.principles.map((p, i) => (
+          <div class="card pr">
+            <div class="pr-head">
+              <span class="icon-badge"><Icon name={p.icon as any} /></span>
+              <span class="step">0{i + 1}</span>
             </div>
-            <ul class="hl">
-              {job.highlights[lang].map((h) => <li>{h}</li>)}
-            </ul>
-            <ul class="tags">{job.tech.map((x) => <li class="tag">{x}</li>)}</ul>
-          </li>
+            <h3>{p.title[lang]}</h3>
+            <p class="muted">{p.desc[lang]}</p>
+          </div>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="section alt">
-    <div class="container">
-      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
-      <h2>{zh ? '證照' : 'Certifications'}</h2>
-      <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
-
-      <div class="card edu">
-        <span class="icon-badge lg"><Icon name="graduation" size={26} /></span>
-        <div>
-          <h3>{profile.education.school[lang]}</h3>
-          <p>{profile.education.degree[lang]} · {profile.education.period}</p>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section alt">
     <div class="container">
       <span class="eyebrow">{zh ? '技術棧' : 'Toolbox'}</span>
       <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
@@ -80,6 +56,31 @@ const zh = lang === 'zh';
             <ul class="tags">{s.items.map((i) => <li class="tag">{i}</li>)}</ul>
           </div>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
+      <h2>{zh ? '證照與學歷' : 'Certifications & education'}</h2>
+      <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
+
+      <div class="card edu">
+        <span class="icon-badge lg"><Icon name="graduation" size={26} /></span>
+        <div>
+          <h3>{profile.education.school[lang]}</h3>
+          <p>{profile.education.degree[lang]} · {profile.education.period}</p>
+        </div>
+      </div>
+
+      <div class="card more">
+        <span class="icon-badge lg"><Icon name="user" size={26} /></span>
+        <div>
+          <h3>{zh ? '完整經歷' : 'Full work history'}</h3>
+          <p>{zh ? '任職經歷請見 LinkedIn。' : 'My work history is on LinkedIn.'}</p>
+        </div>
+        <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
       </div>
     </div>
   </section>
@@ -97,26 +98,27 @@ const zh = lang === 'zh';
   .role { color: #c9a6ff; font-weight: 600; margin-bottom: 1rem; }
   .head .lead { margin-bottom: 1.6rem; }
 
-  .jobs { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
-  .jobs > li { border-left: 5px solid var(--c); }
-  .job-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-  .job-head h3 { margin-bottom: .2rem; }
-  .co-en { color: var(--muted); font-weight: 500; font-size: .82rem; margin-left: .6rem; }
-  .job-role { color: var(--c); font-weight: 600; margin: 0; }
-  .when { color: var(--muted); font-size: .88rem; font-weight: 600; white-space: nowrap; }
-  .hl { margin: .8rem 0 1rem; padding-left: 1.1rem; }
-  .hl li { margin: .3rem 0; }
+  .principles { grid-template-columns: repeat(4, 1fr); margin-top: 1.8rem; }
+  .pr-head { display: flex; justify-content: space-between; align-items: center; }
+  .step { font-weight: 800; font-size: 1.4rem; color: rgba(160, 102, 255, .45); }
+  .pr h3 { margin: 1rem 0 .4rem; }
+  .pr p { font-size: .92rem; margin: 0; }
 
-  .edu { display: flex; gap: 1.2rem; align-items: center; margin-top: 1.5rem; }
-  .edu h3 { margin: 0 0 .2rem; }
-  .edu p { margin: 0; color: var(--muted); }
+  .edu, .more { display: flex; gap: 1.2rem; align-items: center; margin-top: 1.5rem; }
+  .edu h3, .more h3 { margin: 0 0 .2rem; }
+  .edu p, .more p { margin: 0; color: var(--muted); }
+  .more { margin-top: 1rem; }
+  .more .btn { margin-left: auto; }
 
   .skills { margin-top: 1.2rem; }
   .row { display: grid; grid-template-columns: 230px 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); align-items: center; }
   .g { font-weight: 600; }
 
+  @media (max-width: 960px) { .principles { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 720px) {
     .row { grid-template-columns: 1fr; gap: .4rem; }
-    .job-head { flex-direction: column; gap: .2rem; }
+    .principles { grid-template-columns: 1fr; }
+    .more { flex-wrap: wrap; }
+    .more .btn { margin-left: 0; }
   }
 </style>
