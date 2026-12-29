@@ -72,12 +72,12 @@ const T = {
   <path d="M500,296 V242" class="line" marker-end="url(#arr)" />
   <text x="510" y="274" class="label">{T.clone}</text>
 
-  <!-- Ansible / PowerCLI -->
+  <!-- Ansible：VMware 直接呼叫 vCenter；Hyper-V 經 WinRM 執行 SCVMM PowerShell -->
   <path d="M580,170 H648" class="line" marker-end="url(#arr)" />
   <text x="614" y="162" class="label" text-anchor="middle">{T.exec}</text>
   <g><rect x="650" y="120" width="140" height="100" rx="12" class="box" />
     <text x="720" y="160" class="h sm" text-anchor="middle">Ansible</text>
-    <text x="720" y="182" class="h sm" text-anchor="middle">PowerCLI</text>
+    <text x="720" y="182" class="s" text-anchor="middle">Playbook · WinRM</text>
     <text x="720" y="204" class="s" text-anchor="middle">{T.ansibleSub}</text></g>
 
   <!-- 目標平台 -->

@@ -32,20 +32,20 @@ export const projects = [
     category: 'DevOps',
     title: { zh: 'VM 自助服務自動化平台', en: 'Self-Service VM Automation Platform' },
     summary: {
-      zh: 'Jira 申請、主管核准後自動觸發 Jenkins，以 Ansible / PowerCLI 完成 VMware 與 Hyper-V 的 VM 建立、快照與電源操作，結果自動回寫 Jira。',
-      en: 'Request and approve in Jira; Jenkins then runs Ansible / PowerCLI against VMware and Hyper-V to create VMs, manage snapshots and power state, and reports back to the ticket.',
+      zh: 'Jira 申請、主管核准後自動觸發 Jenkins，由 Ansible 完成 VMware 的 VM 建立，以及 VMware 與 Hyper-V 的快照與電源操作，結果自動回寫 Jira。',
+      en: 'Request and approve in Jira; Jenkins then runs Ansible to build VMs on VMware and to manage snapshots and power state on VMware and Hyper-V, and reports back to the ticket.',
     },
     problem: {
       zh: '建一台 VM 原本要人工收單、轉交、登入平台逐步操作，步驟多、耗時，也難追蹤誰在什麼時候做了什麼。',
       en: 'Building a VM used to mean collecting the request by hand, passing it on and clicking through the platform step by step: slow, and hard to trace who did what and when.',
     },
-    pipeline: { zh: 'Jira 申請 → 主管核准 → Jenkins → Ansible / PowerCLI → VMware · Hyper-V → 回寫 Jira', en: 'Jira request → approval → Jenkins → Ansible / PowerCLI → VMware · Hyper-V → Jira update' },
+    pipeline: { zh: 'Jira 申請 → 主管核准 → Jenkins → Ansible → VMware · Hyper-V → 回寫 Jira', en: 'Jira request → approval → Jenkins → Ansible → VMware · Hyper-V → Jira update' },
     proof: {
       zh: '已處理 100+ 張申請單，交付時間縮短 80% 以上，一般操作單次約數秒完成。',
       en: '100+ requests handled, delivery over 80% faster, and a typical run finishes in seconds.',
     },
     role: { zh: '一人負責：架構設計、流程整合、Pipeline 開發', en: 'Sole engineer: architecture, integration and pipeline development' },
-    tags: ['Jira', 'Jenkins', 'GitLab', 'Ansible', 'PowerCLI', 'VMware', 'Hyper-V'],
+    tags: ['Jira', 'Jenkins', 'GitLab', 'Ansible', 'PowerShell', 'VMware', 'Hyper-V'],
     stats: [
       { value: '80%+', label: { zh: '交付時間縮短', en: 'faster delivery' } },
       { value: '100+', label: { zh: '張申請單', en: 'requests handled' } },
