@@ -21,7 +21,7 @@ const title = {
 const range = { war: 'Last 5 minutes', branch: 'Last 24 hours', service: 'Last 3 hours', host: 'Last 30 minutes' }[variant];
 
 // 戰情：分類、子系統名稱與數量皆為示意（燈號方格數不代表實際設備數）
-type Sub = { n: string; c: number; w?: number };
+type Sub = { n: string; c: number; w?: number; r?: number };
 const sub = (n: string, _c: number, w = 0): Sub => ({ n, c: 3 + Math.floor(rnd() * 34), w });
 const ab = (p: string, cs: number[]) => cs.map((c, i) => sub(`${p} ${'ABCDEF'[i]}`, c));
 // 提示框用的示意主機名稱前綴（依分類）
@@ -29,7 +29,7 @@ const catKey = ['infra', 'core', 'site', 'svc', 'app', 'db'];
 const cats = [
   { n: zh ? '基礎設施' : 'Infrastructure', tot: '100+', subs: ab(zh ? '平台' : 'Platform', [0, 0, 0, 0, 0, 0]) },
   { n: zh ? '核心網路設備' : 'Core network', tot: '100+', subs: [sub('SAN Switch', 18, 2), sub(zh ? '核心網路' : 'Core network', 64)] },
-  { n: zh ? '據點網路設備' : 'Site network', tot: '100+', subs: [sub(zh ? '據點交換器' : 'Site switches', 64), sub(zh ? '路由器' : 'Routers', 22)] },
+  { n: zh ? '據點網路設備' : 'Site network', tot: '100+', down: 1, subs: [sub(zh ? '據點交換器' : 'Site switches', 64), { ...sub(zh ? '路由器' : 'Routers', 22, 1), r: 1 }] },
   { n: zh ? '對外服務系統' : 'Customer-facing', tot: '100+', subs: ab(zh ? '服務' : 'Service', [25, 14, 6, 4, 10, 12]) },
   { n: zh ? '內部應用系統' : 'Internal apps', tot: '100+', subs: ab(zh ? '系統' : 'System', [40, 6, 3, 2, 16, 6]) },
   { n: zh ? '資料庫系統' : 'Databases', tot: '100+', subs: [sub(zh ? '正式資料庫' : 'Production DB', 56), sub(zh ? '共用資料庫' : 'Shared DB', 52), sub(zh ? '測試資料庫' : 'Test DB', 8)] },
@@ -59,9 +59,12 @@ const linkSets = [
   { h: zh ? '骨幹線路負載分析' : 'Backbone network load', rows: backbone, tr: spark(40, 2.4), top: zh ? '骨幹線路 F' : 'Backbone F' },
   { h: zh ? '據點線路負載分析' : 'Site network load', rows: siteLinks, tr: spark(40, 1.6), top: zh ? '據點線路 04' : 'Site link 04' },
 ];
-const checks = zh
-  ? [['介面狀態', 'UP / NORMAL'], ['設備可達性', 'REACHABLE'], ['輪詢引擎', 'ACTIVE']]
-  : [['Interface status', 'UP / NORMAL'], ['Device reachability', 'REACHABLE'], ['Polling engine', 'ACTIVE']];
+// 異常示意：2 個據點各有 1 台設備斷線（地圖點位編號、設備與時間皆為示意）
+const downSites: Record<number, number> = { 12: 1, 35: 2 }; // 據點編號 → 異常設備序號
+const outages = [
+  { t: '10:08:43', site: 12, dev: 'RT-12-01', ip: '198.51.100.49', why: zh ? 'Ping 逾時' : 'Ping timeout' },
+  { t: '10:05:34', site: 35, dev: 'SW-35-01', ip: '198.51.100.142', why: zh ? '介面中斷' : 'Interface down' },
+];
 
 // 據點燈號：抽象格狀排列，不代表實際據點位置或數量
 // 台灣輪廓（簡化示意）與據點燈號：點位以網格加抖動隨機均勻分布，不代表實際據點位置或數量
@@ -207,11 +210,11 @@ const net = line(40, 0.45, 0.6);
     <div class="body war">
       <div class="wcol ov">
         <div class="kpis">
-          <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>1,000+</b></div>
-          <div><span>Up</span><b>1,000+</b></div><div><span>Down</span><b class="z">0</b></div>
+          <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
+          <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b>1</b></div>
         </div>
         <div class="panel donut">
-          <ul class="dlg">{cats.map((c, i) => <li><i class={`b${i}`}></i>{c.n}</li>)}</ul>
+          <ul class="dlg">{cats.map((c, i) => <li class:list={{ al: c.down }}><i class={c.down ? 'ba' : `b${i}`}></i>{c.n}{c.down ? <em>{zh ? `異常 ${c.down}` : `${c.down} down`}</em> : null}</li>)}</ul>
           <div class="dwrap">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               {(() => {
@@ -219,13 +222,13 @@ const net = line(40, 0.45, 0.6);
                 const C = 2 * Math.PI * 46;
                 return weights.map((w, i) => {
                   const len = (w / total) * C - 3;
-                  const el = <circle cx="60" cy="60" r="46" class={`seg s${i}`} stroke-dasharray={`${len} ${C}`} stroke-dashoffset={-acc} />;
+                  const el = <circle cx="60" cy="60" r="46" class={`seg ${cats[i].down ? 'sa' : `s${i}`}`} stroke-dasharray={`${len} ${C}`} stroke-dashoffset={-acc} />;
                   acc += (w / total) * C;
                   return el;
                 });
               })()}
             </svg>
-            <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>1,000+</strong><span class="okt">● {zh ? '全數運作正常' : 'All healthy'}</span></div>
+            <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>1,000+</strong><span class="okt bad">● {zh ? '共 1 台異常' : '1 device down'}</span></div>
           </div>
         </div>
       </div>
@@ -252,16 +255,17 @@ const net = line(40, 0.45, 0.6);
           <div class="wcol">
             <div class="chd">
               <span class="ct">{c.n}</span>
-              <div class="ck4"><span>Healthy <b>100%</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span>Down <b>0</b></span></div>
+              <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
             </div>
             <div class="panel subs">
               {c.subs.map((s, j) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
-                  <span class="shl">Health <em>100%</em></span>
-                  <div class="hc">{Array.from({ length: s.c }, (_, k) => (
-                    <i class={k < (s.w ?? 0) ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && ci === 0 && j === 1 && k === 10 ? '' : undefined}></i>
-                  ))}</div>
+                  <span class="shl">Health <em>{s.r ? '95%' : '100%'}</em></span>
+                  <div class="hc">{Array.from({ length: s.c }, (_, k) => {
+                    const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
+                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && red ? '' : undefined}></i>;
+                  })}</div>
                 </div>
               ))}
             </div>
@@ -269,6 +273,7 @@ const net = line(40, 0.45, 0.6);
         </>
       ))}
       <div class="panel feed">
+        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">site-b-01</span><span>{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
         {events.map((e) => (<div class="ev"><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">Virtual Machine</span><span class="hn">{e.h}</span><span>{e.m}</span></div>))}
       </div>
     </div>
@@ -278,19 +283,27 @@ const net = line(40, 0.45, 0.6);
     <div class="body branch">
       <div class="left">
         <div class="kpis">
-          <div><span>Healthy</span><b>100%</b></div><div><span>Total</span><b>100+</b></div>
-          <div><span>Up</span><b>100+</b></div><div><span>Down</span><b class="z">0</b></div>
+          <div><span>Healthy</span><b>99.6%</b></div><div><span>Total</span><b>100+</b></div>
+          <div><span>Up</span><b>100+</b></div><div class="dn"><span>Down</span><b>2</b></div>
         </div>
         <div class="panel sites">
           <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
-            {sites.map(([x, y], i) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" data-site={tips ? i + 1 : undefined} data-demo={tips && i === 20 ? '' : undefined} />)}
+            {sites.map(([x, y], i) => {
+              const dn = downSites[i + 1];
+              return <circle class:list={['site', { down: dn !== undefined }]} cx={x.toFixed(1)} cy={y.toFixed(1)} r={dn !== undefined ? '3.4' : '2.6'} data-site={tips ? i + 1 : undefined} data-down={tips && dn !== undefined ? dn : undefined} data-demo={tips && i + 1 === 12 ? '' : undefined} />;
+            })}
           </svg>
-          <span class="maplg"><i></i>{zh ? '設備正常' : 'Device up'}<em>{zh ? '點位為示意' : 'Illustrative positions'}</em></span>
+          <span class="maplg"><span><i></i>{zh ? '設備正常' : 'Up'}</span><span><i class="r"></i>{zh ? '設備異常' : 'Down'}</span><em>{zh ? '點位為示意' : 'Illustrative'}</em></span>
         </div>
-        <div class="panel checks">
-          {checks.map(([a, b]) => (<div class="ck"><span>{a}</span><em>● {b}</em></div>))}
+        <div class="panel outs">
+          {outages.map((o) => (
+            <div class="out">
+              <span class="db">DOWN</span><span class="tm">{o.t}</span><span class="ow">{o.why}</span>
+              <span class="od">{zh ? '據點' : 'Site'} {o.site} · {o.dev} · {o.ip}</span>
+            </div>
+          ))}
         </div>
       </div>
       <div class="nets">
@@ -463,6 +476,8 @@ const net = line(40, 0.45, 0.6);
 </div>
 
 <style>
+  /* 警示紅：所有異常、斷線、超標都用同一個顏色 */
+  .dash { --alert: #f2495c; --alert-bg: rgba(242, 73, 92, .14); }
   .dash { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
   .dots { display: flex; gap: 5px; }
@@ -534,7 +549,7 @@ const net = line(40, 0.45, 0.6);
   .sech { background: linear-gradient(90deg, #1b1d24, #23263a 50%, #1b1d24); border: 1px solid #23242c; border-radius: 8px; padding: .45rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
   .netrow { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: .5rem; }
   .lg2 { display: flex; gap: .8rem; margin-top: .4rem; font-size: 10px; }
-  .lg2 .g { color: #6ee7b7; } .lg2 .r2 { color: #f87171; } .lg2 .pu { color: #c084fc; }
+  .lg2 .g { color: #6ee7b7; } .lg2 .r2 { color: #38bdf8; } .lg2 .pu { color: #c084fc; }
   .gl { stroke: #262833; stroke-width: 1; vector-effect: non-scaling-stroke; }
   .axis { display: flex; justify-content: space-between; font-size: 9.5px; color: #7d7e8a; margin-top: .2rem; }
   .left { display: grid; gap: .6rem; }
@@ -566,13 +581,13 @@ const net = line(40, 0.45, 0.6);
   .lk .ln { color: #c8c9d3; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tr { display: block; height: 12px; background: #23242c; border-radius: 3px; overflow: hidden; margin-right: 3.2rem; }
   .fl { display: block; height: 100%; background: #6ee7b7; border-radius: 3px; }
-  .fl.hot { background: linear-gradient(90deg, #6ee7b7, #f0abfc 60%, #f87171); }
+  .fl.hot { background: linear-gradient(90deg, #6ee7b7, var(--alert)); }
   .pv { position: absolute; right: 0; bottom: -2px; color: #6ee7b7; font-weight: 700; font-size: 11px; }
-  .pv.hot { color: #f87171; }
+  .pv.hot { color: var(--alert); }
   .chart { display: flex; flex-direction: column; }
   .chart svg { width: 100%; flex: 1; min-height: 110px; }
   .pin, .pout { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-  .pin { stroke: #c084fc; } .pout { stroke: #f87171; opacity: .8; }
+  .pin { stroke: #c084fc; } .pout { stroke: #38bdf8; opacity: .8; }
 
   /* 服務 */
   .service { grid-template-columns: 1.45fr 1fr; }
@@ -604,20 +619,20 @@ const net = line(40, 0.45, 0.6);
   .right { display: grid; gap: .7rem; }
   .bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 110px; border-bottom: 1px solid #2b2c36; }
   .bars i { flex: 1; background: #a3e635; border-radius: 2px 2px 0 0; }
-  .thr { position: absolute; left: 0; right: 0; top: 30%; border-top: 1.5px dashed #f87171; z-index: 1; }
-  .thr em { position: absolute; left: 0; top: -15px; font-style: normal; font-size: 10px; color: #f87171; }
-  .bars i.hot { background: #f87171; box-shadow: 0 0 8px rgba(248, 113, 113, .55); }
+  .thr { position: absolute; left: 0; right: 0; top: 30%; border-top: 1.5px dashed var(--alert); z-index: 1; }
+  .thr em { position: absolute; left: 0; top: -15px; font-style: normal; font-size: 10px; color: var(--alert); }
+  .bars i.hot { background: var(--alert); box-shadow: 0 0 8px rgba(242, 73, 92, .5); }
   .sh { display: flex; align-items: center; justify-content: space-between; }
   .sh .ptitle { margin-bottom: .5rem; }
-  .alert { font-size: 10.5px; font-weight: 700; color: #f87171; background: rgba(248, 113, 113, .12); border: 1px solid rgba(248, 113, 113, .4); border-radius: 999px; padding: .1rem .5rem; margin-bottom: .5rem; }
+  .alert { font-size: 10.5px; font-weight: 700; color: var(--alert); background: var(--alert-bg); border: 1px solid rgba(242, 73, 92, .45); border-radius: 999px; padding: .1rem .5rem; margin-bottom: .5rem; }
   .lg { display: flex; gap: .8rem; margin-top: .45rem; font-size: 10.5px; color: #8b8c99; }
-  .lg .g { color: #a3e635; } .lg .r { color: #fb7185; } .lg .r2 { color: #f87171; }
+  .lg .g { color: #a3e635; } .lg .r { color: var(--alert); } .lg .r2 { color: var(--alert); }
   .th3, .tr3 { display: grid; grid-template-columns: 70px 1fr 1fr; gap: .5rem; align-items: center; }
   .th3 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
   .tr3 { padding: .32rem .3rem; border-bottom: 1px solid #1e1f27; color: #f59e0b; }
   .tr3 .ip { font-family: var(--mono, monospace); color: #d8d9e0; }
-  .tr3.hot { background: rgba(248, 113, 113, .1); border-radius: 6px; color: #f87171; }
-  .flag { margin-left: .4rem; font-size: 10px; color: #fff; background: #ef4444; border-radius: 4px; padding: 0 .3rem; }
+  .tr3.hot { background: var(--alert-bg); border-radius: 6px; color: var(--alert); }
+  .flag { margin-left: .4rem; font-size: 10px; color: #fff; background: var(--alert); border-radius: 4px; padding: 0 .3rem; }
 
   /* 主機 */
   .host .sech { text-align: left; font-size: 12px; }
@@ -634,7 +649,7 @@ const net = line(40, 0.45, 0.6);
   .ub { background: linear-gradient(#23242c, #23242c) 0 50% / calc(100% - 38px - .3rem) 10px no-repeat; }
   .hrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
   .hrow { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: .6rem; }
-  .cap { stroke: #f87171; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .cap { stroke: var(--alert); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   .hu { fill: none; stroke: #fbbf24; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .host .chart svg { min-height: 70px; }
   .lg2 .am { color: #fbbf24; }
@@ -657,7 +672,34 @@ const net = line(40, 0.45, 0.6);
   .uc { color: #8b8c99; }
   .un { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .us { color: #4ade80; font-weight: 700; text-align: right; }
-  .us.bad { color: #f87171; }
+  .us.bad { color: var(--alert); }
+
+  /* 異常狀態 */
+  .kpis .dn { background: var(--alert); border-radius: 6px; margin: -.25rem -.3rem; padding: .25rem .3rem; min-width: 0; }
+  .war .kpis { grid-template-columns: 1fr 1fr; gap: .35rem .5rem; }
+  .war .kpis .dn { margin: 0; padding: .15rem .4rem; }
+  [data-tips] .twmap .site.down:hover, [data-tips] .twmap .site.down.on { fill: var(--alert); stroke: #fff; stroke-width: 1.2; }
+  .kpis .dn span, .kpis .dn b { color: #fff; }
+  .ck4 .dn { background: var(--alert); color: #fff; border-radius: 4px; padding: 0 .3rem; }
+  .ck4 .dn b { color: #fff; }
+  .sa, .ba { stroke: var(--alert); background: var(--alert); }
+  .dlg li.al { color: var(--alert); font-weight: 700; }
+  .dlg li em { font-style: normal; margin-left: .25rem; color: #fff; background: var(--alert); border-radius: 3px; padding: 0 .25rem; font-size: 8.5px; }
+  .okt.bad { color: var(--alert); font-weight: 700; }
+  .hc i.r { background: var(--alert); }
+  .ev.down .tag { color: var(--alert); border-color: var(--alert); }
+  .ev.down .hn, .ev.down > :last-child { color: var(--alert); }
+  .twmap .site.down { fill: var(--alert); filter: drop-shadow(0 0 3px rgba(242, 73, 92, .9)); }
+  .maplg > span { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+  .maplg > span + span { margin-left: .4rem; }
+  .maplg em { white-space: nowrap; }
+  .maplg i.r { background: var(--alert); box-shadow: 0 0 4px rgba(242, 73, 92, .8); }
+  .outs { display: grid; gap: .45rem; }
+  .out { display: grid; grid-template-columns: auto auto 1fr; gap: .15rem .45rem; align-items: center; font-size: 10.5px; }
+  .out .db { background: var(--alert); color: #fff; font-weight: 700; font-size: 9.5px; border-radius: 3px; padding: 0 .3rem; }
+  .out .tm { font-family: var(--mono, monospace); }
+  .out .ow { color: var(--alert); font-weight: 700; text-align: right; }
+  .out .od { grid-column: 1 / -1; color: #b8b9c4; font-family: var(--mono, monospace); font-size: 10px; }
 
   @media (max-width: 900px) {
     /* 手機：只留主機、IP 與三個使用率 */
@@ -690,14 +732,16 @@ const net = line(40, 0.45, 0.6);
   /* 儀表板提示框：掛在 body，避免被儀表板的 overflow 裁切 */
   .dtip { position: fixed; z-index: 60; max-width: 300px; background: #1c1e26; color: #d8d9e0; border: 1px solid #343743; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); padding: .55rem .7rem; font: 12px/1.45 var(--sans, system-ui, sans-serif); pointer-events: none; }
   .dtip[hidden] { display: none; }
-  .dtip.demo { border-color: rgba(251, 191, 36, .55); }
-  .dtip .dh { display: block; margin: -.15rem 0 .4rem; color: #fbbf24; font-size: 11px; font-weight: 700; }
+
   .dtip .tt { display: block; font-weight: 700; color: #fff; font-family: var(--mono, monospace); margin-bottom: .35rem; word-break: break-all; }
   .dtip .ts { display: block; color: #8b8c99; font-size: 11px; margin: -.25rem 0 .4rem; }
   .dtip dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: 0; }
   .dtip dt { color: #8b8c99; }
   .dtip dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
-  .dtip .ok { color: #4ade80; font-weight: 700; } .dtip .wn { color: #fbbf24; font-weight: 700; } .dtip .bad { color: #f87171; font-weight: 700; }
+  .dtip .ok { color: #4ade80; font-weight: 700; } .dtip .wn { color: #fbbf24; font-weight: 700; } .dtip .bad { color: #f2495c; font-weight: 700; }
+  .dtip .ts.bad { font-weight: 700; }
+  .dtip li .bad { float: right; }
+  .dtip li .bt { color: #f2495c; font-weight: 700; }
   .dtip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
   .dtip li { border-top: 1px solid #2a2c36; padding-top: .35rem; }
   .dtip li b { font-family: var(--mono, monospace); color: #e5e6ee; }
@@ -708,13 +752,14 @@ const net = line(40, 0.45, 0.6);
 <script>
   // 示意資料：由元素上的代號推算，不對應任何真實設備
   const L = {
-    zh: { st: '狀態', since: '上線時間', ip: 'IP 位址', up: '正常', warn: '警告', site: '據點', devs: (n: number) => `共 ${n} 台設備 · 全數正常`, types: ['防火牆', '路由器', '交換器', '交換器'],
-      demo: (t: boolean) => (t ? '示意：點一下燈號、點位或列表，就會顯示詳細資訊' : '示意：滑鼠移到燈號、點位或列表上，就會顯示詳細資訊') },
-    en: { st: 'Status', since: 'Up since', ip: 'IP address', up: 'Up', warn: 'Warning', site: 'Site', devs: (n: number) => `${n} devices · all up`, types: ['Firewall', 'Router', 'Switch', 'Switch'],
-      demo: (t: boolean) => (t ? 'Example: tap a light, map point or row to see its details' : 'Example: hover over a light, map point or row to see its details') },
+    zh: { st: '狀態', since: '上線時間', downAt: '異常發生', ip: 'IP 位址', up: '正常', warn: '警告', down: '斷線', site: '據點',
+      devs: (n: number) => `共 ${n} 台設備 · 全數正常`, devsDown: (n: number) => `共 ${n} 台設備 · 1 台斷線`, types: ['防火牆', '路由器', '交換器', '交換器'] },
+    en: { st: 'Status', since: 'Up since', downAt: 'Down since', ip: 'IP address', up: 'Up', warn: 'Warning', down: 'Down', site: 'Site',
+      devs: (n: number) => `${n} devices · all up`, devsDown: (n: number) => `${n} devices · 1 down`, types: ['Firewall', 'Router', 'Switch', 'Switch'] },
   };
   type T = typeof L.zh;
-  const touch = matchMedia('(hover: none)').matches;
+  // 斷線時間與下方事件列表一致
+  const downTime: Record<string, string> = { 'site-b-01': '2026-12-29 10:08', 'RT-12-01': '2026-12-29 10:08', 'SW-35-01': '2026-12-29 10:05' };
   const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const pad = (n: number) => String(n).padStart(2, '0');
   const since = (h: number) => `2026-${pad(1 + (h % 11))}-${pad(1 + ((h >>> 4) % 28))} ${pad((h >>> 9) % 24)}:${pad((h >>> 13) % 60)}`;
@@ -741,20 +786,26 @@ const net = line(40, 0.45, 0.6);
     if (h) {
       const x = hash(h);
       const warn = el.classList.contains('w');
-      const ip = `${['192.0.2', '198.51.100', '203.0.113'][x % 3]}.${10 + (x % 240)}`;
-      return `<span class="tt">${esc(h)}.example.com</span><dl>`
-        + `<dt>${t.st}</dt><dd class="${warn ? 'wn' : 'ok'}">${warn ? t.warn : t.up}</dd>`
-        + `<dt>${t.since}</dt><dd>${since(x)}</dd><dt>${t.ip}</dt><dd>${ip}</dd></dl>`;
+      const red = el.classList.contains('r');
+      const name = red ? 'site-b-01' : h;
+      const ip = red ? '203.0.113.61' : `${['192.0.2', '198.51.100', '203.0.113'][x % 3]}.${10 + (x % 240)}`;
+      const [cls, st] = red ? ['bad', t.down] : warn ? ['wn', t.warn] : ['ok', t.up];
+      return `<span class="tt">${esc(name)}.example.com</span><dl>`
+        + `<dt>${t.st}</dt><dd class="${cls}">${st}</dd>`
+        + `<dt>${red ? t.downAt : t.since}</dt><dd${red ? ' class="bad"' : ''}>${red ? downTime[name] : since(x)}</dd><dt>${t.ip}</dt><dd>${ip}</dd></dl>`;
     }
     const n = Number(el.getAttribute('data-site'));
+    const dd = el.hasAttribute('data-down') ? Number(el.getAttribute('data-down')) : -1;
     const cnt = 2 + ((n * 7) % 3);
     const code = pad(n);
     const items = Array.from({ length: cnt }, (_, d) => {
       const name = `${['FW', 'RT', 'SW', 'SW'][d]}-${code}-${d === 3 ? '02' : '01'}`;
-      return `<li><b>${name}</b><span class="ok">${t.up}</span>`
-        + `<span>${t.types[d]} · ${t.ip} 198.51.100.${n * 4 + d}</span><span>${t.since} ${since(hash(name))}</span></li>`;
+      const dn = d === dd;
+      return `<li><b>${name}</b><span class="${dn ? 'bad' : 'ok'}">${dn ? t.down : t.up}</span>`
+        + `<span>${t.types[d]} · ${t.ip} 198.51.100.${n * 4 + d}</span>`
+        + `<span${dn ? ' class="bt"' : ''}>${dn ? t.downAt : t.since} ${dn ? downTime[name] : since(hash(name))}</span></li>`;
     }).join('');
-    return `<span class="tt">${t.site} ${code}</span><span class="ts">${t.devs(cnt)}</span><ul>${items}</ul>`;
+    return `<span class="tt">${t.site} ${code}</span><span class="ts${dd >= 0 ? ' bad' : ''}">${dd >= 0 ? t.devsDown(cnt) : t.devs(cnt)}</span><ul>${items}</ul>`;
   }
 
   function place(x: number, y: number) {
@@ -771,8 +822,7 @@ const net = line(40, 0.45, 0.6);
     const t = langOf(el);
     if (cur !== el || demo !== asDemo) {
       cur?.classList.remove('on'); cur = el; el.classList.add('on'); demo = asDemo;
-      box().innerHTML = (asDemo ? `<span class="dh">${t.demo(touch)}</span>` : '') + html(el, t);
-      box().classList.toggle('demo', asDemo);
+      box().innerHTML = html(el, t);
     }
     box().hidden = false;
     place(x, y);
