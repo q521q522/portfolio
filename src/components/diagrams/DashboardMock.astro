@@ -2,10 +2,12 @@
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean; compact?: boolean }
+interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean; compact?: boolean; marks?: boolean }
 // tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
 // compact：首頁局部圖，只畫健康摘要與伺服器群組（手機上首頁再隱藏分類欄）
-const { lang, variant, tips = true, compact = false } = Astro.props;
+const { lang, variant, tips = true, compact = false, marks = false } = Astro.props;
+// 編號標記：對應說明欄的 ①②③（看什麼／異常時／滑鼠移上去）
+const mkn = (n: number) => (marks ? n : 0);
 const zh = lang === 'zh';
 
 // 固定種子的假亂數，讓每次建置畫面一致
@@ -196,6 +198,7 @@ const units = [
     <span class="crumb">Dashboards › {title}</span>
 
     <span class="rng">{range} · Refresh 30s</span>
+    {tips && <span class="live">{zh ? '可互動' : 'Interactive'}</span>}
   </div>
 
   {variant === 'war' && (
@@ -224,14 +227,15 @@ const units = [
           </div>
         </div>
       </div>
-      {(compact ? [[cats[0]]] : [[cats[0]], [cats[1], cats[2]]]).map((grp) => (
+      {(compact ? [] : [[cats[0]], [cats[1], cats[2]]]).map((grp, gi) => (
         <div class="wcol">
           {grp.map((c, ci) => (<>
             <div class:list={['chd', { xb: ci > 0 }]}>
               <span class="ct">{c.n}</span>
               <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
             </div>
-            <div class:list={["panel subs", { one: c.subs.length <= 4 && grp.length === 1, grp: grp.length > 1 && ci === 0, xb: ci > 0 }]}>
+            <div class:list={["panel subs", { one: c.subs.length <= 4 && grp.length === 1, grp: grp.length > 1 && ci === 0, xb: ci > 0, mkh: true }]}>
+              {ci === 0 && mkn(gi === 0 ? 1 : 3) > 0 && <span class="mkr" aria-hidden="true">{gi === 0 ? 1 : 3}</span>}
               {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
@@ -262,7 +266,11 @@ const units = [
                 ))}
               </div>
             </div>}
-      {!compact && <div class="panel feed">
+      {compact && <div class="panel feed one">
+        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
+      </div>}
+      {!compact && <div class="panel feed mkh">
+        {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應，已發送告警' : 'Ping timeout, device not responding, alert sent'}</span><span class="val">{zh ? '遺失 100%' : 'Loss 100%'}</span><span class="st e1">{evSt[1]}</span><span class="nt">Email · {zh ? '即時通訊' : 'Chat'}</span></div>
         <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
           <div class="track">
@@ -282,7 +290,8 @@ const units = [
           <div><span>Healthy</span><b>99.6%</b></div><div><span>Total</span><b>100+</b></div>
           <div><span>Up</span><b>100+</b></div><div class="dn"><span>Down</span><b>2</b></div>
         </div>
-        <div class="panel sites">
+        <div class="panel sites mkh">
+          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
           <span class="ptitle">{zh ? '站點設備狀態' : 'Site device status'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
@@ -294,7 +303,8 @@ const units = [
           <div class="ssum"><span><em>{zh ? '站點' : 'Sites'}</em><b>10+</b></span><span><em>{zh ? '異常' : 'Down'}</em><b class="bad">2</b></span><span><em>{zh ? '平均延遲' : 'Avg RTT'}</em><b>12 ms</b></span></div>
           <span class="maplg"><span><i></i>{zh ? '設備正常' : 'Up'}</span><span><i class="r"></i>{zh ? '設備異常' : 'Down'}</span><em>{zh ? '點位為示意' : 'Illustrative'}</em></span>
         </div>
-        <div class="panel outs">
+        <div class="panel outs mkh">
+          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
           {outages.map((o) => (
             <div class="out">
               <span class="db">DOWN</span><span class="tm">{o.t}</span><span class="ow">{o.why}</span>
@@ -304,13 +314,14 @@ const units = [
         </div>
       </div>
       <div class="nets">
-        {linkSets.map((set) => {
+        {linkSets.map((set, si) => {
           const over = set.rows.filter((l) => l.tx > 80 || l.rx > 80).length;
           return (
           <div class="netsec">
             <div class="sech nsh"><span>{set.h}</span><span class:list={['nsum', { bad: over > 0 }]}>{set.rows.length} {zh ? '條線路' : 'links'} · {over ? (zh ? `${over} 條超過門檻` : `${over} over threshold`) : (zh ? '全部正常' : 'All normal')}</span></div>
             <div class="netrow">
-              <div class="panel ltab">
+              <div class="panel ltab mkh">
+                {si === 0 && mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
                 <div class="lth"><span>{zh ? '線路' : 'Link'}</span><span class="num">{zh ? '頻寬' : 'BW'}</span><span>{zh ? '上傳 %' : 'Up %'}</span><span>{zh ? '下載 %' : 'Down %'}</span><span class="num">{zh ? '延遲' : 'RTT'}</span><span class="num">{zh ? '遺失' : 'Loss'}</span><span>{zh ? '狀態' : 'State'}</span></div>
                 {set.rows.map((l) => {
                   const hot = l.tx > 80 || l.rx > 80;
@@ -351,7 +362,8 @@ const units = [
 
   {variant === 'service' && (
     <div class="body service">
-      <div class="panel svc">
+      <div class="panel svc mkh">
+        {mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
         <div class="kpi2"><span>Online <b>{services.length}</b></span><span>Down <b class="z">0</b></span></div>
         <div class="th"><span>Status</span><span>{zh ? '服務' : 'Service'}</span><span>{zh ? '網址' : 'URL'}</span><span>HTTP</span><span>Health</span><span>Latency</span><span class="num">Avg</span><span class="num">Peak</span><span class="num">{zh ? '憑證' : 'Cert'}</span></div>
         {services.map((s, i) => (
@@ -370,7 +382,8 @@ const units = [
         <div class="certnote"><i></i>{zh ? '憑證剩餘不足 30 天自動標示並告警' : 'Certificates under 30 days are flagged and alerted'}</div>
       </div>
       <div class="right">
-        <div class="panel sess">
+        <div class="panel sess mkh">
+          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
           <div class="sh">
             <span class="ptitle">WAF Session History</span>
             <span class="alert">● {zh ? '異常連線告警' : 'Anomaly alert'}</span>
@@ -384,7 +397,8 @@ const units = [
           </div>
           <div class="lg"><span class="g">■ Sessions</span><span class="r2">■ {zh ? '超過門檻' : 'Over threshold'}</span></div>
         </div>
-        <div class="panel top">
+        <div class="panel top mkh">
+          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
           <span class="ptitle">{zh ? 'WAF Session 來源排行' : 'Top sources by WAF sessions'}</span>
           <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span><span>{zh ? '占比' : 'Share'}</span></div>
           {topSrc.map((r) => (
@@ -411,7 +425,8 @@ const units = [
     <div class="body host">
       <div class="sech">{zh ? '資源總覽' : 'Resource overview'} · Node Exporter · {zh ? '主機數 10+' : '10+ hosts'}</div>
       <div class="ovw">
-        <div class="panel">
+        <div class="panel mkh">
+          {mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
           <div class="hth"><span>Hostname</span><span>IP</span><span class="num">{zh ? '開機(天)' : 'Up (d)'}</span><span class="num">{zh ? '健康' : 'Health'}</span><span>CPU %</span><span>{zh ? '記憶體 %' : 'Mem %'}</span><span>{zh ? '磁碟 %' : 'Disk %'}</span><span class="num">{zh ? '連線' : 'Conns'}</span><span class="num">{zh ? '下載' : 'Down'}</span><span class="num">{zh ? '上傳' : 'Up'}</span></div>
           {hosts.map((h) => (
             <div class="htr">
@@ -436,7 +451,8 @@ const units = [
       </div>
       <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
       <div class="hrow">
-        <div class="panel kinfo">
+        <div class="panel kinfo mkh">
+          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
           {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
         </div>
         <div class="panel">
@@ -455,7 +471,8 @@ const units = [
             </div>
           ))}
         </div>
-        <div class="panel">
+        <div class="panel mkh">
+          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
           <span class="ptitle">{zh ? '系統服務與程序' : 'Services & processes'}</span>
           {units.map((u) => (
             <div class="utr"><span class="uc">{u.c}</span><span class="un">{u.n}</span><span class:list={['us', { bad: u.s !== 'Running' }]}>{u.s}</span></div>
@@ -470,14 +487,19 @@ const units = [
   /* 警示紅：所有異常、斷線、超標都用同一個顏色 */
   .dash { --ok: #22c55e; --ok-t: #4ade80; --warn: #fbbf24; --danger: #f2495c; --danger-bg: rgba(242, 73, 92, .14); --accent: #60a5fa; --accent-2: #94a3b8; }
   .dash { container-type: inline-size; }
-  .dash { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
+  .dash { border-radius: var(--mock-radius); overflow: hidden; background: #111217; border: 1px solid #23242c; box-shadow: var(--mock-shadow); font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
   .dots { display: flex; gap: 5px; }
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
-  .dots i:first-child { background: #f2495c; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #4ade80; }
+  .dots i:first-child { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
   .crumb { color: #a3a3b5; font-weight: 600; }
   .rng { margin-left: auto; color: #8b8c99; font-size: 11px; border: 1px solid #2b2c36; border-radius: 6px; padding: .15rem .5rem; }
   .body { padding: .8rem; display: grid; gap: .7rem; }
+  .live { flex: none; font-size: 11px; font-weight: 600; color: #93c5fd; border: 1px solid rgba(96, 165, 250, .45); border-radius: 999px; padding: .05rem .5rem; }
+  .live::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .35rem; border-radius: 50%; background: #60a5fa; vertical-align: 1px; }
+  /* 編號標記：跨在面板左上角，不壓到資料 */
+  .mkh { position: relative; }
+  .mkh > .mkr { position: absolute; top: -9px; left: -9px; z-index: 3; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e5e6ee; color: #111217; font-size: 12px; font-weight: 800; box-shadow: 0 0 0 2px #111217; pointer-events: none; }
   .panel { background: #181a20; border: 1px solid #23242c; border-radius: 8px; padding: .65rem; min-width: 0; }
   .ptitle { display: block; color: #c8c9d3; font-weight: 700; margin-bottom: .5rem; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; background: #181a20; border: 1px solid #23242c; border-radius: 8px; padding: .55rem .7rem; }
@@ -520,7 +542,18 @@ const units = [
   .hc i.w { background: var(--warn); }
   .shl em.lo { color: var(--warn); background: rgba(251, 191, 36, .16); }
   .war { grid-template-columns: minmax(0, .95fr) repeat(3, minmax(0, 1fr)); }
-  .war.cmp { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
+  /* 首頁縮圖：只留重點（設備總數圓環、Down 告警卡與一筆異常事件） */
+  .war.cmp { grid-template-columns: minmax(0, 1fr); }
+  .war.cmp .ov { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: .55rem; }
+  .war.cmp .kpis { grid-template-columns: 1fr 1fr; align-content: center; gap: .7rem .6rem; padding: .9rem; }
+  .war.cmp .kpis b { font-size: 1.35rem; }
+  .war.cmp .kpis .dn { padding: .5rem .6rem; }
+  .war.cmp .kpis .dn b { font-size: 1.8rem; }
+  .war.cmp .donut { flex-direction: row; align-items: center; }
+  .war.cmp .dlg { flex: none; }
+  .war.cmp .feed.one .ev { grid-template-columns: auto auto minmax(0, 1fr); gap: .3rem .9rem; }
+  .war.cmp .feed.one .du, .war.cmp .feed.one .tag { display: none; }
+  .war.cmp .feed.one .msg { white-space: normal; }
   .eps { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; align-content: start; padding: .45rem; }
   .ep { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .3rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .3rem; align-items: center; min-width: 0; }
   .en { grid-column: 1 / -1; font-weight: 700; font-size: 10px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -840,7 +873,7 @@ const units = [
 
 <style is:global>
   /* 儀表板提示框：掛在 body，避免被儀表板的 overflow 裁切 */
-  .dtip { position: fixed; z-index: 60; max-width: 300px; background: #1c1e26; color: #d8d9e0; border: 1px solid #343743; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); padding: .55rem .7rem; font: 12px/1.45 var(--sans, system-ui, sans-serif); pointer-events: none; }
+  .dtip { position: fixed; z-index: 14; max-width: 300px; background: #1c1e26; color: #d8d9e0; border: 1px solid #343743; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); padding: .55rem .7rem; font: 12px/1.45 var(--sans, system-ui, sans-serif); pointer-events: none; }
   .dtip[hidden] { display: none; }
 
   .dtip .tt { display: block; font-weight: 700; color: #fff; font-family: var(--mono, monospace); margin-bottom: .35rem; word-break: break-all; }
@@ -924,6 +957,9 @@ const units = [
     let left = x + 14, top = y + 14;
     if (left + r.width > innerWidth - 8) left = x - r.width - 14;
     if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+    // 不要被黏性頁首與目錄列擋住：上緣至少在它們下方
+    const hb = Math.max(document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0, document.querySelector('.ptoc')?.getBoundingClientRect().bottom ?? 0);
+    if (top < hb + 8) top = Math.max(y + 14, hb + 8);
     b.style.left = `${Math.max(8, left)}px`;
     b.style.top = `${Math.max(8, top)}px`;
   }
