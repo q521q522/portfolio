@@ -45,6 +45,7 @@ const dashboards = [
   { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依分類與子系統呈現健康狀態，每台設備一個燈號；外部服務端點顯示延遲走勢，下方即時列出虛擬化平台的異常事件。' : 'Every device shown by category and subsystem, one light per device; external endpoints show latency trends, with live virtualisation alerts underneath.' },
   { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '每台據點網路設備一個燈號，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。' : 'Every site network device gets its own light, so an outage is visible at a glance, alongside link utilisation and traffic trends.' },
   { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數，憑證快到期會提前告警；同時監看 WAF Session，連線數一旦超過門檻就標示異常並告警，並列出來源與熱門 URL 排行，快速找出可疑連線。' : 'Health, live / average / peak latency and certificate days left for customer-facing services, with an early alert before a certificate expires; plus WAF session monitoring: when sessions cross the threshold the panel flags an anomaly, raises an alert and ranks sources and top URLs so suspicious connections stand out.' },
+  { v: 'host', t: zh ? '主機資訊儀表板' : 'Host resource dashboard', d: zh ? '由 Node Exporter 收集 Linux 主機資源：總覽表列出每台主機的健康分數、CPU、記憶體、磁碟與網路，並畫出整體負載與容量趨勢；選定主機後展開分割區用量、磁碟 I/O、網路頻寬與系統服務狀態，服務停止一眼就看得到，快速找出資源瓶頸。' : 'Linux host resources from Node Exporter: an overview table gives each host a health score with CPU, memory, disk and network, plus overall load and capacity trends; pick a host to drill into partitions, disk I/O, bandwidth and service status, so a stopped service stands out and bottlenecks are quick to find.' },
 ] as const;
 
 const integrations = [
@@ -189,7 +190,7 @@ const results = [
   <section class="section alt" id="dashboards">
     <div class="container">
       <span class="eyebrow">Grafana</span>
-      <h2>{zh ? '三個儀表板，三種視角' : 'Three dashboards, three viewpoints'}</h2>
+      <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
       <div class="dashes">
         {dashboards.map((d, i) => (
           <figure class:list={['dfig', { rev: i % 2 === 1 }]}>
