@@ -2,8 +2,9 @@
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host' }
-const { lang, variant } = Astro.props;
+interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean }
+// tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
+const { lang, variant, tips = true } = Astro.props;
 const zh = lang === 'zh';
 
 // 固定種子的假亂數，讓每次建置畫面一致
@@ -23,6 +24,8 @@ const range = { war: 'Last 5 minutes', branch: 'Last 24 hours', service: 'Last 3
 type Sub = { n: string; c: number; w?: number };
 const sub = (n: string, _c: number, w = 0): Sub => ({ n, c: 3 + Math.floor(rnd() * 34), w });
 const ab = (p: string, cs: number[]) => cs.map((c, i) => sub(`${p} ${'ABCDEF'[i]}`, c));
+// 提示框用的示意主機名稱前綴（依分類）
+const catKey = ['infra', 'core', 'site', 'svc', 'app', 'db'];
 const cats = [
   { n: zh ? '基礎設施' : 'Infrastructure', tot: '100+', subs: ab(zh ? '平台' : 'Platform', [0, 0, 0, 0, 0, 0]) },
   { n: zh ? '核心網路設備' : 'Core network', tot: '100+', subs: [sub('SAN Switch', 18, 2), sub(zh ? '核心網路' : 'Core network', 64)] },
@@ -167,7 +170,7 @@ const io = line(40, 0.3, 0.5);
 const net = line(40, 0.45, 0.6);
 ---
 
-<div class="dash" aria-label={title}>
+<div class="dash" aria-label={title} data-lang={lang} data-tips={tips ? '' : undefined}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="crumb">Dashboards › {title}</span>
@@ -226,11 +229,13 @@ const net = line(40, 0.45, 0.6);
               <div class="ck4"><span>Healthy <b>100%</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span>Down <b>0</b></span></div>
             </div>
             <div class="panel subs">
-              {c.subs.map((s) => (
+              {c.subs.map((s, j) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
                   <span class="shl">Health <em>100%</em></span>
-                  <div class="hc">{Array.from({ length: s.c }, (_, k) => <i class={k < (s.w ?? 0) ? 'w' : ''}></i>)}</div>
+                  <div class="hc">{Array.from({ length: s.c }, (_, k) => (
+                    <i class={k < (s.w ?? 0) ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined}></i>
+                  ))}</div>
                 </div>
               ))}
             </div>
@@ -254,7 +259,7 @@ const net = line(40, 0.45, 0.6);
           <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
-            {sites.map(([x, y]) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" />)}
+            {sites.map(([x, y], i) => <circle class="site" cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" data-site={tips ? i + 1 : undefined} />)}
           </svg>
           <span class="maplg"><i></i>{zh ? '設備正常' : 'Device up'}<em>{zh ? '點位為示意' : 'Illustrative positions'}</em></span>
         </div>
@@ -504,6 +509,10 @@ const net = line(40, 0.45, 0.6);
   .twmap { display: block; width: 100%; max-width: 230px; height: auto; margin: .4rem auto 0; }
   .twmap .land { fill: #1f2129; stroke: #3a3d4a; stroke-width: 1.2; stroke-linejoin: round; }
   .twmap .site { fill: #4ade80; filter: drop-shadow(0 0 2px rgba(74, 222, 128, .8)); }
+  [data-tips] .twmap .site { cursor: pointer; stroke: transparent; stroke-width: 6; }
+  [data-tips] .twmap .site:hover, [data-tips] .twmap .site.on { fill: #bbf7d0; }
+  [data-tips] .hc i { cursor: pointer; }
+  [data-tips] .hc i:hover, [data-tips] .hc i.on { outline: 1.5px solid #fff; outline-offset: 1px; }
   .maplg { display: flex; align-items: center; gap: .35rem; margin-top: .4rem; font-size: 10.5px; color: #9a9ba8; }
   .maplg i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 4px rgba(74, 222, 128, .8); }
   .maplg em { margin-left: auto; font-style: normal; opacity: .7; }
@@ -633,3 +642,92 @@ const net = line(40, 0.45, 0.6);
     .ev > :last-child { grid-column: 1 / -1; color: #b8b9c4; margin-bottom: .2rem; }
   }
 </style>
+
+<style is:global>
+  /* 儀表板提示框：掛在 body，避免被儀表板的 overflow 裁切 */
+  .dtip { position: fixed; z-index: 60; max-width: 300px; background: #1c1e26; color: #d8d9e0; border: 1px solid #343743; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); padding: .55rem .7rem; font: 12px/1.45 var(--sans, system-ui, sans-serif); pointer-events: none; }
+  .dtip[hidden] { display: none; }
+  .dtip .tt { display: block; font-weight: 700; color: #fff; font-family: var(--mono, monospace); margin-bottom: .35rem; word-break: break-all; }
+  .dtip .ts { display: block; color: #8b8c99; font-size: 11px; margin: -.25rem 0 .4rem; }
+  .dtip dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: 0; }
+  .dtip dt { color: #8b8c99; }
+  .dtip dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .dtip .ok { color: #4ade80; font-weight: 700; } .dtip .wn { color: #fbbf24; font-weight: 700; }
+  .dtip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  .dtip li { border-top: 1px solid #2a2c36; padding-top: .35rem; }
+  .dtip li b { font-family: var(--mono, monospace); color: #e5e6ee; }
+  .dtip li .ok { float: right; }
+  .dtip li span { display: block; color: #9a9ba8; font-size: 11px; }
+</style>
+
+<script>
+  // 示意資料：由元素上的代號推算，不對應任何真實設備
+  const L = {
+    zh: { st: '狀態', since: '上線時間', ip: 'IP 位址', up: '正常', warn: '警告', site: '據點', devs: (n: number) => `共 ${n} 台設備 · 全數正常`, types: ['防火牆', '路由器', '交換器', '交換器'] },
+    en: { st: 'Status', since: 'Up since', ip: 'IP address', up: 'Up', warn: 'Warning', site: 'Site', devs: (n: number) => `${n} devices · all up`, types: ['Firewall', 'Router', 'Switch', 'Switch'] },
+  };
+  const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const since = (h: number) => `2026-${pad(1 + (h % 11))}-${pad(1 + ((h >>> 4) % 28))} ${pad((h >>> 9) % 24)}:${pad((h >>> 13) % 60)}`;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  let tip: HTMLDivElement | null = null;
+  let cur: Element | null = null;
+  const box = () => {
+    if (!tip) { tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.append(tip); }
+    return tip;
+  };
+
+  function html(el: Element, t: typeof L.zh) {
+    const h = el.getAttribute('data-h');
+    if (h) {
+      const x = hash(h);
+      const warn = el.classList.contains('w');
+      const ip = `${['192.0.2', '198.51.100', '203.0.113'][x % 3]}.${10 + (x % 240)}`;
+      return `<span class="tt">${esc(h)}.example.com</span><dl>`
+        + `<dt>${t.st}</dt><dd class="${warn ? 'wn' : 'ok'}">${warn ? t.warn : t.up}</dd>`
+        + `<dt>${t.since}</dt><dd>${since(x)}</dd><dt>${t.ip}</dt><dd>${ip}</dd></dl>`;
+    }
+    const n = Number(el.getAttribute('data-site'));
+    const cnt = 2 + ((n * 7) % 3);
+    const code = pad(n);
+    const items = Array.from({ length: cnt }, (_, d) => {
+      const name = `${['FW', 'RT', 'SW', 'SW'][d]}-${code}-${d === 3 ? '02' : '01'}`;
+      return `<li><b>${name}</b><span class="ok">${t.up}</span>`
+        + `<span>${t.types[d]} · ${t.ip} 198.51.100.${n * 4 + d}</span><span>${t.since} ${since(hash(name))}</span></li>`;
+    }).join('');
+    return `<span class="tt">${t.site} ${code}</span><span class="ts">${t.devs(cnt)}</span><ul>${items}</ul>`;
+  }
+
+  function place(x: number, y: number) {
+    const b = box();
+    const r = b.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+    b.style.left = `${Math.max(8, left)}px`;
+    b.style.top = `${Math.max(8, top)}px`;
+  }
+
+  function show(el: Element, x: number, y: number) {
+    const dash = el.closest('.dash');
+    const t = L[(dash?.getAttribute('data-lang') as 'zh' | 'en') ?? 'zh'] ?? L.zh;
+    if (cur !== el) { cur?.classList.remove('on'); cur = el; el.classList.add('on'); box().innerHTML = html(el, t); }
+    box().hidden = false;
+    place(x, y);
+  }
+  function hide() { cur?.classList.remove('on'); cur = null; if (tip) tip.hidden = true; }
+
+  const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tips] [data-h], [data-tips] [data-site]') ?? null;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = target(e);
+    el ? show(el, e.clientX, e.clientY) : cur && hide();
+  });
+  // 觸控：點一下顯示，點其他地方關閉
+  document.addEventListener('click', (e) => {
+    const el = target(e);
+    el ? show(el, e.clientX, e.clientY) : hide();
+  });
+  addEventListener('scroll', () => cur && hide(), { passive: true });
+</script>
