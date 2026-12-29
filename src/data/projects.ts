@@ -4,6 +4,7 @@ export const projects = [
   {
     slug: 'monitoring-platform',
     category: 'Observability',
+    area: { zh: '監控與日誌', en: 'Observability' },
     title: { zh: '集中式監控與日誌平台', en: 'Centralised Monitoring & Logging Platform' },
     summary: {
       zh: '一人從規劃到上線：以 Kafka 緩衝、Logstash 分流、Elasticsearch 儲存日誌，Prometheus 收集指標，Grafana 整合成戰情、網路線路、服務狀態與主機資源儀表板，異常主動告警。',
@@ -30,6 +31,7 @@ export const projects = [
   {
     slug: 'vm-self-service',
     category: 'DevOps',
+    area: { zh: '維運自動化', en: 'Automation' },
     title: { zh: 'VM 自助服務自動化平台', en: 'Self-Service VM Automation Platform' },
     summary: {
       zh: 'Jira 申請、主管核准後自動觸發 Jenkins，由 Ansible 完成 VMware 的 VM 建立，以及 VMware 與 Hyper-V 的快照與電源操作，結果自動回寫 Jira。',

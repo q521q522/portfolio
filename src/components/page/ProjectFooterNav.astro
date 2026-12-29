@@ -1,0 +1,33 @@
+---
+// 專案內頁頁尾：下一個專案卡片＋回到頂端
+import { projects } from '../../data/projects';
+import { url, type Lang } from '../../i18n';
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const zh = lang === 'zh';
+const i = projects.findIndex((p) => p.slug === slug);
+const next = projects[(i + 1) % projects.length];
+---
+
+<section class="pfoot">
+  <div class="container pf-in">
+    <a class="nextp" href={url(lang, `/projects/${next.slug}`)}>
+      <span class="nl">{zh ? '下一個專案 →' : 'Next project →'}</span>
+      <strong>{next.title[lang]}</strong>
+      <span class="nd">{next.problem[lang]}</span>
+    </a>
+    <a class="totop" href="#top">{zh ? '↑ 回到頂端' : '↑ Back to top'}</a>
+  </div>
+</section>
+
+<style>
+  .pfoot { border-top: 1px solid var(--border); padding: 3rem 0 3.5rem; }
+  .pf-in { display: grid; gap: 1.2rem; justify-items: start; }
+  .nextp { display: grid; gap: .3rem; width: 100%; max-width: 46rem; padding: 1.3rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--body); transition: border-color .15s; }
+  .nextp:hover { text-decoration: none; border-color: var(--accent); }
+  .nl { color: var(--accent); font-weight: 600; font-size: .9rem; }
+  .nextp strong { color: var(--text); font-size: 1.15rem; }
+  .nd { color: var(--muted); font-size: .92rem; }
+  .totop { font-size: .9rem; color: var(--muted); }
+  .totop:hover { color: var(--text); }
+</style>

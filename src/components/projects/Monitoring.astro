@@ -8,6 +8,10 @@ import DashboardMock from '../diagrams/DashboardMock.astro';
 import CoverageMap from '../diagrams/CoverageMap.astro';
 import AlertFlow from '../diagrams/AlertFlow.astro';
 import CodeSnippet from '../CodeSnippet.astro';
+import PageToc from '../page/PageToc.astro';
+import ProjectSummary from '../page/ProjectSummary.astro';
+import DashboardTabs from '../page/DashboardTabs.astro';
+import ProjectFooterNav from '../page/ProjectFooterNav.astro';
 import filebeatCfg from '../../snippets/mon-filebeat.yml?raw';
 import logstashCfg from '../../snippets/mon-logstash.conf?raw';
 import ilmCfg from '../../snippets/mon-ilm.jsonc?raw';
@@ -28,22 +32,38 @@ const goals = [
 ] as const;
 
 const K = zh ? { see: '看什麼', bad: '異常時', hover: '滑鼠移上去', pick: '選定主機' } : { see: 'What it shows', bad: 'When something fails', hover: 'On hover', pick: 'Pick a host' };
-const dashboards: { v: 'war' | 'branch' | 'service' | 'host'; t: string; d: [string, string][] }[] = [
-  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh
+const dashboards: { v: 'war' | 'branch' | 'service' | 'host'; t: string; short: string; d: [string, string][] }[] = [
+  { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', short: zh ? '總覽戰情' : 'War room', d: zh
     ? [[K.see, '所有設備依分類與子系統呈現健康狀態，以燈號顯示各子系統的設備；外部服務端點顯示延遲走勢，下方即時列出網路與虛擬化平台的異常事件。'], [K.bad, '燈號、所屬分類與總數一起轉成紅色，事件列表同時列出這筆異常。'], [K.hover, '燈號顯示設備名稱、狀態、上線或異常時間與 IP。']]
     : [[K.see, 'Every device by category and subsystem, with a light for each device; external endpoints show latency trends, with live network and virtualisation alerts underneath.'], [K.bad, 'The light, its category and the totals turn red, and the event list records it.'], [K.hover, 'A light shows the device name, status, up or down time and IP.']] },
-  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh
+  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', short: zh ? '網路及線路' : 'Network & WAN', d: zh
     ? [[K.see, '每個站點一個點位，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。'], [K.bad, '地圖點位轉紅，下方列出斷線時間、站點、設備與原因（Ping 逾時、介面中斷）。'], [K.hover, '地圖點位列出該站點的設備清單與各自狀態。']]
     : [[K.see, 'Every site gets its own point on the map, alongside link utilisation and traffic trends.'], [K.bad, 'The point turns red and the list below shows the time, site, device and cause (ping timeout, interface down).'], [K.hover, 'A point on the map lists that site’s devices and their status.']] },
-  { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh
+  { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', short: zh ? '線上服務狀態' : 'Online services', d: zh
     ? [[K.see, '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數；同時監看 WAF Session，列出來源與熱門 URL 排行。'], [K.bad, '憑證快到期會提前告警；Session 超過門檻就標示異常並告警，快速找出可疑連線。'], [K.hover, '服務列、長條或來源顯示網址、延遲、憑證到期日與 Session 數。']]
     : [[K.see, 'Health, live / average / peak latency and certificate days left for customer-facing services, plus WAF sessions ranked by source and top URL.'], [K.bad, 'An early alert before a certificate expires; sessions over the threshold are flagged and alerted so suspicious connections stand out.'], [K.hover, 'A service, bar or source shows its URL, latency, certificate expiry and session count.']] },
-  { v: 'host', t: zh ? '主機資訊儀表板' : 'Host resource dashboard', d: zh
+  { v: 'host', t: zh ? '主機資訊儀表板' : 'Host resource dashboard', short: zh ? '主機資訊' : 'Host resources', d: zh
     ? [[K.see, '由 Node Exporter 收集 Linux 主機資源，總覽表列出每台主機的健康分數、CPU、記憶體、磁碟與網路。'], [K.pick, '展開開機時間、核心數、分割區用量、CPU／記憶體使用率與系統服務狀態。'], [K.bad, '停止的服務一眼就看得到，快速找出資源瓶頸。']]
     : [[K.see, 'Linux host resources from Node Exporter: an overview table gives each host a health score with CPU, memory, disk and network.'], [K.pick, 'Drill into uptime, cores, partitions, CPU and memory use and service status.'], [K.bad, 'A stopped service stands out, so bottlenecks are quick to find.']] },
 ];
 
 const stack = ['RHEL', 'Kafka', 'Logstash', 'Elasticsearch', 'Grafana', 'Prometheus', 'Filebeat / Winlogbeat', 'Node Exporter', 'Process Exporter', 'Blackbox Exporter', 'MSSQL Exporter', 'Windows Exporter'];
+
+const summary = [
+  { k: zh ? '痛點' : 'Problem', t: p.problem[lang] },
+  { k: zh ? '做法' : 'Approach', t: p.summary[lang] },
+  { k: zh ? '成果' : 'Outcome', t: p.proof[lang] },
+];
+const toc = [
+  { id: 'goals', label: zh ? '設計目標' : 'Goals' },
+  { id: 'architecture', label: zh ? '系統架構' : 'Architecture' },
+  { id: 'routing', label: zh ? '日誌分流' : 'Log routing' },
+  { id: 'coverage', label: zh ? '收集範圍' : 'Coverage' },
+  { id: 'lifecycle', label: zh ? '資料生命週期' : 'Data lifecycle' },
+  { id: 'dashboards', label: zh ? '儀表板' : 'Dashboards' },
+  { id: 'stack', label: zh ? '整合與技術棧' : 'Integrations' },
+  { id: 'results', label: zh ? '成果' : 'Results' },
+];
 
 const results = [
   { icon: 'server', v: '1,000+', l: zh ? '台設備納入健康監控' : 'devices under health checks' },
@@ -54,29 +74,21 @@ const results = [
 ---
 
 <Base lang={lang} path="/projects/monitoring-platform" title={p.title[lang]} description={p.summary[lang]}>
-  <section class="hero-dark">
+  <section class="hero-dark" id="top">
     <div class="container head">
       <a class="back" href={url(lang, '/projects')}>{ui[lang].backToProjects}</a>
-      <span class="eyebrow">{p.category} · {zh ? '專案案例' : 'Case study'}</span>
+      <span class="eyebrow">{p.area[lang]} · {zh ? '專案案例' : 'Case study'}</span>
       <h1>{p.title[lang]}</h1>
-      <p class="lead">{p.summary[lang]}</p>
       <div class="meta">
         <span>{zh ? '1,000+ 台設備' : '1,000+ devices'}</span>
         <span>{zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
       </div>
-      <nav class="toc mono" aria-label={zh ? '本頁段落' : 'On this page'}>
-        <a href="#goals">{zh ? '設計目標' : 'Goals'}</a>
-        <a href="#architecture">{zh ? '系統架構' : 'Architecture'}</a>
-        <a href="#routing">{zh ? '日誌分流' : 'Log routing'}</a>
-        <a href="#coverage">{zh ? '收集範圍' : 'Coverage'}</a>
-        <a href="#lifecycle">{zh ? '資料生命週期' : 'Data lifecycle'}</a>
-        <a href="#dashboards">{zh ? '儀表板' : 'Dashboards'}</a>
-        <a href="#stack">{zh ? '整合與技術棧' : 'Integrations'}</a>
-        <a href="#results">{zh ? '成果' : 'Results'}</a>
-      </nav>
+      <ProjectSummary items={summary} label={zh ? '30 秒摘要' : 'Summary'} />
       <div class="strip"><Pipeline size="md" text={zh ? 'Beats/Exporter → Kafka → Logstash → Elasticsearch → Grafana → 告警（Email · IM）' : 'Beats/Exporter → Kafka → Logstash → Elasticsearch → Grafana → Alerts (Email · IM)'} /></div>
     </div>
   </section>
+
+  <PageToc items={toc} label={zh ? '本頁段落' : 'On this page'} />
 
   <!-- 設計目標 -->
   <section class="section" id="goals">
@@ -164,20 +176,9 @@ const results = [
   <!-- 儀表板 -->
   <section class="section alt" id="dashboards">
     <div class="container">
-      <span class="eyebrow">Grafana</span>
+      <span class="eyebrow">{zh ? '儀表板' : 'Dashboards'}</span>
       <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
-      <div class="dashes">
-        {dashboards.map((d, i) => (
-          <figure class="dfig">
-            <div class="dtxt">
-              <div class="dhd"><span class="dn">0{i + 1}</span><h3>{d.t}</h3></div>
-              <dl class="dk">{d.d.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            </div>
-            <div class="dmock"><DashboardMock lang={lang} variant={d.v} /></div>
-          </figure>
-        ))}
-      </div>
-      <p class="note">{zh ? '※ 儀表板為重新繪製的示意圖，所有名稱與數值皆為示意資料。' : '※ Dashboards are redrawn illustrations; all names and values are placeholders.'}</p>
+      <DashboardTabs lang={lang} items={dashboards} label={zh ? '選擇儀表板' : 'Choose a dashboard'} />
       <div class="snips">
         <CodeSnippet file="alert rules" lang="bash" code={alertCfg}
           title={zh ? '告警範例：Grafana 告警規則的 PromQL' : 'Example: PromQL behind the Grafana alerts'}
@@ -211,9 +212,10 @@ const results = [
           </div>
         ))}
       </div>
-      <p class="note">{zh ? '※ 架構圖與儀表板皆為重新繪製的示意圖，數字以概數呈現。' : '※ Diagrams and dashboards are redrawn illustrations; figures are rounded.'}</p>
+      <p class="note">{zh ? '※ 本頁架構圖與畫面皆為重新繪製的示意圖，數字以概數呈現。' : '※ All diagrams and screens on this page are redrawn illustrations; figures are rounded.'}</p>
     </div>
   </section>
+  <ProjectFooterNav lang={lang} slug="monitoring-platform" />
 </Base>
 
 <style>
@@ -233,17 +235,6 @@ const results = [
 
 
 
-  .dashes { display: grid; gap: 2.6rem; margin-top: 1.8rem; }
-  .dfig { margin: 0; display: grid; gap: 1rem; }
-  .dtxt { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 3fr); gap: 1.4rem; align-items: start; }
-  .dhd { display: grid; gap: .1rem; }
-  .dn { font-family: var(--mono); font-weight: 600; font-size: 1.6rem; color: var(--text); line-height: 1.1; }
-  .dhd h3 { margin: 0; font-size: 1.1rem; }
-  .dk { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
-  .dk div { border-left: 2px solid var(--border); padding-left: .8rem; }
-  .dk dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--accent); line-height: 1.3; margin: 0; }
-  .dk dd { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
-  .dmock { border-radius: 8px; }
 
   .stack { list-style: none; padding: 0; margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
   .stack li { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .75rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: .88rem; }
@@ -254,12 +245,4 @@ const results = [
   .res .metric-value { font-size: 2rem; }
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
 
-  @media (max-width: 960px) {
-
-    .dtxt { grid-template-columns: 1fr; gap: .8rem; }
-    .dk { grid-template-columns: 1fr; gap: .7rem; }
-  }
-  .toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.4rem; font-size: .82rem; }
-  .toc a { color: var(--accent); }
-  .section[id] { scroll-margin-top: 80px; }
 </style>

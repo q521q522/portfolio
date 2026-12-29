@@ -10,7 +10,7 @@ const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ?
 ---
 
 <a class="card project" href={url(lang, `/projects/${p.slug}`)}>
-  <span class="eyebrow">{p.category}</span>
+  <span class="eyebrow">{p.area[lang]}</span>
   <h3>{p.title[lang]}</h3>
   <p class="role">{p.role[lang]}</p>
   <div class="pw"><Pipeline text={p.pipeline[lang]} /></div>
