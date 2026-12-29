@@ -129,8 +129,7 @@ p { margin: 0 0 1em; }
 
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: 0; list-style: none; }
 .tag {
-  font-family: var(--mono);
-  font-size: .74rem;
+  font-size: .78rem;
   padding: .12rem .5rem;
   border-radius: 4px;
   background: transparent;

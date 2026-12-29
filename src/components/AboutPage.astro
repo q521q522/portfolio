@@ -9,6 +9,16 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
 const strong = new Set<string>(profile.strengths);
+// 三層顯示：skillLevels 有資料就用三層，否則維持「擅長」標示
+const levels = profile.skillLevels;
+const tiered = Object.keys(levels).length > 0;
+const rank = { core: 0, familiar: 1, used: 2 } as const;
+const tierName = {
+  core: zh ? '主力' : 'Core',
+  familiar: zh ? '熟悉' : 'Familiar',
+  used: zh ? '使用過' : 'Used',
+} as const;
+const lv = (i: string) => levels[i] ?? 'used';
 ---
 
 <Base lang={lang} path="/about" title={ui[lang].nav.about} description={zh ? '產品經理出身的基礎架構工程師，習慣先把作業標準化，再交給自動化與監控。持有 CKA、CKAD、RHCE 等證照。' : 'An infrastructure engineer who started out as a product manager. I standardise operations first, then hand them to automation and monitoring. Certified CKA, CKAD, RHCE and more.'}>
@@ -49,13 +59,17 @@ const strong = new Set<string>(profile.strengths);
     <div class="container">
       <div class="skh">
         <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
-        <span class="legend"><span class="tag strong" aria-hidden="true"></span>{zh ? '擅長' : 'Strengths'}</span>
+        {tiered
+          ? <span class="legend">{(['core', 'familiar', 'used'] as const).map((k) => <span class="lg"><span class={`tag t-${k}`} aria-hidden="true"></span>{tierName[k]}</span>)}</span>
+          : <span class="legend"><span class="tag strong" aria-hidden="true"></span>{zh ? '擅長' : 'Strengths'}</span>}
       </div>
       <div class="skills">
         {profile.skills.map((s) => (
           <div class="row">
             <div class="g">{s.group[lang]}</div>
-            <ul class="tags">{[...s.items].sort((a, b) => Number(strong.has(b)) - Number(strong.has(a))).map((i) => strong.has(i) ? <li class="tag strong">{i}<span class="visually-hidden">{zh ? "（擅長）" : " (strength)"}</span></li> : <li class="tag">{i}</li>)}</ul>
+            {tiered
+              ? <ul class="tags">{[...s.items].sort((a, b) => rank[lv(a)] - rank[lv(b)]).map((i) => <li class={`tag t-${lv(i)}`}>{i}<span class="visually-hidden">{`（${tierName[lv(i)]}）`}</span></li>)}</ul>
+              : <ul class="tags">{[...s.items].sort((a, b) => Number(strong.has(b)) - Number(strong.has(a))).map((i) => strong.has(i) ? <li class="tag strong">{i}<span class="visually-hidden">{zh ? "（擅長）" : " (strength)"}</span></li> : <li class="tag">{i}</li>)}</ul>}
           </div>
         ))}
       </div>
@@ -100,7 +114,7 @@ const strong = new Set<string>(profile.strengths);
     .idn h1 { font-size: 1.7rem; }
   }
   .en-name { color: var(--muted); font-weight: 500; font-size: .55em; margin-left: .5em; }
-  .role { color: var(--muted); font-family: var(--mono); font-size: .9rem; margin: 0; }
+  .role { color: var(--muted); font-size: .9rem; margin: 0; }
   .head .lead { margin-bottom: 1.6rem; }
 
   .principles { grid-template-columns: repeat(4, 1fr); margin-top: 1.8rem; }
@@ -120,6 +134,11 @@ const strong = new Set<string>(profile.strengths);
   .legend { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--body); }
   .legend .tag { width: 14px; height: 14px; padding: 0; }
   .tag.strong { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
+  .legend .lg { display: inline-flex; align-items: center; gap: .4rem; }
+  .legend .lg + .lg { margin-left: .8rem; }
+  .tag.t-core { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
+  .tag.t-familiar { border-color: var(--text); color: var(--text); font-weight: 600; }
+  .tag.t-used { border-style: dashed; color: var(--muted); }
   .skills { margin-top: 1.2rem; }
   .row { display: grid; grid-template-columns: 230px 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); align-items: center; }
   .g { font-weight: 600; }

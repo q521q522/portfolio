@@ -64,14 +64,7 @@ export const profile = {
 
   // image：Credly 官方徽章（public/images/badges/）；verify：Credly 公開驗證頁
   certifications: [
-    {
-      code: 'CKA', name: 'Certified Kubernetes Administrator', date: '2025.08', issuer: 'The Linux Foundation', color: '#326ce5',
-      image: 'images/badges/cka.webp', verify: 'https://www.credly.com/badges/de972751-ecff-471a-b8b4-f8fac99aad46',
-    },
-    {
-      code: 'CKAD', name: 'Certified Kubernetes Application Developer', date: '2026.10', issuer: 'The Linux Foundation', color: '#326ce5',
-      image: 'images/badges/ckad.webp', verify: 'https://www.credly.com/badges/7f433316-d78d-43ba-ab10-d5e853bbb5f6',
-    },
+    // 依體系由高到低：Red Hat（RHCE → Advanced SysAdmin → RHCSA）→ Kubernetes（CKA → CKAD）→ iPAS
     {
       code: 'RHCE', name: 'Red Hat Certified Engineer in Ansible', date: '2026.11', issuer: 'Red Hat', color: '#c9190b',
       image: 'images/badges/rhce-ansible.webp', verify: 'https://www.credly.com/badges/2fc4c7a9-eef4-4fd0-8160-b8c3560e1c01',
@@ -84,8 +77,19 @@ export const profile = {
       code: 'RHCSA', name: 'Red Hat Certified System Administrator', date: '2025.12', issuer: 'Red Hat', color: '#c9190b',
       image: 'images/badges/rhcsa.webp', verify: 'https://www.credly.com/badges/93a893e8-358c-4617-81d9-1a072ef4ef05',
     },
+    {
+      code: 'CKA', name: 'Certified Kubernetes Administrator', date: '2025.08', issuer: 'The Linux Foundation', color: '#326ce5',
+      image: 'images/badges/cka.webp', verify: 'https://www.credly.com/badges/de972751-ecff-471a-b8b4-f8fac99aad46',
+    },
+    {
+      code: 'CKAD', name: 'Certified Kubernetes Application Developer', date: '2026.10', issuer: 'The Linux Foundation', color: '#326ce5',
+      image: 'images/badges/ckad.webp', verify: 'https://www.credly.com/badges/7f433316-d78d-43ba-ab10-d5e853bbb5f6',
+    },
     { code: 'iPAS', name: 'AI Application Planner (Intermediate)', nameZh: 'AI 應用規劃師（中級）', date: '2026.07', issuer: 'iPAS', color: '#7a4fd1', image: 'images/badges/ipas.webp' },
   ] as { code: string; name: string; nameZh?: string; date: string; issuer: string; color: string; image?: string; verify?: string }[],
+  // 技術能力分三層（主力／熟悉／使用過）：名稱需與 skills.items 一致。
+  // 由本人分配；還沒填（空物件）時，關於頁沿用下方 strengths 的「擅長」標示。
+  skillLevels: {} as Record<string, 'core' | 'familiar' | 'used'>,
   // 技術能力中標為「擅長」的項目（名稱需與 skills.items 一致）；各分類內排在前面
   strengths: ['RHEL', 'VMware ESXi / vCenter', 'Kubernetes', 'VMware Tanzu', 'Ansible', 'Jenkins', 'Git', 'Jira', 'PowerCLI', 'Shell Script', 'Prometheus', 'Grafana', 'Elasticsearch', 'Logstash', 'Kibana', 'Filebeat', 'Kafka'],
   credly: 'https://www.credly.com/users/yu-sian-liao.023f35f2/badges',
