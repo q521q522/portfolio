@@ -90,15 +90,18 @@ p { margin: 0 0 1em; }
 /* 舊的漸層字：改為一般文字 */
 .grad-text { color: inherit; }
 
-/* 小標：等寬小字，不加框、不發光 */
+/* 小標：全站同一種樣式（一般字體、粗體小字），中文頁用中文、英文頁用英文 */
 .eyebrow {
   display: block;
-  font-family: var(--mono);
-  font-size: .78rem;
-  font-weight: 500;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: .04em;
   color: var(--muted);
   margin-bottom: .6rem;
 }
+
+/* 錨點跳轉：避開黏性頁首與目錄列 */
+.section[id], [id].anchor { scroll-margin-top: calc(var(--hdr, 64px) + var(--toc-h, 0px) + 12px); }
 
 .mono { font-family: var(--mono); }
 .lead { font-size: 1.08rem; color: var(--body); max-width: 44rem; }

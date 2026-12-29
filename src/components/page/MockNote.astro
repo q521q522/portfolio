@@ -1,0 +1,13 @@
+---
+// 示意畫面的統一聲明：放在每張畫面示意圖的正下方
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+---
+
+<p class:list={['mock-note', cls]}>{lang === 'zh' ? '示意畫面，名稱與數據皆為模擬' : 'Illustrative mockup: names and figures are simulated'}</p>
+
+<style>
+  .mock-note { margin: .55rem 0 0; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
+  .mock-note::before { content: ''; width: .9rem; height: 1px; background: var(--muted); opacity: .6; }
+</style>

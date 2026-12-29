@@ -11,6 +11,10 @@ import BeforeAfterFlow from '../diagrams/BeforeAfterFlow.astro';
 import VmBuildFlow from '../diagrams/VmBuildFlow.astro';
 import TicketTimeline from '../diagrams/TicketTimeline.astro';
 import CodeSnippet from '../CodeSnippet.astro';
+import PageToc from '../page/PageToc.astro';
+import ProjectSummary from '../page/ProjectSummary.astro';
+import ProjectFooterNav from '../page/ProjectFooterNav.astro';
+import MockNote from '../page/MockNote.astro';
 import entrySh from '../../snippets/vm-entry.sh?raw';
 import inventorySh from '../../snippets/vm-inventory.sh?raw';
 import provisionYml from '../../snippets/vm-provision.yml?raw';
@@ -71,31 +75,38 @@ const results = [
   { icon: 'clock', v: zh ? '秒級' : 'Seconds', l: zh ? '快照／電源操作執行時間' : 'per snapshot / power run' },
   { icon: 'branch', v: '100+', l: zh ? '次腳本版控提交' : 'commits to the script repo' },
 ] as const;
+const summary = [
+  { k: zh ? '痛點' : 'Problem', t: p.problem[lang] },
+  { k: zh ? '做法' : 'Approach', t: p.summary[lang] },
+  { k: zh ? '成果' : 'Outcome', t: p.proof[lang] },
+];
+const toc = [
+  { id: 'why', label: zh ? '為什麼要做' : 'Why' },
+  { id: 'architecture', label: zh ? '系統架構' : 'Architecture' },
+  { id: 'workflow', label: zh ? '申請單流程' : 'Ticket workflow' },
+  { id: 'pipeline', label: zh ? '自動化階段' : 'Pipeline stages' },
+  { id: 'execution', label: zh ? '執行層' : 'Execution layer' },
+  { id: 'integration', label: zh ? '整合重點' : 'Integration notes' },
+  { id: 'results', label: zh ? '成果' : 'Results' },
+];
 ---
 
 <Base lang={lang} path="/projects/vm-self-service" title={p.title[lang]} description={p.summary[lang]}>
-  <section class="hero-dark">
+  <section class="hero-dark" id="top">
     <div class="container head">
       <a class="back" href={url(lang, '/projects')}>{ui[lang].backToProjects}</a>
-      <span class="eyebrow">{p.category} · {zh ? '專案案例' : 'Case study'}</span>
+      <span class="eyebrow">{p.area[lang]} · {zh ? '專案案例' : 'Case study'}</span>
       <h1>{p.title[lang]}</h1>
-      <p class="lead">{p.summary[lang]}</p>
       <div class="meta">
         <span>{zh ? '1,000+ 台 VM' : '1,000+ VMs'}</span>
         <span>{zh ? '一人負責架構設計、流程整合與 Pipeline 開發' : 'Sole engineer: architecture, integration and pipeline'}</span>
       </div>
-      <nav class="toc mono" aria-label={zh ? '本頁段落' : 'On this page'}>
-        <a href="#why">{zh ? '為什麼要做' : 'Why'}</a>
-        <a href="#architecture">{zh ? '系統架構' : 'Architecture'}</a>
-        <a href="#workflow">{zh ? '申請單流程' : 'Ticket workflow'}</a>
-        <a href="#pipeline">{zh ? 'Jenkins Pipeline' : 'Jenkins pipeline'}</a>
-        <a href="#execution">{zh ? '執行層' : 'Execution layer'}</a>
-        <a href="#integration">{zh ? '整合重點' : 'Integration notes'}</a>
-        <a href="#results">{zh ? '成果' : 'Results'}</a>
-      </nav>
+      <ProjectSummary items={summary} label={zh ? '30 秒摘要' : 'Summary'} />
       <div class="strip"><Pipeline size="md" text={p.pipeline[lang]} /></div>
     </div>
   </section>
+
+  <PageToc items={toc} label={zh ? '本頁段落' : 'On this page'} />
 
   <!-- 痛點 → 解法 -->
   <section class="section" id="why">
@@ -173,14 +184,14 @@ const results = [
           </div>
         </div>
       </div>
-      <p class="muted small">{zh ? '表單與申請單畫面為重新繪製的示意圖，欄位、單號、人員與時間皆為示意。' : 'Redrawn illustrations; fields, ticket number, people and times are examples.'}</p>
+      <MockNote lang={lang} />
     </div>
   </section>
 
   <!-- Pipeline -->
   <section class="section alt" id="pipeline">
     <div class="container">
-      <span class="eyebrow">Jenkins Pipeline</span>
+      <span class="eyebrow">{zh ? '自動化階段' : 'Pipeline stages'}</span>
       <h2>{zh ? 'Pipeline Stage 規劃' : 'Pipeline stages'}</h2>
       <p class="muted narrow">
         {zh
@@ -196,6 +207,7 @@ const results = [
           : 'Every script lives in GitLab: one entry script per platform, with the details split into per-action scripts and playbooks. Jenkins pulls the latest version on every run, and Stage View shows how long each step took.'}
       </p>
       <div style="margin-top:1.2rem"><RepoStageView lang={lang} /></div>
+      <MockNote lang={lang} />
     </div>
   </section>
 
@@ -314,9 +326,10 @@ const results = [
         </div>
       </div>
 
-      <p class="note">{zh ? '※ 圖表皆為重新繪製的示意圖，名稱與數值皆為示意。' : '※ All diagrams are redrawn illustrations; names and values are placeholders.'}</p>
+      <p class="note">{zh ? '※ 本頁架構圖與畫面皆為重新繪製的示意圖，數字以概數呈現。' : '※ All diagrams and screens on this page are redrawn illustrations; figures are rounded.'}</p>
     </div>
   </section>
+  <ProjectFooterNav lang={lang} slug="vm-self-service" />
 </Base>
 
 <style>
@@ -408,7 +421,4 @@ const results = [
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
 
 
-  .toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.4rem; font-size: .82rem; }
-  .toc a { color: var(--accent); }
-  .section[id] { scroll-margin-top: 80px; }
 </style>

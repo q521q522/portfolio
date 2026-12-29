@@ -1,0 +1,77 @@
+---
+// 專案內頁目錄：黏在頁首下方、可橫向滑動的標籤列，依捲動位置高亮目前段落（所有寬度同一種做法）
+interface Props { items: { id: string; label: string; n?: string }[]; label: string }
+const { items, label } = Astro.props;
+---
+
+<nav class="ptoc" aria-label={label} data-ptoc>
+  <div class="container ptoc-in">
+    <ul>
+      {items.map((it) => (
+        <li><a href={`#${it.id}`} data-sec={it.id}>{it.n && <span class="pn" aria-hidden="true">{it.n}</span>}{it.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .ptoc {
+    position: sticky; top: var(--hdr, 64px); z-index: 15;
+    background: rgba(246, 245, 241, .94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .ptoc-in { position: relative; }
+  .ptoc-in::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 2.5rem; pointer-events: none; background: linear-gradient(90deg, rgba(246, 245, 241, 0), var(--bg)); }
+  ul { display: flex; gap: .3rem; margin: 0; padding: .45rem 2rem .45rem 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  ul::-webkit-scrollbar { display: none; }
+  li { flex: none; }
+  a { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; color: var(--muted); font-size: .88rem; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+  a:hover { color: var(--text); text-decoration: none; background: var(--surface-2); }
+  a[aria-current='true'] { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 650; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pn { font-size: .8rem; color: var(--accent); font-weight: 700; }
+</style>
+
+<script>
+  // 頁首高度（手機會換行變高）寫進 --hdr，目錄列與錨點位置都依此計算
+  const header = document.querySelector('.site-header') as HTMLElement | null;
+  const bar = document.querySelector('[data-ptoc]') as HTMLElement | null;
+  const setH = () => {
+    const h = header?.offsetHeight ?? 64;
+    document.documentElement.style.setProperty('--hdr', `${h}px`);
+    document.documentElement.style.setProperty('--toc-h', `${bar?.offsetHeight ?? 48}px`);
+  };
+  setH();
+  addEventListener('resize', setH);
+
+  if (bar) {
+    const links = [...bar.querySelectorAll<HTMLAnchorElement>('a[data-sec]')];
+    const secs = links.map((a) => document.getElementById(a.dataset.sec!)).filter(Boolean) as HTMLElement[];
+    const list = bar.querySelector('ul')!;
+    let active = '';
+    const mark = (id: string) => {
+      if (id === active) return;
+      active = id;
+      links.forEach((a) => {
+        const on = a.dataset.sec === id;
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        if (on) {
+          const l = a.offsetLeft - 16, r = a.offsetLeft + a.offsetWidth + 40;
+          if (l < list.scrollLeft) list.scrollTo({ left: l, behavior: 'smooth' });
+          else if (r > list.scrollLeft + list.clientWidth) list.scrollTo({ left: r - list.clientWidth, behavior: 'smooth' });
+        }
+      });
+    };
+    // 目前段落：頂端已經過「頁首＋目錄列」下緣的最後一個段落
+    const pick = () => {
+      const line = (header?.offsetHeight ?? 64) + bar.offsetHeight + 24;
+      let id = '';
+      for (const s of secs) if (s.getBoundingClientRect().top <= line) id = s.id;
+      mark(id);
+    };
+    const io = new IntersectionObserver(pick, { rootMargin: '0px 0px -40% 0px', threshold: [0, .25, .5, .75, 1] });
+    secs.forEach((s) => io.observe(s));
+    addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true });
+    pick();
+  }
+</script>

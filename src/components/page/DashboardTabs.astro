@@ -1,0 +1,90 @@
+---
+// 四個儀表板改為分頁切換：一次只顯示一張與它的說明欄。
+// 沒有 JS 時第一張照常顯示；網址 #dash-<variant> 可直接開啟指定分頁。
+import DashboardMock from '../diagrams/DashboardMock.astro';
+import MockNote from './MockNote.astro';
+import type { Lang } from '../../i18n';
+type V = 'war' | 'branch' | 'service' | 'host';
+interface Props { lang: Lang; items: { v: V; t: string; short: string; d: [string, string][] }[]; label: string }
+const { lang, items, label } = Astro.props;
+---
+
+<div class="dtabs" data-dtabs>
+  <div class="tl" role="tablist" aria-label={label}>
+    {items.map((d, i) => (
+      <button type="button" role="tab" id={`dtab-${d.v}`} aria-controls={`dash-${d.v}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span class="tn">0{i + 1}</span>{d.short}
+      </button>
+    ))}
+  </div>
+  {items.map((d, i) => (
+    <div class="tp" role="tabpanel" id={`dash-${d.v}`} aria-labelledby={`dtab-${d.v}`} tabindex="0" hidden={i !== 0}>
+      <div class="dtxt">
+        <h3>{d.t}</h3>
+        <dl class="dk">{d.d.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      <div class="dmock"><DashboardMock lang={lang} variant={d.v} /></div>
+      <MockNote lang={lang} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .tl { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); margin: 1.6rem 0 1.4rem; }
+  .tl::-webkit-scrollbar { display: none; }
+  [role='tab'] {
+    flex: none; display: inline-flex; align-items: baseline; gap: .45rem; padding: .6rem .95rem; margin-bottom: -1px;
+    font: inherit; font-size: .95rem; font-weight: 600; color: var(--muted); background: none; cursor: pointer;
+    border: 1px solid transparent; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+  }
+  [role='tab']:hover { color: var(--text); }
+  [role='tab'][aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
+  [role='tab']:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tn { font-size: .8rem; color: var(--accent); font-family: var(--mono); }
+  .tp:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+  .dtxt { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 3fr); gap: 1.4rem; align-items: start; margin-bottom: 1rem; }
+  .dtxt h3 { margin: 0; font-size: 1.1rem; }
+  .dk { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .dk div { border-left: 2px solid var(--border); padding-left: .8rem; }
+  .dk dt { font-size: .8rem; font-weight: 700; color: var(--text); line-height: 1.3; margin: 0; }
+  .dk dd { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+  @media (max-width: 960px) {
+    .dtxt { grid-template-columns: 1fr; gap: .8rem; }
+    .dk { grid-template-columns: 1fr; gap: .7rem; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dtabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    const select = (i: number, focus = false, push = false) => {
+      tabs.forEach((t, j) => {
+        const on = j === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+      if (push) history.replaceState(null, '', `#${panels[i].id}`);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false, true));
+      t.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n >= 0) { e.preventDefault(); select(n, true, true); }
+      });
+    });
+    // 從網址直接開到指定儀表板（例如首頁的「看完整儀表板」）
+    const fromHash = () => {
+      const i = panels.findIndex((p) => `#${p.id}` === location.hash);
+      if (i >= 0) { select(i); root.closest('section')?.scrollIntoView(); }
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  });
+</script>
