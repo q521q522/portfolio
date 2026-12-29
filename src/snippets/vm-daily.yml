@@ -1,0 +1,25 @@
+# Illustrative, after the community.vmware documentation examples.
+# vCenter connection options (hostname, username, password, datacenter) omitted below.
+
+- name: Power on, power off or restart, depending on the ticket
+  community.vmware.vmware_guest_powerstate:
+    name: "{{ inventory_hostname }}"
+    state: "{{ power_state }}"        # powered-on | powered-off | restarted
+  delegate_to: localhost
+
+- name: Create a snapshot
+  community.vmware.vmware_guest_snapshot:
+    folder: "/{{ datacenter }}/vm"
+    name: "{{ inventory_hostname }}"
+    state: present                    # absent removes it
+    snapshot_name: "{{ snapshot_name }}"
+    description: "{{ description }}"
+  delegate_to: localhost
+
+- name: Gather information about the VM
+  community.vmware.vmware_guest_info:
+    name: "{{ inventory_hostname }}"
+    schema: vsphere
+    properties: ["config.hardware.numCPU", "config.hardware.memoryMB", "runtime.powerState"]
+  delegate_to: localhost
+  register: vm_info

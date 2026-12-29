@@ -1,0 +1,12 @@
+# Illustrative: Ansible reaches the SCVMM server over WinRM and uses its PowerShell module.
+- name: Create a checkpoint for each VM in the ticket
+  ansible.windows.win_shell: |
+    Import-Module VirtualMachineManager
+    $ErrorActionPreference = "Stop"
+    foreach ($name in "{{ vm_names | join(',') }}".Split(",")) {
+      $vm = Get-SCVirtualMachine -Name $name
+      New-SCVMCheckpoint -VM $vm -Name "{{ checkpoint_name }}"
+      # Power actions use the same pattern:
+      #   Start-SCVirtualMachine -VM $vm
+      #   Stop-SCVirtualMachine  -VM $vm -Shutdown
+    }
