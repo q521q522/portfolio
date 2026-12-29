@@ -1,0 +1,19 @@
+# filebeat.yml (example): Linux system and cron logs go to their own Kafka topic
+filebeat.inputs:
+  - type: filestream
+    id: linux-os
+    paths:
+      - /var/log/messages
+      - /var/log/cron
+    fields:
+      source: linux
+    fields_under_root: true
+
+output.kafka:
+  hosts:
+    - "kafka-01.example.com:9092"
+    - "kafka-02.example.com:9092"
+    - "kafka-03.example.com:9092"
+  topic: "topic-linux"
+  required_acks: -1   # wait for all in-sync replicas
+  compression: lz4

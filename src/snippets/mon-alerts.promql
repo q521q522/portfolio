@@ -1,0 +1,17 @@
+# Grafana alert rules (example PromQL). Each rule also has a pending period,
+# so a single failed scrape does not page anyone.
+
+# Certificate expires in under 30 days (Blackbox Exporter)
+(probe_ssl_earliest_cert_expiry{job="blackbox-https"} - time()) / 86400 < 30
+
+# Online service probe failing
+probe_success{job="blackbox-https"} == 0
+
+# Host stopped reporting (Linux or Windows exporter)
+up{job=~"node|windows"} == 0
+
+# A key process has disappeared (Process Exporter)
+namedprocess_namegroup_num_procs{groupname="<service>"} == 0
+
+# Disk will be full within 24 hours at the current rate
+predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}[6h], 24 * 3600) < 0
