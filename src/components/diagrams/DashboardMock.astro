@@ -53,8 +53,8 @@ const mk = (prefix: string, keys: string[], tx: number[], rx: number[]) =>
 const linkA = mk(zh ? '線路' : 'Link', ['A1', 'A2', 'A3', 'A4'], [38, 28, 7, 94], [21, 0.4, 20, 8]);
 const linkB = mk(zh ? '線路' : 'Link', ['B1', 'B2', 'B3', 'B4'], [29, 0.5, 4, 39], [3, 0.8, 5, 8]);
 const linkSets = [
-  { h: zh ? '線路群組 A 負載分析' : 'Link group A load', rows: linkA, tr: spark(40, 2.4), top: zh ? '線路 A4' : 'Link A4' },
-  { h: zh ? '線路群組 B 負載分析' : 'Link group B load', rows: linkB, tr: spark(40, 1.6), top: zh ? '線路 B4' : 'Link B4' },
+  { h: zh ? '線路群組 A 負載分析' : 'Link group A load', rows: linkA, tr: spark(40, 2.4), top: zh ? '線路 A4' : 'Link A4', st: ['94.0%', '61.2%', '96.4%'], hot: true },
+  { h: zh ? '線路群組 B 負載分析' : 'Link group B load', rows: linkB, tr: spark(40, 1.6), top: zh ? '線路 B4' : 'Link B4', st: ['39.0%', '27.5%', '44.1%'], hot: false },
 ];
 // 站點以字母 A–T 命名（不用數字，避免推算數量）
 const siteName = (i: number) => `${zh ? '站點' : 'Site'} ${'ABCDEFGHIJKLMNOPQRST'[i]}`;
@@ -95,9 +95,9 @@ const services = ['A', 'B', 'C', 'D', 'E', 'F'].map((k, i) => ({
 }));
 // Top URLs：網域皆為示意（example.com），數值以概數呈現
 const topUrls = [
-  { type: 'Web', host: 'www.example.com', c: '7x,xxx', tr: '6xx MB' },
-  { type: 'Web', host: 'portal.example.com', c: '2x,xxx', tr: '2xx MB' },
-  { type: 'API', host: 'api.example.com', c: '1x,xxx', tr: '3x MB' },
+  { type: 'Web', host: 'www.example.com', c: '7x,xxx', tr: '6xx MB', sh: 64 },
+  { type: 'Web', host: 'portal.example.com', c: '2x,xxx', tr: '2xx MB', sh: 22 },
+  { type: 'API', host: 'api.example.com', c: '1x,xxx', tr: '3x MB', sh: 14 },
 ];
 // WAF Session：示意資料，最後幾根超過門檻代表偵測到異常連線
 const spikes = [0.78, 0.92, 0.84, 0.97, 0.88];
@@ -137,6 +137,8 @@ const hosts = [
   [62, 99.6, 16, 0.2, 0.6, 57.0, 22.4, '533', '394'],
   [16, 100, 8, 0.1, 0.8, 18.8, 44, '161', '127'],
   [31, 99.9, 8, 0.0, 0.6, 19.0, 3.7, '296', '204'],
+  [31, 99.7, 8, 0.3, 2.1, 24.5, 15.2, '388', '251'],
+  [16, 99.9, 4, 0.1, 1.2, 33.0, 8.4, '142', '96'],
 ].map(([mem, hl, cpu, load, c, m, d, dn, up], i) => ({
   n: `host-0${i + 1}`, ip: `192.0.2.${11 + i}`, mem: `${mem} GiB`, hl, cpu, load, c, m, d, dn, up,
 }));
@@ -292,11 +294,12 @@ const units = [
                 <span class="ptitle">{set.top}</span>
                 <svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true">
                   {[22, 44, 66].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
-                  <polyline class="pin" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${88 - v * 30}`).join(' ')} />
-                  <polyline class="pout" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${88 - v * 18}`).join(' ')} />
+                  <polyline class="pin" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${86 - v * 52}`).join(' ')} />
+                  <polyline class="pout" points={set.tr.map((v, i) => `${(i / (set.tr.length - 1)) * 200},${86 - v * 30}`).join(' ')} />
                 </svg>
                 <div class="axis"><span>12:00</span><span>18:00</span><span>00:00</span><span>06:00</span></div>
                 <div class="lg2"><span class="r2">— In</span><span class="pu">— Out</span></div>
+                <div class="cst">{(zh ? ['目前', '平均', '峰值'] : ['Now', 'Avg', 'Peak']).map((k, i) => <span><em>{k}</em><b class:list={{ hot: set.hot && i !== 1 }}>{set.st[i]}</b></span>)}</div>
               </div>
             </div>
           </div>
@@ -353,9 +356,9 @@ const units = [
       </div>
       <div class="panel urls">
         <span class="ptitle">{zh ? 'Top URLs（依 Session 數）' : 'Top URLs by sessions'}</span>
-        <div class="th4"><span>Type</span><span>Hostname</span><span class="num">Count</span><span class="num">Traffic</span></div>
+        <div class="th4"><span>Type</span><span>Hostname</span><span>{zh ? '占比' : 'Share'}</span><span class="num">Count</span><span class="num">Traffic</span></div>
         {topUrls.map((u) => (
-          <div class="tr4"><span class="ty">{u.type}</span><span class="ip">{u.host}</span><span class="num cnt">{u.c}</span><span class="num">{u.tr}</span></div>
+          <div class="tr4"><span class="ty">{u.type}</span><span class="ip">{u.host}</span><span class="shr"><i style={`width:${u.sh * 0.82}%`}></i><em>{u.sh}%</em></span><span class="num cnt">{u.c}</span><span class="num">{u.tr}</span></div>
         ))}
       </div>
     </div>
@@ -377,9 +380,8 @@ const units = [
           </div>
         ))}
       </div>
-      <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
-      <div class="stiles">
-        {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
+      <div class="sech dsh"><span>{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</span>
+        <span class="kc">{tiles2.map((t) => <span><em>{t.n}</em><b>{t.v}</b></span>)}</span>
       </div>
       <div class="hrow">
         <div class="panel">
@@ -518,6 +520,9 @@ const units = [
   .pv { position: absolute; right: 0; bottom: -2px; color: #d8d9e0; font-weight: 700; font-size: 11px; }
   .pv.hot { color: var(--alert); }
   .chart { display: flex; flex-direction: column; }
+  .netrow .links { display: flex; flex-direction: column; justify-content: space-between; }
+  .netrow .links .lk { margin-bottom: 0; }
+  .netrow .chart svg { flex: none; height: 64px; min-height: 0; }
   .chart svg { width: 100%; flex: 1; min-height: 84px; }
   .pin, .pout { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .pin { stroke: var(--accent-2); } .pout { stroke: var(--accent); opacity: .85; }
@@ -534,7 +539,10 @@ const units = [
   .certnote { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; font-size: 10.5px; color: #9a9ba8; }
   .certnote i { width: 8px; height: 8px; border-radius: 2px; background: var(--warn); }
   .urls { grid-column: 1 / -1; }
-  .th4, .tr4 { display: grid; grid-template-columns: 80px 1fr 90px 90px; gap: .5rem; align-items: center; }
+  .th4, .tr4 { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1.3fr) 80px 80px; gap: .7rem; align-items: center; }
+  .shr { display: flex; gap: .45rem; align-items: center; min-width: 0; }
+  .shr i { flex: none; height: 6px; border-radius: 3px; background: #3b82f6; min-width: 2px; }
+  .shr em { font-style: normal; font-size: 10.5px; color: #a3a3b5; }
   .th4 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
   .tr4 { padding: .26rem 0; border-bottom: 1px solid #1e1f27; }
   .tr4 .ty { color: #a3a3b5; }
@@ -597,10 +605,16 @@ const units = [
   .seg2 i { height: 12px; border-radius: 1px; background: #1f3b2a; }
   .seg2 i.on { background: #4ade80; }
   .gg b { color: #4ade80; font-size: 1rem; }
-  .stiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-  .stiles div { background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .35); border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .35rem .3rem; text-align: center; }
-  .stiles span { font-size: 10px; color: #9a9ba8; }
-  .stiles b { font-size: 1.05rem; color: #fff; }
+  .dsh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; }
+  .kc { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .kc > span { display: inline-flex; align-items: baseline; gap: .35rem; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .35); border-radius: 4px; padding: .05rem .5rem; font-weight: 500; }
+  .kc em { font-style: normal; font-size: 10px; color: #9a9ba8; }
+  .kc b { font-size: 11.5px; color: #fff; }
+  .cst { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; margin-top: .5rem; padding-top: .45rem; border-top: 1px solid #23242c; }
+  .cst span { display: flex; flex-direction: column; gap: .05rem; }
+  .cst em { font-style: normal; font-size: 9.5px; color: #8b8c99; }
+  .cst b { font-size: 12px; color: #e5e6ee; }
+  .cst b.hot { color: var(--alert); }
   .utr { display: grid; grid-template-columns: 46px 1fr 44px; gap: .4rem; align-items: center; padding: .26rem 0; border-bottom: 1px solid #1e1f27; font-size: 10.5px; }
   .uc { color: #8b8c99; }
   .un { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -655,7 +669,7 @@ const units = [
     .th, .tr2 { grid-template-columns: 30px minmax(60px, 1fr) 56px 96px 40px; }
     .th > :nth-child(5), .th > :nth-child(6), .tr2 > :nth-child(5), .tr2 > :nth-child(6) { display: none; }
     .th4, .tr4 { grid-template-columns: 60px 1fr 64px; }
-    .th4 > :nth-child(4), .tr4 > :nth-child(4) { display: none; }
+    .th4 > :nth-child(3), .tr4 > :nth-child(3), .th4 > :nth-child(5), .tr4 > :nth-child(5) { display: none; }
   }
   @container (max-width: 460px) {
     .war { grid-template-columns: 1fr; }
