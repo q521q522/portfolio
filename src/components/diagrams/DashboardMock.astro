@@ -425,6 +425,7 @@ const units = [
 <style>
   /* 警示紅：所有異常、斷線、超標都用同一個顏色 */
   .dash { --ok: #22c55e; --ok-t: #4ade80; --warn: #fbbf24; --alert: #f2495c; --alert-bg: rgba(242, 73, 92, .14); --accent: #60a5fa; --accent-2: #a78bfa; }
+  .dash { container-type: inline-size; }
   .dash { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
   .dots { display: flex; gap: 5px; }
@@ -643,7 +644,7 @@ const units = [
   .out .ow { color: var(--alert); font-weight: 700; text-align: right; }
   .out .od { grid-column: 1 / -1; color: #b8b9c4; font-family: var(--mono, monospace); font-size: 10px; }
 
-  @media (max-width: 900px) {
+  @container (max-width: 640px) {
     /* 手機：只留主機、IP 與三個使用率 */
     .hth, .htr { grid-template-columns: 52px 74px 1fr 1fr 1fr; gap: .35rem; }
     .hth > :nth-child(n+3):nth-child(-n+6), .htr > :nth-child(n+3):nth-child(-n+6),
@@ -664,7 +665,7 @@ const units = [
     .th4, .tr4 { grid-template-columns: 60px 1fr 64px; }
     .th4 > :nth-child(4), .tr4 > :nth-child(4) { display: none; }
   }
-  @media (max-width: 560px) {
+  @container (max-width: 460px) {
     .war { grid-template-columns: 1fr; }
     .ev > :last-child { grid-column: 1 / -1; color: #b8b9c4; margin-bottom: .2rem; }
   }
