@@ -20,16 +20,29 @@ const T = {
   push: 'git push',
   writeBack: zh ? '回寫執行結果＋自動轉換狀態（REST API）' : 'write back result + transition status (REST API)',
   exec: zh ? '執行' : 'execute',
+  human: zh ? '人工' : 'Manual',
+  humanS: zh ? '申請、核准、維護腳本' : 'request and approve',
+  auto: zh ? '自動' : 'Auto',
+  autoS: zh ? 'Jenkins 之後全自動' : 'everything after Jenkins',
 };
+const tw = zh ? 44 : 60;
 ---
 
-<svg viewBox="0 0 960 400" role="img" aria-labelledby="arch-title" class="diagram">
+<svg viewBox="0 0 960 410" role="img" aria-labelledby="arch-title" class="diagram">
   <title id="arch-title">{zh ? 'VM 自助服務自動化平台架構圖' : 'Self-service VM automation architecture'}</title>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" class="arrow-head" />
     </marker>
   </defs>
+
+  <!-- 人工區／自動區（標籤樣式對應「導入前後」步驟條） -->
+  <rect x="6" y="58" width="390" height="344" rx="14" class="zone zm" />
+  <rect x="404" y="58" width="550" height="344" rx="14" class="zone za" />
+  <rect x="18" y="70" width={tw} height="22" rx="5" class="ztag zm" /><text x={18 + tw / 2} y="86" class="zt zm" text-anchor="middle">{T.human}</text>
+  <text x={26 + tw} y="86" class="zs">{T.humanS}</text>
+  <rect x="416" y="70" width={tw} height="22" rx="5" class="ztag za" /><text x={416 + tw / 2} y="86" class="zt za" text-anchor="middle">{T.auto}</text>
+  <text x={424 + tw} y="86" class="zs">{T.autoS}</text>
 
   <!-- 回寫 Jira（Jenkins → Jira） -->
   <path d="M500,100 V40 H275 V100" class="line dashed" marker-end="url(#arr)" />
@@ -93,6 +106,16 @@ const T = {
 
 <style>
   .diagram { font-family: var(--font); }
+  .zone { stroke-width: 1; }
+  .zone.zm { fill: rgba(91, 94, 102, .05); stroke: var(--border); }
+  .zone.za { fill: var(--success-soft); stroke: rgba(47, 125, 79, .3); }
+  .ztag { fill: var(--surface); stroke-width: 1; }
+  .ztag.zm { stroke: var(--border); }
+  .ztag.za { stroke: rgba(47, 125, 79, .45); }
+  .zt { font-size: 12px; font-weight: 600; }
+  .zt.zm { fill: var(--muted); }
+  .zt.za { fill: var(--success); }
+  .zs { fill: var(--muted); font-size: 12px; }
   .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
   .box.key { stroke: var(--accent); stroke-width: 2; }
   .box.target { fill: var(--surface-2); }

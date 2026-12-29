@@ -100,6 +100,9 @@ p { margin: 0 0 1em; }
   margin-bottom: .6rem;
 }
 
+/* 段落編號（對應架構圖上的 ①–④） */
+.secn { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .45rem; border-radius: 50%; background: var(--text); color: var(--bg); font-size: .75rem; font-weight: 700; letter-spacing: 0; vertical-align: 1px; }
+
 /* 錨點跳轉：避開黏性頁首與目錄列 */
 .section[id], [id].anchor { scroll-margin-top: calc(var(--hdr, 64px) + var(--toc-h, 0px) + 12px); }
 

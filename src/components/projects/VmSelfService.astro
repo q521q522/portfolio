@@ -75,6 +75,15 @@ const results = [
   { icon: 'clock', v: zh ? '秒級' : 'Seconds', l: zh ? '快照／電源操作執行時間' : 'per snapshot / power run' },
   { icon: 'branch', v: '100+', l: zh ? '次腳本版控提交' : 'commits to the script repo' },
 ] as const;
+// 申請單狀態：表格與狀態圖共用（c：顏色語意）
+const stRows: { st: { n: string; c: string }[]; d: string; auto?: boolean }[] = [
+  { st: [{ n: 'OPEN', c: '' }], d: zh ? '送出申請單' : 'Request submitted' },
+  { st: [{ n: 'WAITING FOR APPROVAL', c: 'wait' }], d: zh ? '指派給主管，等待核准' : 'Assigned to the manager' },
+  { st: [{ n: 'APPROVED', c: 'ok' }, { n: 'REJECTED', c: 'bad' }], d: zh ? '主管核准或退件' : 'Manager approves or rejects' },
+  { st: [{ n: 'RUNNING', c: '' }], d: zh ? 'Jenkins 接手執行' : 'Jenkins picks it up', auto: true },
+  { st: [{ n: 'COMPLETED', c: 'ok' }, { n: 'FAILURE', c: 'bad' }], d: zh ? '依執行結果自動轉換並回寫' : 'Set automatically from the result', auto: true },
+  { st: [{ n: 'Reopen', c: '' }], d: zh ? '退件或失敗後，修正內容重新送出' : 'Fix and resubmit after a rejection or failure' },
+];
 const summary = [
   { k: zh ? '痛點' : 'Problem', t: p.problem[lang] },
   { k: zh ? '做法' : 'Approach', t: p.summary[lang] },
@@ -138,23 +147,26 @@ const toc = [
   <!-- 申請單流程 -->
   <section class="section" id="workflow">
     <div class="container">
-      <div class="wfrow">
-        <div>
-          <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
-          <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
-          <p class="muted">
-            {zh
-              ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
-              : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
-          </p>
-          <dl class="sts">
-            {(zh
-              ? [['OPEN', '送出申請單'], ['WAITING FOR APPROVAL', '指派給主管，等待核准'], ['APPROVED / REJECTED', '主管核准或退件'], ['RUNNING', 'Jenkins 接手執行', 'a'], ['COMPLETED / FAILURE', '依執行結果自動轉換並回寫', 'a'], ['Reopen', '退件或失敗後，修正內容重新送出']]
-              : [['OPEN', 'Request submitted'], ['WAITING FOR APPROVAL', 'Assigned to the manager'], ['APPROVED / REJECTED', 'Manager approves or rejects'], ['RUNNING', 'Jenkins picks it up', 'a'], ['COMPLETED / FAILURE', 'Set automatically from the result', 'a'], ['Reopen', 'Fix and resubmit after a rejection or failure']]
-            ).map(([k, v, a]) => <div class:list={{ a }}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-        </div>
+      <div class="wfhead">
+        <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
+        <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
+        <p class="muted narrow">
+          {zh
+            ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
+            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
+        </p>
+      </div>
+      <div class="wfgrid" data-wf>
+        <dl class="sts">
+          {stRows.map((r) => (
+            <div class:list={{ a: r.auto }} data-st={r.st.map((x) => x.n).join(' ')} tabindex="0">
+              <dt>{r.st.map((x, i) => <>{i > 0 && <span class="sl"> / </span>}<span class={x.c}>{x.n}</span></>)}{r.auto && <em class="tg">{zh ? '自動' : 'Auto'}</em>}</dt>
+              <dd>{r.d}</dd>
+            </div>
+          ))}
+        </dl>
         <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
+        <p class="wfhint">{zh ? '滑鼠移到（或點選）表格任一列，圖上會標出對應的狀態；反過來也可以。' : 'Hover or tap a row to highlight its state in the diagram, and the other way round.'}</p>
       </div>
 
       <div class="pair">
@@ -332,6 +344,32 @@ const toc = [
   <ProjectFooterNav lang={lang} slug="vm-self-service" />
 </Base>
 
+<script>
+  // 狀態表格 ⇄ 狀態圖聯動：滑鼠移上去或點選時互相高亮
+  document.querySelectorAll<HTMLElement>('[data-wf]').forEach((root) => {
+    const rows = [...root.querySelectorAll<HTMLElement>('.sts [data-st]')];
+    const nodes = [...root.querySelectorAll<SVGGElement>('.nd[data-st]')];
+    let pinned: string[] | null = null;
+    const show = (names: string[] | null) => {
+      root.classList.toggle('hl', !!names);
+      nodes.forEach((n) => n.classList.toggle('on', !!names && names.includes(n.dataset.st!)));
+      rows.forEach((r) => r.classList.toggle('on', !!names && r.dataset.st!.split(' ').some((x) => names.includes(x))));
+    };
+    const rowNames = (r: HTMLElement) => r.dataset.st!.split(' ');
+    const bind = (el: HTMLElement | SVGGElement, names: () => string[]) => {
+      el.addEventListener('mouseenter', () => show(names()));
+      el.addEventListener('mouseleave', () => show(pinned));
+      el.addEventListener('focus', () => show(names()));
+      el.addEventListener('blur', () => show(pinned));
+      el.addEventListener('click', () => { const n = names(); pinned = pinned && pinned.join() === n.join() ? null : n; show(pinned); });
+      el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { pinned = null; show(null); } });
+    };
+    rows.forEach((r) => bind(r, () => rowNames(r)));
+    // 圖上的節點：高亮自己，以及包含它的那一列（APPROVED 對應「APPROVED / REJECTED」列）
+    nodes.forEach((n) => bind(n, () => [n.dataset.st!]));
+  });
+</script>
+
 <style>
   .head { padding: 3rem 0 3.5rem; }
   .back { display: block; width: fit-content; margin-bottom: 1.5rem; font-size: .92rem; }
@@ -343,14 +381,18 @@ const toc = [
   .narrow { max-width: 46rem; }
   .sub { margin-top: 1.6rem; }
   .small { font-size: .82rem; margin-top: .8rem; }
-  .wfrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2.4rem; align-items: center; }
-  .wfrow h2 { margin-top: .3rem; }
-  .sts { margin: 1.2rem 0 0; display: grid; gap: .45rem; }
-  .sts div { display: grid; grid-template-columns: 11.5rem 1fr; gap: .8rem; align-items: baseline; padding: .4rem .7rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
-  .sts dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--text); }
+  .wfgrid { display: grid; gap: 1.2rem; margin-top: 1.4rem; }
+  .sts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+  .sts div { display: grid; gap: .2rem; align-content: start; padding: .6rem .8rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .sts div:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sts div.on { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  .sts dt { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; font-family: var(--mono); font-size: .8rem; font-weight: 700; color: var(--text); }
+  .sts dt .wait { color: var(--warn); } .sts dt .ok { color: var(--success); } .sts dt .bad { color: var(--danger); }
+  .sts dt .sl { color: var(--muted); font-weight: 400; }
+  .sts .tg { margin-left: auto; font-family: var(--font); font-style: normal; font-size: .75rem; font-weight: 600; padding: .02rem .4rem; border-radius: 4px; color: var(--success); border: 1px solid rgba(47, 125, 79, .45); background: var(--surface); }
   .sts dd { margin: 0; font-size: .88rem; color: var(--muted); }
-  .sts div.a { border-color: rgba(180, 67, 27, .35); background: var(--accent-soft); }
-  .sts div.a dt { color: var(--accent); }
+  .wf { max-width: 860px; width: 100%; justify-self: center; margin: 0; }
+  .wfhint { margin: -.4rem 0 0; font-size: .8rem; color: var(--muted); text-align: center; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; margin-top: 3rem; }
   .pcol { display: grid; gap: 1rem; min-width: 0; }
   .pcol .sub { margin: 0; display: flex; align-items: center; gap: .55rem; }
@@ -370,8 +412,15 @@ const toc = [
   .tids { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
   .tids span { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: .15rem .5rem; color: var(--muted); }
   .tids b { font-family: var(--mono); color: var(--accent); }
-  @media (max-width: 960px) { .wfrow, .pair { grid-template-columns: 1fr; } .pcol .pts { min-height: 0; } }
-  @media (max-width: 520px) { .sts div { grid-template-columns: 1fr; gap: .1rem; } }
+  @media (max-width: 960px) { .pair { grid-template-columns: 1fr; } .pcol .pts { min-height: 0; } .sts { grid-template-columns: 1fr 1fr; } }
+  /* 手機：狀態圖文字會縮得太小，改由表格以直式流程呈現（列與列之間加箭頭） */
+  @media (max-width: 640px) {
+    .sts { grid-template-columns: 1fr; gap: 1.1rem; }
+    .sts div { position: relative; cursor: default; }
+    .sts div:not(:last-child)::after { content: '↓'; position: absolute; left: 50%; bottom: -1.15rem; transform: translateX(-50%); color: var(--muted); font-weight: 700; line-height: 1; }
+    .sts div:nth-last-child(2)::after { content: ''; }
+    .wf, .wfhint { display: none; }
+  }
 
   .bafig { margin-top: 1.5rem; }
 
