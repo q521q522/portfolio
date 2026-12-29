@@ -6,8 +6,8 @@ export const projects = [
     category: 'Observability',
     title: { zh: '集中式監控與日誌平台', en: 'Centralised Monitoring & Logging Platform' },
     summary: {
-      zh: '一人從規劃到上線：以 Kafka 緩衝、Logstash 分流、Elasticsearch 儲存日誌，Prometheus 收集指標，Grafana 整合成戰情、網路線路與服務狀態儀表板，異常主動告警。',
-      en: 'Designed and built solo: Kafka buffers, Logstash routes and Elasticsearch stores the logs, Prometheus collects metrics, and Grafana brings it together into war-room, network and service-status dashboards with proactive alerting.',
+      zh: '一人從規劃到上線：以 Kafka 緩衝、Logstash 分流、Elasticsearch 儲存日誌，Prometheus 收集指標，Grafana 整合成戰情、網路線路、服務狀態與主機資源儀表板，異常主動告警。',
+      en: 'Designed and built solo: Kafka buffers, Logstash routes and Elasticsearch stores the logs, Prometheus collects metrics, and Grafana brings it together into war-room, network, service-status and host-resource dashboards with proactive alerting.',
     },
     // 首頁：要解決的問題、一行流程、數字句
     problem: {

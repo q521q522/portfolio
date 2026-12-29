@@ -2,7 +2,7 @@
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' }
+interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host' }
 const { lang, variant } = Astro.props;
 const zh = lang === 'zh';
 
@@ -15,8 +15,9 @@ const title = {
   war: zh ? '總覽戰情儀表板' : 'Overview war-room dashboard',
   branch: zh ? '網路及線路儀表板' : 'Network & WAN dashboard',
   service: zh ? '線上服務狀態儀表板' : 'Online service status dashboard',
+  host: zh ? '主機資訊儀表板' : 'Host resource dashboard',
 }[variant];
-const range = { war: 'Last 5 minutes', branch: 'Last 24 hours', service: 'Last 3 hours' }[variant];
+const range = { war: 'Last 5 minutes', branch: 'Last 24 hours', service: 'Last 3 hours', host: 'Last 30 minutes' }[variant];
 
 // 戰情：分類、子系統名稱與數量皆為示意（燈號方格數不代表實際設備數）
 type Sub = { n: string; c: number; w?: number };
@@ -118,6 +119,52 @@ const topSrc = [
   { s: '2,2xx', ip: '203.0.113.8', org: 'ISP C', hot: false },
   { s: '1,3xx', ip: '198.51.100.90', org: 'Mobile D', hot: false },
 ];
+
+// 主機：主機名稱、IP 與數值皆為示意
+const hosts = [
+  [62, 99.8, 16, 0.4, 3.9, 18.8, 11.6, '462', '324'],
+  [62, 99.6, 16, 0.2, 0.6, 57.0, 22.4, '533', '394'],
+  [31, 100, 8, 0.1, 0.8, 19.4, 3.7, '161', '127'],
+  [31, 99.9, 8, 0.0, 0.6, 19.0, 3.7, '296', '204'],
+  [16, 100, 4, 0.2, 2.1, 42.3, 31.7, '753', '586'],
+  [8, 100, 2, 0.0, 0.7, 14.5, 7.2, '5.1', '19'],
+].map(([mem, hl, cpu, load, c, m, d, dn, up], i) => ({
+  n: `host-0${i + 1}`, ip: `192.0.2.${11 + i}`, mem: `${mem} GiB`, hl, cpu, load, c, m, d, dn, up,
+}));
+const line = (n: number, base: number, amp: number) => Array.from({ length: n }, () => Math.max(0.02, Math.min(0.98, base + (rnd() - 0.5) * amp)));
+const pts = (vs: number[], h = 60) => vs.map((v, i) => `${((i / (vs.length - 1)) * 200).toFixed(1)},${(h - v * h).toFixed(1)}`).join(' ');
+const trends = [
+  { t: zh ? '整體負載與 CPU 核心數' : 'Total load vs CPU cores', a: zh ? '5 分鐘負載' : '5m load', b: zh ? '核心數' : 'Cores', v: line(40, 0.35, 0.5) },
+  { t: zh ? '整體記憶體用量' : 'Total memory used', a: zh ? '已用' : 'Used', b: zh ? '總量' : 'Total', v: line(40, 0.3, 0.12) },
+  { t: zh ? '整體磁碟用量' : 'Total disk used', a: zh ? '已用' : 'Used', b: zh ? '總量' : 'Total', v: line(40, 0.2, 0.04) },
+];
+const parts = [
+  { dev: 'rhel-root', mp: '/', tot: '50 GiB', free: '28 GiB', u: 44 },
+  { dev: 'sda1', mp: '/boot', tot: '1 GiB', free: '578 MiB', u: 43 },
+  { dev: 'vg-data', mp: '/data', tot: '100 GiB', free: '99 GiB', u: 1 },
+  { dev: 'rhel-home', mp: '/home', tot: '41 GiB', free: '40 GiB', u: 1 },
+];
+const gauges = [
+  { n: zh ? 'CPU 使用率' : 'CPU', v: 0.8 },
+  { n: zh ? '記憶體使用率' : 'Memory', v: 18.8 },
+  { n: zh ? '最高分割區使用率' : 'Fullest partition', v: 44 },
+];
+const tiles2 = [
+  { n: zh ? '開機時間' : 'Uptime', v: zh ? '13 天' : '13 days' },
+  { n: zh ? 'CPU 核心' : 'CPU cores', v: '8' },
+  { n: zh ? '記憶體' : 'Memory', v: '16 GiB' },
+  { n: 'CPU iowait', v: '0.06%' },
+];
+const units = [
+  { c: 'systemd', n: 'sshd', s: 'Running' },
+  { c: 'systemd', n: 'chronyd', s: 'Running' },
+  { c: 'systemd', n: 'node_exporter', s: 'Running' },
+  { c: 'systemd', n: 'filebeat', s: 'Running' },
+  { c: 'process', n: 'java (app)', s: 'Running' },
+  { c: 'systemd', n: 'app-worker', s: 'Failed' },
+];
+const io = line(40, 0.3, 0.5);
+const net = line(40, 0.45, 0.6);
 ---
 
 <div class="dash" aria-label={title}>
@@ -298,6 +345,84 @@ const topSrc = [
       </div>
     </div>
   )}
+
+  {variant === 'host' && (
+    <div class="body host">
+      <div class="sech">{zh ? '資源總覽' : 'Resource overview'} · Node Exporter · {zh ? '主機數 10+' : '10+ hosts'}</div>
+      <div class="panel">
+        <div class="hth"><span>Hostname</span><span>IP</span><span class="num">{zh ? '健康' : 'Health'}</span><span class="num">{zh ? '記憶體' : 'Mem'}</span><span class="num">CPU</span><span class="num">Load</span><span>CPU %</span><span>{zh ? '記憶體 %' : 'Mem %'}</span><span>{zh ? '磁碟 %' : 'Disk %'}</span><span class="num">{zh ? '下載' : 'Down'}</span><span class="num">{zh ? '上傳' : 'Up'}</span></div>
+        {hosts.map((h) => (
+          <div class="htr">
+            <span class="hn">{h.n}</span><span class="ip">{h.ip}</span>
+            <span class="num g">{h.hl}</span><span class="num b">{h.mem}</span><span class="num b">{h.cpu}</span><span class="num">{h.load.toFixed(2)}</span>
+            {[h.c, h.m, h.d].map((v) => (
+              <span class="ub"><i class:list={{ w: v > 50 }} style={`width:${Math.max(v, 2)}%`}></i><em>{v}%</em></span>
+            ))}
+            <span class="num g">{h.dn} Kb/s</span><span class="num g">{h.up} Kb/s</span>
+          </div>
+        ))}
+      </div>
+      <div class="hrow3">
+        {trends.map((t) => (
+          <div class="panel chart">
+            <span class="ptitle">{t.t}</span>
+            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+              {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
+              <line class="cap" x1="0" x2="200" y1="4" y2="4" />
+              <polyline class="hu" points={pts(t.v)} />
+            </svg>
+            <div class="lg2"><span class="am">— {t.a}</span><span class="r2">-- {t.b}</span></div>
+          </div>
+        ))}
+      </div>
+      <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
+      <div class="hrow">
+        <div class="panel">
+          <span class="ptitle">{zh ? '分割區可用空間' : 'Free space per partition'}</span>
+          <div class="pth"><span>{zh ? '裝置' : 'Device'}</span><span>{zh ? '掛載點' : 'Mount'}</span><span class="num">{zh ? '總量' : 'Size'}</span><span class="num">{zh ? '可用' : 'Free'}</span><span>{zh ? '使用率' : 'Used'}</span></div>
+          {parts.map((p) => (
+            <div class="ptr"><span class="dv">{p.dev}</span><span>{p.mp}</span><span class="num b">{p.tot}</span><span class="num g">{p.free}</span><span class="ub"><i style={`width:${Math.max(p.u, 2)}%`}></i><em>{p.u}%</em></span></div>
+          ))}
+        </div>
+        <div class="panel gs">
+          {gauges.map((g) => (
+            <div class="gg">
+              <span class="gn">{g.n}</span>
+              <span class="seg2">{Array.from({ length: 20 }, (_, i) => <i class:list={{ on: i < Math.max(1, Math.round(g.v / 5)) }}></i>)}</span>
+              <b>{g.v}%</b>
+            </div>
+          ))}
+        </div>
+        <div class="stiles">
+          {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
+        </div>
+      </div>
+      <div class="hrow3">
+        <div class="panel chart">
+          <span class="ptitle">{zh ? '磁碟 I/O 讀寫時間' : 'Disk I/O latency'}</span>
+          <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+            {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
+            <polyline class="pin" points={pts(io)} />
+          </svg>
+          <div class="lg2"><span class="pu">— {zh ? '寫入' : 'Write'}</span><span>{zh ? '參考值 < 100 ms' : 'Target < 100 ms'}</span></div>
+        </div>
+        <div class="panel chart">
+          <span class="ptitle">{zh ? '網路頻寬' : 'Network bandwidth'}</span>
+          <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+            {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
+            <polyline class="hu" points={pts(net)} />
+          </svg>
+          <div class="lg2"><span class="am">— ens192 {zh ? '下載' : 'in'}</span></div>
+        </div>
+        <div class="panel">
+          <span class="ptitle">{zh ? '系統服務與程序' : 'Services & processes'}</span>
+          {units.map((u) => (
+            <div class="utr"><span class="uc">{u.c}</span><span class="un">{u.n}</span><span class:list={['us', { bad: u.s !== 'Running' }]}>{u.s}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
 </div>
 
 <style>
@@ -442,7 +567,53 @@ const topSrc = [
   .tr3.hot { background: rgba(248, 113, 113, .1); border-radius: 6px; color: #f87171; }
   .flag { margin-left: .4rem; font-size: 10px; color: #fff; background: #ef4444; border-radius: 4px; padding: 0 .3rem; }
 
+  /* 主機 */
+  .host .sech { text-align: left; font-size: 12px; }
+  .hth, .htr { display: grid; grid-template-columns: 62px 86px 42px 54px 30px 38px 1fr 1fr 1fr 66px 66px; gap: .45rem; align-items: center; font-size: 10.5px; }
+  .hth { color: #8b8c99; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
+  .htr { padding: .3rem 0; border-bottom: 1px solid #1e1f27; }
+  .htr .ip { font-family: var(--mono, monospace); color: #c8c9d3; }
+  .g { color: #4ade80; } .b { color: #60a5fa; }
+  .ub { display: grid; grid-template-columns: 1fr 38px; align-items: center; gap: .3rem; }
+  .ub i { display: block; height: 10px; border-radius: 2px; background: #4ade80; }
+  .ub i.w { background: linear-gradient(90deg, #4ade80, #facc15); }
+
+  .ub em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: #d8d9e0; }
+  .ub { background: linear-gradient(#23242c, #23242c) 0 50% / calc(100% - 38px - .3rem) 10px no-repeat; }
+  .hrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  .hrow { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: .6rem; }
+  .cap { stroke: #f87171; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .hu { fill: none; stroke: #fbbf24; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .host .chart svg { min-height: 70px; }
+  .lg2 .am { color: #fbbf24; }
+  .pth, .ptr { display: grid; grid-template-columns: 1.5fr 48px 54px 54px 1fr; gap: .4rem; align-items: center; font-size: 10.5px; }
+  .pth { color: #8b8c99; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
+  .ptr { padding: .28rem 0; border-bottom: 1px solid #1e1f27; }
+  .dv { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gs { display: grid; gap: .55rem; align-content: center; }
+  .gg { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; align-items: center; }
+  .gn { grid-column: 1 / -1; color: #c8c9d3; font-size: 10.5px; }
+  .seg2 { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
+  .seg2 i { height: 12px; border-radius: 1px; background: #1f3b2a; }
+  .seg2 i.on { background: #4ade80; }
+  .gg b { color: #4ade80; font-size: 1rem; }
+  .stiles { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+  .stiles div { background: #2f9e5b; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .5rem .3rem; text-align: center; }
+  .stiles span { font-size: 10px; color: #e7fbe9; }
+  .stiles b { font-size: 1.05rem; color: #fff; }
+  .utr { display: grid; grid-template-columns: 52px 1fr 52px; gap: .4rem; align-items: center; padding: .26rem 0; border-bottom: 1px solid #1e1f27; font-size: 10.5px; }
+  .uc { color: #8b8c99; }
+  .un { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .us { color: #4ade80; font-weight: 700; text-align: right; }
+  .us.bad { color: #f87171; }
+
   @media (max-width: 900px) {
+    /* 手機：只留主機、IP 與三個使用率 */
+    .hth, .htr { grid-template-columns: 52px 74px 1fr 1fr 1fr; gap: .35rem; }
+    .hth > :nth-child(n+3):nth-child(-n+6), .htr > :nth-child(n+3):nth-child(-n+6),
+    .hth > :nth-child(n+10), .htr > :nth-child(n+10) { display: none; }
+    .ub { grid-template-columns: 1fr 34px; background-size: calc(100% - 34px - .3rem) 10px; }
+    .hrow3, .hrow { grid-template-columns: 1fr; }
     .war { grid-template-columns: 1fr 1fr; }
     .branch, .service { grid-template-columns: 1fr; }
     .netrow { grid-template-columns: 1fr 1fr; }
