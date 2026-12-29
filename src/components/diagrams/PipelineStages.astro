@@ -84,7 +84,7 @@ const post = [
   .trigger { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
   .chip {
     display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem;
-    padding: .35rem .8rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    padding: .35rem .8rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
   }
   .params { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
   .plabel { color: var(--muted); font-size: .82rem; margin-right: .2rem; }
@@ -92,14 +92,14 @@ const post = [
 
   .options {
     display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted);
-    border: 1px dashed var(--border); border-radius: 10px; padding: .5rem .8rem;
+    border: 1px dashed var(--border); border-radius: 8px; padding: .5rem .8rem;
   }
   .options b { font-family: var(--mono); color: var(--text); }
 
   .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; }
   .stage {
     position: relative; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--accent);
-    border-radius: 12px; padding: 1rem 1rem 1.1rem;
+    border-radius: 8px; padding: 1rem 1rem 1.1rem;
   }
   .stage:not(:last-child)::after {
     content: '›'; position: absolute; right: -1.2rem; top: 2.1rem; font-size: 1.6rem; line-height: 1;
@@ -107,7 +107,7 @@ const post = [
   }
   .sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
   .num { font-family: var(--mono); font-size: .8rem; font-weight: 700; color: var(--muted); }
-  .si { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+  .si { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
   .sn { font-family: var(--mono); font-weight: 700; font-size: 1rem; }
   .ss { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
   .stage ul { margin: 0; padding-left: 1rem; font-size: .86rem; }
@@ -119,10 +119,10 @@ const post = [
 
   .post {
     display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .9rem; align-items: stretch;
-    border: 1px solid var(--border); border-radius: 12px; padding: .9rem; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: .9rem; background: var(--surface-2);
   }
   .post-label { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--mono); font-weight: 700; color: var(--muted); text-align: center; letter-spacing: .1em; }
-  .pc { display: flex; gap: .7rem; align-items: flex-start; background: var(--surface); border-radius: 10px; padding: .8rem; border: 1px solid var(--border); }
+  .pc { display: flex; gap: .7rem; align-items: flex-start; background: var(--surface); border-radius: 8px; padding: .8rem; border: 1px solid var(--border); }
   .pi { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; color: #fff; }
   .ok .pi { background: var(--ok); }
   .bad .pi { background: var(--bad); }

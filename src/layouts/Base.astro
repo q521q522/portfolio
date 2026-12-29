@@ -1,5 +1,6 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { languages, ui, url, asset, type Lang } from '../i18n';
 import { profile } from '../data/profile';
@@ -20,10 +21,9 @@ const pageTitle = title ? `${title} | ${profile.name.en}` : siteName;
 const desc = description ?? profile.tagline[lang];
 
 const nav = [
-  { href: url(lang, '/'), label: t.nav.home, match: (p: string) => p === '/' },
-  { href: url(lang, '/about'), label: t.nav.about, match: (p: string) => p.startsWith('/about') },
   { href: url(lang, '/projects'), label: t.nav.projects, match: (p: string) => p.startsWith('/projects') },
   { href: url(lang, '/notes'), label: t.nav.notes, match: (p: string) => p.startsWith('/notes') },
+  { href: url(lang, '/about'), label: t.nav.about, match: (p: string) => p.startsWith('/about') },
 ];
 const canonical = new URL(url(lang, path), Astro.site).href;
 ---
@@ -35,7 +35,7 @@ const canonical = new URL(url(lang, path), Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
-    <meta name="theme-color" content="#0c0c11" />
+    <meta name="theme-color" content="#F6F5F1" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="zh-Hant" href={new URL(url('zh', path), Astro.site).href} />
     <link rel="alternate" hreflang="en" href={new URL(url('en', path), Astro.site).href} />
@@ -49,8 +49,7 @@ const canonical = new URL(url(lang, path), Astro.site).href;
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href={url(lang, '/')}>
-          <span class="mark" aria-hidden="true">EL</span>
-          <span class="bn">{profile.name.en}</span>
+          <span>{profile.name.en}</span>
         </a>
         <nav aria-label="Main">
           <ul>
@@ -62,7 +61,7 @@ const canonical = new URL(url(lang, path), Astro.site).href;
         <a class="lang" href={url(other, path)} hreflang={other === 'zh' ? 'zh-Hant' : 'en'} lang={other === 'zh' ? 'zh-Hant' : 'en'}>
           {t.switchTo}
         </a>
-        <a class="btn cta" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a class="cta" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
       </div>
     </header>
 
@@ -73,7 +72,6 @@ const canonical = new URL(url(lang, path), Astro.site).href;
     <footer class="site-footer">
       <div class="container foot">
         <a class="brand" href={url(lang, '/')}>
-          <span class="mark" aria-hidden="true">EL</span>
           <span>{profile.name.en}</span>
         </a>
         <span class="copy">© {new Date().getFullYear()} {profile.name.en} · {t.footer}</span>
@@ -89,38 +87,32 @@ const canonical = new URL(url(lang, path), Astro.site).href;
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 20;
-    background: rgba(12, 12, 17, .72);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    background: rgba(246, 245, 241, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
   }
-  .bar { display: flex; align-items: center; gap: 1rem; height: 68px; }
-  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--text); letter-spacing: -.01em; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; min-height: 64px; padding: .6rem 0; }
+  .brand { font-weight: 700; color: var(--text); font-size: 1.02rem; letter-spacing: -.01em; }
   .brand:hover { text-decoration: none; }
-  .mark {
-    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-    background: var(--grad); color: #fff; font-size: .8rem; font-weight: 800;
-    box-shadow: 0 4px 14px rgba(127, 29, 255, .45);
-  }
   nav { margin-left: auto; }
-  nav ul { display: flex; gap: .2rem; list-style: none; margin: 0; padding: .3rem; border-radius: 999px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .06); }
-  nav a { display: block; color: var(--muted); padding: .35rem .95rem; border-radius: 999px; font-weight: 600; font-size: .92rem; }
-  nav a:hover { color: var(--text); text-decoration: none; }
-  nav a[aria-current='page'] { color: #fff; background: var(--accent-soft); }
-  .lang { font-size: .85rem; font-weight: 700; padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); }
-  .lang:hover { border-color: var(--accent); text-decoration: none; }
-  .cta { padding: .5rem 1.1rem; font-size: .88rem; }
+  nav ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; }
+  nav a, .lang { color: var(--body); font-size: .93rem; font-weight: 500; }
+  nav a:hover, .lang:hover { color: var(--text); }
+  nav a[aria-current='page'] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .lang { font-family: var(--mono); font-size: .85rem; }
+  .cta { font-size: .88rem; font-weight: 600; color: var(--text); padding: .4rem .85rem; border: 1px solid var(--text); border-radius: 6px; }
+  .cta:hover { background: var(--text); color: var(--bg); text-decoration: none; }
 
-  .site-footer { border-top: 1px solid var(--border); padding: 2.2rem 0; color: var(--muted); font-size: .88rem; }
+  .site-footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: .86rem; }
   .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
-  .links { display: flex; gap: 1.2rem; }
+  .links { display: flex; gap: 1.2rem; font-family: var(--mono); }
   .links a { color: var(--muted); }
   .links a:hover { color: var(--text); }
 
-  @media (max-width: 760px) {
-    .bn, .cta { display: none; }
-    .bar { gap: .5rem; }
-    nav ul { gap: 0; padding: .2rem; }
-    nav a { padding: .3rem .5rem; font-size: .8rem; white-space: nowrap; }
-    .lang { padding: .3rem .6rem; font-size: .78rem; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .bar { gap: .3rem 1rem; }
+    nav { margin-left: 0; order: 3; width: 100%; }
+    nav ul { gap: 1.2rem; }
+    .lang { margin-left: auto; }
   }
 </style>

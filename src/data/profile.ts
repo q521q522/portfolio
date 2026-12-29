@@ -30,7 +30,7 @@ export const profile = {
   focus: [
     {
       icon: 'server',
-      title: { zh: '虛擬化與作業系統', en: 'Virtualization & OS' },
+      title: { zh: '虛擬化', en: 'Virtualization' },
       desc: { zh: 'VMware / Hyper-V 平台維運、OS 母版與資安基準', en: 'VMware / Hyper-V operations, golden images, security baselines' },
       tools: ['VMware vSphere', 'Hyper-V', 'RHEL', 'Windows Server'],
     },
@@ -38,7 +38,7 @@ export const profile = {
       icon: 'layers',
       title: { zh: '容器平台', en: 'Container Platform' },
       desc: { zh: 'Kubernetes 叢集、負載平衡與私有映像倉庫', en: 'Kubernetes clusters, load balancing, private registry' },
-      tools: ['Kubernetes', 'Tanzu', 'Harbor', 'NSX ALB'],
+      tools: ['Kubernetes', 'VMware Tanzu', 'Harbor', 'NSX ALB'],
     },
     {
       icon: 'activity',
@@ -48,9 +48,9 @@ export const profile = {
     },
     {
       icon: 'zap',
-      title: { zh: '維運自動化', en: 'Automation' },
+      title: { zh: '自動化', en: 'Automation' },
       desc: { zh: '從申請、核准到執行全自動，留下完整稽核軌跡', en: 'Request → approval → execution, fully automated and auditable' },
-      tools: ['Ansible', 'Jenkins', 'Jira', 'PowerCLI'],
+      tools: ['Ansible', 'Jenkins', 'Jira', 'PowerCLI', 'GitLab'],
     },
   ],
 
