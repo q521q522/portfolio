@@ -11,12 +11,12 @@ export const profile = {
 
   tagline: {
     zh: '從應用走到底層，打造穩定、自動化、好維運的基礎架構。',
-    en: 'From applications down to the metal — building infrastructure that is stable, automated and easy to operate.',
+    en: 'From applications down to the metal, building infrastructure that is stable, automated and easy to operate.',
   },
 
   summary: {
     zh: '10 年以上 IT 系統經驗，近年專注於基礎架構。熟悉虛擬化平台、Kubernetes、集中監控與維運自動化，擅長把人工作業標準化、自動化，並兼顧資安與稽核要求。',
-    en: '10+ years in IT systems, focused on infrastructure in recent years. I work on virtualization, Kubernetes, centralised observability and operations automation — making manual work standardised, automated and audit-ready.',
+    en: '10+ years in IT systems, focused on infrastructure in recent years. I work on virtualization, Kubernetes, centralised observability and operations automation, making manual work standardised, automated and audit-ready.',
   },
 
   metrics: [
@@ -97,6 +97,7 @@ export const profile = {
         zh: 'OS 母版、資安基準與部署步驟先定成一份標準，每台主機長得一樣，問題才好重現、好排除。',
         en: 'Golden images, security baselines and build steps become one standard, so every host looks the same and problems are easy to reproduce.',
       },
+      link: { href: '/notes/cis-benchmark-audit', zh: '相關筆記：CIS 組態檢核', en: 'Note: CIS configuration audits' },
     },
     {
       icon: 'zap',
@@ -105,6 +106,7 @@ export const profile = {
         zh: '重複的人工作業交給 Ansible、Jenkins 與 PowerCLI，讓流程能一鍵執行、結果一致。',
         en: 'Repeated manual work moves to Ansible, Jenkins and PowerCLI, so a process runs with one click and gives the same result every time.',
       },
+      link: { href: '/notes/powercli-batch-operations', zh: '相關筆記：PowerCLI 批次作業', en: 'Note: batch work with PowerCLI' },
     },
     {
       icon: 'activity',
@@ -113,6 +115,7 @@ export const profile = {
         zh: '指標與日誌集中收集、異常主動告警，在使用者發現之前先知道哪裡出問題。',
         en: 'Metrics and logs are collected in one place with proactive alerts, so I know what broke before users do.',
       },
+      link: { href: '/projects/monitoring-platform', zh: '專案：集中式監控與日誌平台', en: 'Project: monitoring and logging platform' },
     },
     {
       icon: 'shield',
@@ -121,6 +124,7 @@ export const profile = {
         zh: '從申請、核准到執行都留下紀錄；帳密集中管理、不寫死在腳本裡。',
         en: 'Request, approval and execution are all on record; credentials are managed centrally, never hard-coded in scripts.',
       },
+      link: { href: '/projects/vm-self-service#workflow', zh: '專案：VM 自助服務的申請單流程', en: 'Project: the VM self-service ticket workflow' },
     },
   ],
 

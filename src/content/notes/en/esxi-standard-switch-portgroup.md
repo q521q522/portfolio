@@ -1,6 +1,6 @@
 ---
 title: Creating a vSwitch, Port Groups and a vMotion VMkernel on ESXi
-description: When adding a host to a cluster, copy an existing host's networking — standard switch, port groups, NIC teaming and a VMkernel adapter for vMotion.
+description: "When adding a host to a cluster, copy an existing host's networking: standard switch, port groups, NIC teaming and a VMkernel adapter for vMotion."
 date: 2026-12-28
 series: vsphere
 order: 3

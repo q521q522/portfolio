@@ -1,6 +1,6 @@
 ---
 title: "Helm in Practice: Custom Values, Dry Runs and Upgrades"
-description: A full Helm workflow using an open-source web app as the example — pull the chart, override only what you need, template and dry-run first, then install, upgrade and remove.
+description: "A full Helm workflow using an open-source web app as the example: pull the chart, override only what you need, template and dry-run first, then install, upgrade and remove."
 date: 2026-12-28
 series: k8s
 order: 3
@@ -27,14 +27,14 @@ helm pull demo/app-chart --untar     # download and extract
 
 ## 2. Override only what you change
 
-Copy the chart's `values.yaml` to `custom-values.yaml` and **keep only the items you change** — image source pointed at Harbor, resource limits, Service type. When the chart is upgraded, the diff stays readable.
+Copy the chart's `values.yaml` to `custom-values.yaml` and **keep only the items you change**: image source pointed at Harbor, resource limits, Service type. When the chart is upgraded, the diff stays readable.
 
 ## 3. Look at the rendered output
 
 ```bash
 # defaults
 helm template demo-app ./app-chart
-# with your overrides — check the YAML is what you expect
+# with your overrides; check the YAML is what you expect
 helm template demo-app ./app-chart -f custom-values.yaml
 ```
 
@@ -86,4 +86,4 @@ helm uninstall demo-app -n demo
 
 - Keep `custom-values.yaml` in Git so every deployment is recorded.
 - Point the image at Harbor so the TKC can pull it, with Harbor's CA already in the Cluster YAML.
-- If Pods don't start, check `kubectl describe pod` first. TKC's default Pod Security is strict — see part 3 of *Creating a TKC*.
+- If Pods don't start, check `kubectl describe pod` first. TKC's default Pod Security is strict. See part 3 of *Creating a TKC*.

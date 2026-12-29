@@ -15,7 +15,7 @@ const zh = lang === 'zh';
 const p = projects.find((x) => x.slug === 'monitoring-platform')!;
 
 const goals = [
-  { icon: 'search', t: zh ? '集中查詢' : 'One place to look', d: zh ? '所有主機的日誌與指標集中在同一個平台，不用再逐台登入查找。' : 'Logs and metrics from every host in one platform — no more logging into servers one by one.' },
+  { icon: 'search', t: zh ? '集中查詢' : 'One place to look', d: zh ? '所有主機的日誌與指標集中在同一個平台，不用再逐台登入查找。' : 'Logs and metrics from every host in one platform, with no more logging into servers one by one.' },
   { icon: 'layers', t: zh ? '高可用、扛得住尖峰' : 'Highly available', d: zh ? 'Kafka、Logstash、Elasticsearch 皆以多節點叢集部署；Kafka 吸收尖峰流量，下游維護也不掉資料。' : 'Kafka, Logstash and Elasticsearch all run as multi-node clusters; Kafka absorbs bursts so downstream maintenance loses nothing.' },
   { icon: 'message', t: zh ? '主動告警' : 'Proactive alerting', d: zh ? '異常由 Grafana 主動推送 Email 與即時通訊，不靠人工巡檢發現。' : 'Grafana pushes anomalies to email and chat instead of waiting for someone to notice.' },
   { icon: 'refresh', t: zh ? '好維運、好擴充' : 'Easy to run and extend', d: zh ? '新增日誌來源只要加一組 Topic 與 Pipeline；資料保存與清理全自動。' : 'A new log source is one topic plus one pipeline; retention and clean-up run themselves.' },
@@ -39,7 +39,7 @@ const exporters = [
 
 const dashboards = [
   { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', d: zh ? '所有設備依分類與子系統呈現健康狀態，每台設備一個燈號；外部服務端點顯示延遲走勢，下方即時列出虛擬化平台的異常事件。' : 'Every device shown by category and subsystem, one light per device; external endpoints show latency trends, with live virtualisation alerts underneath.' },
-  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '以地圖呈現各據點網路設備的燈號，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。' : 'A map lights up each site’s network devices, so an outage is visible at a glance, alongside link utilisation and traffic trends.' },
+  { v: 'branch', t: zh ? '網路及線路儀表板' : 'Network & WAN dashboard', d: zh ? '每台據點網路設備一個燈號，一眼看出哪裡斷線；並列出各線路的使用率與流量趨勢。' : 'Every site network device gets its own light, so an outage is visible at a glance, alongside link utilisation and traffic trends.' },
   { v: 'service', t: zh ? '線上服務狀態儀表板' : 'Online service dashboard', d: zh ? '對外服務的健康度、即時／平均／尖峰延遲與憑證剩餘天數，憑證快到期會提前告警；同時監看 WAF Session，連線數一旦超過門檻就標示異常並告警，並列出來源與熱門 URL 排行，快速找出可疑連線。' : 'Health, live / average / peak latency and certificate days left for customer-facing services, with an early alert before a certificate expires; plus WAF session monitoring: when sessions cross the threshold the panel flags an anomaly, raises an alert and ranks sources and top URLs so suspicious connections stand out.' },
 ] as const;
 
@@ -70,12 +70,22 @@ const results = [
         <span><Icon name="server" size={16} /> {zh ? '1,000+ 台設備' : '1,000+ devices'}</span>
         <span><Icon name="user" size={16} /> {zh ? '一人負責規劃、建置、儀表板與維運' : 'Sole engineer: design, build, dashboards and operations'}</span>
       </div>
+      <nav class="toc mono" aria-label={zh ? '本頁段落' : 'On this page'}>
+        <a href="#goals">{zh ? '設計目標' : 'Goals'}</a>
+        <a href="#architecture">{zh ? '系統架構' : 'Architecture'}</a>
+        <a href="#routing">{zh ? '日誌分流' : 'Log routing'}</a>
+        <a href="#coverage">{zh ? '收集範圍' : 'Coverage'}</a>
+        <a href="#lifecycle">{zh ? '資料生命週期' : 'Data lifecycle'}</a>
+        <a href="#dashboards">{zh ? '儀表板' : 'Dashboards'}</a>
+        <a href="#stack">{zh ? '整合與技術棧' : 'Integrations'}</a>
+        <a href="#results">{zh ? '成果' : 'Results'}</a>
+      </nav>
       <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>
     </div>
   </section>
 
   <!-- 設計目標 -->
-  <section class="section">
+  <section class="section" id="goals">
     <div class="container">
       <span class="eyebrow">{zh ? '設計目標' : 'Goals'}</span>
       <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
@@ -92,7 +102,7 @@ const results = [
   </section>
 
   <!-- 架構 -->
-  <section class="section alt">
+  <section class="section alt" id="architecture">
     <div class="container">
       <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
       <h2>{zh ? '兩條管線：日誌主動推送、指標定期抓取' : 'Two pipelines: logs are pushed, metrics are scraped'}</h2>
@@ -106,7 +116,7 @@ const results = [
   </section>
 
   <!-- 日誌分流 -->
-  <section class="section">
+  <section class="section" id="routing">
     <div class="container">
       <span class="eyebrow">{zh ? '日誌分流' : 'Log routing'}</span>
       <h2>{zh ? '一種來源，一條專屬路徑' : 'One source, one dedicated lane'}</h2>
@@ -120,7 +130,7 @@ const results = [
   </section>
 
   <!-- 收集範圍 -->
-  <section class="section alt">
+  <section class="section alt" id="coverage">
     <div class="container">
       <span class="eyebrow">{zh ? '收集範圍' : 'Coverage'}</span>
       <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
@@ -143,7 +153,7 @@ const results = [
   </section>
 
   <!-- 生命週期 -->
-  <section class="section">
+  <section class="section" id="lifecycle">
     <div class="container">
       <span class="eyebrow">{zh ? '資料生命週期' : 'Data lifecycle'}</span>
       <h2>{zh ? '保存與清理全自動' : 'Retention runs itself'}</h2>
@@ -157,7 +167,7 @@ const results = [
   </section>
 
   <!-- 儀表板 -->
-  <section class="section alt">
+  <section class="section alt" id="dashboards">
     <div class="container">
       <span class="eyebrow">Grafana</span>
       <h2>{zh ? '三個儀表板，三種視角' : 'Three dashboards, three viewpoints'}</h2>
@@ -178,7 +188,7 @@ const results = [
   </section>
 
   <!-- 整合 -->
-  <section class="section">
+  <section class="section" id="stack">
     <div class="container">
       <span class="eyebrow">{zh ? '整合與技術棧' : 'Integrations & stack'}</span>
       <h2>{zh ? '接上公司既有的帳號與通知管道' : 'Plugged into existing identity and messaging'}</h2>
@@ -198,7 +208,7 @@ const results = [
   </section>
 
   <!-- 成果 -->
-  <section class="section alt">
+  <section class="section alt" id="results">
     <div class="container">
       <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
       <h2>{zh ? '規模' : 'Scale'}</h2>
@@ -262,4 +272,7 @@ const results = [
     .dfig, .dfig.rev { grid-template-columns: 1fr; gap: 1rem; }
     .dfig.rev .dtxt { order: 0; }
   }
+  .toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.4rem; font-size: .82rem; }
+  .toc a { color: var(--accent); }
+  .section[id] { scroll-margin-top: 80px; }
 </style>

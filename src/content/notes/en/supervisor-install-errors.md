@@ -1,6 +1,6 @@
 ---
 title: Six Supervisor Install Errors and How to Fix Them
-description: Common errors when enabling vSphere with Tanzu, with cause and fix — proxy, firewall ports, failing system Pods, offline images and Harbor certificates.
+description: "Common errors when enabling vSphere with Tanzu, with cause and fix: proxy, firewall ports, failing system Pods, offline images and Harbor certificates."
 date: 2026-12-28
 series: tanzu
 order: 5
@@ -92,7 +92,7 @@ It came back healthy.
 
 **Symptom**
 
-While enabling Tanzu, the controller in `vmware-system-capw` never started — its image pointed at an external registry the air-gapped environment could not reach.
+While enabling Tanzu, the controller in `vmware-system-capw` never started: its image pointed at an external registry the air-gapped environment could not reach.
 
 **Fix: bring the image in by hand**
 
@@ -122,12 +122,12 @@ After the TKC is up, deploying an app shows `x509: certificate signed by unknown
 
 **Cause and fix**
 
-The nodes don't trust Harbor's certificate. Editing `TkgServiceConfiguration` on the Supervisor used to work, but newer releases overwrite it. Put the CA in the Cluster YAML under `osConfiguration.trust` instead — see *Creating a TKC*.
+The nodes don't trust Harbor's certificate. Editing `TkgServiceConfiguration` on the Supervisor used to work, but newer releases overwrite it. Put the CA in the Cluster YAML under `osConfiguration.trust` instead. See *Creating a TKC*.
 
-If the error is a **timeout** rather than `x509`, it is usually networking — for example a Docker subnet on the Harbor host swallowing return traffic. See *Can't Reach Harbor After a Reboot*.
+If the error is a **timeout** rather than `x509`, it is usually networking, for example a Docker subnet on the Harbor host swallowing return traffic. See *Can't Reach Harbor After a Reboot*.
 
 ## Suggested order of investigation
 
 1. Read the full error on the **Workload Management** page.
-2. Anything mentioning `timeout` or `deadline` — suspect **proxy and firewall** first.
-3. Anything naming a Pod — log in to the Supervisor, `kubectl get pods -A`, and deal with the failing Pod.
+2. Anything mentioning `timeout` or `deadline`: suspect **proxy and firewall** first.
+3. Anything naming a Pod: log in to the Supervisor, `kubectl get pods -A`, and deal with the failing Pod.

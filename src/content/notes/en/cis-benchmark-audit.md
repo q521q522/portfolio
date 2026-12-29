@@ -38,7 +38,7 @@ Each item gets one of four states:
 | State | Meaning |
 |---|---|
 | `PASS` | Compliant |
-| `FAIL` | Not compliant — fix it or document an exception |
+| `FAIL` | Not compliant: fix it or document an exception |
 | `INFO` | Needs human judgement, e.g. roles with high-risk verbs listed for review |
 | `N/A` | The file doesn't exist on this node role |
 
@@ -49,13 +49,13 @@ Results go to the screen and to a CSV named with the cluster or host and a times
 
 - **One result function**: every item goes through the same function that writes "ID, description, state, detail", so screen and CSV share one format that is easy to consolidate and diff.
 - **Compare permissions as octal**: for "no wider than 600", treat the value from `stat -c %a` and the limit as octal numbers rather than comparing strings.
-- **Read flags from the running process**: parse the real arguments of kube-apiserver, etcd and kubelet from `ps` — it reflects reality better than config files. kubelet settings may be on the command line or in `/var/lib/kubelet/config.yaml`, so check both.
+- **Read flags from the running process**: parse the real arguments of kube-apiserver, etcd and kubelet from `ps`, which reflects reality better than config files. kubelet settings may be on the command line or in `/var/lib/kubelet/config.yaml`, so check both.
 - **Missing files are N/A**: a worker has no control-plane config files; that is expected, not a FAIL.
 
-> Community tools such as kube-bench already exist — run one first, then add your own custom checks on top.
+> Community tools such as kube-bench already exist. Run one first, then add your own custom checks on top.
 
 ## Practical advice
 
 - **A FAIL doesn't always mean change it.** Flags on Tanzu-managed components are set by the platform; record an exception instead.
-- Keep every CSV and diff against the last run — **items that changed** deserve the most attention.
+- Keep every CSV and diff against the last run: **items that changed** deserve the most attention.
 - `INFO` items need a human review and sign-off, e.g. custom roles with bind / escalate.

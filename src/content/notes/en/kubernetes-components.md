@@ -19,7 +19,7 @@ The most common troubleshooting question is "where do I change this?". Mapping c
 | **etcd** | Cluster state database; only the apiserver reads and writes it directly |
 | **kube-scheduler** | Decides which node a new Pod goes to |
 | **kube-controller-manager** | Runs the controllers that drive actual state towards desired state, e.g. keeping a Deployment's replica count |
-| **cloud-controller-manager** | Integrates with the underlying platform — load balancers, node lifecycle; on Tanzu, vSphere |
+| **cloud-controller-manager** | Integrates with the underlying platform: load balancers, node lifecycle; on Tanzu, vSphere |
 
 In kubeadm-style clusters most of these run as **static pods** defined by YAML in `/etc/kubernetes/manifests/`. The kubelet watches that directory and restarts a component whenever its file changes.
 
@@ -38,12 +38,12 @@ In kubeadm-style clusters most of these run as **static pods** defined by YAML i
 | `~/.kube/config` | kubeconfig used by kubectl |
 | `/etc/kubernetes/manifests/` | Static pod definitions for apiserver, controller-manager, scheduler, etcd |
 | `/etc/kubernetes/pki/` | Cluster certificates and keys |
-| `/etc/kubernetes/admin.conf` | Admin kubeconfig — the most powerful credential |
+| `/etc/kubernetes/admin.conf` | Admin kubeconfig, the most powerful credential |
 | `/etc/kubernetes/scheduler.conf`, `controller-manager.conf` | kubeconfigs those components use to reach the apiserver |
 | `/etc/kubernetes/kubelet.conf` | kubeconfig the kubelet uses to reach the apiserver |
 | `/var/lib/kubelet/config.yaml` | kubelet configuration |
 
-> The **permissions and ownership** of these files are exactly what the CIS Benchmark checks — see *Routine Kubernetes Configuration Audits with the CIS Benchmark*.
+> The **permissions and ownership** of these files are exactly what the CIS Benchmark checks. See *Routine Kubernetes Configuration Audits with the CIS Benchmark*.
 
 ## Where to start when debugging
 

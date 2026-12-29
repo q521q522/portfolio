@@ -21,6 +21,7 @@ export const projects = [
       zh: '涵蓋 1,000+ 台設備健康狀態、100+ 台網路設備、10+ 個線上服務探測。',
       en: 'Covers the health of 1,000+ devices, 100+ network devices and 10+ online service probes.',
     },
+    role: { zh: '一人負責：規劃、建置、儀表板與維運', en: 'Sole engineer: design, build, dashboards and operations' },
     tags: ['Kafka', 'Logstash', 'Elasticsearch', 'Prometheus', 'Grafana', 'Filebeat', 'RHEL'],
     stats: [
       { value: '1,000+', label: { zh: '台設備健康監控', en: 'devices health-checked' } },
@@ -53,11 +54,12 @@ export const projects = [
       zh: '已處理 100+ 張申請單，交付時間縮短 80% 以上，一般操作單次約數秒完成。',
       en: '100+ requests handled, delivery over 80% faster, and a typical run finishes in seconds.',
     },
+    role: { zh: '負責：架構設計、流程整合、Pipeline 開發', en: 'My part: architecture, integration and pipeline development' },
     tags: ['Jira', 'Jenkins', 'GitLab', 'Ansible', 'PowerCLI', 'VMware', 'Hyper-V'],
     stats: [
       { value: '80%+', label: { zh: '交付時間縮短', en: 'faster delivery' } },
       { value: '100+', label: { zh: '張申請單', en: 'requests handled' } },
-      { value: '秒級', label: { zh: '單次執行時間', en: 'per run (seconds)' } },
+      { value: { zh: '秒級', en: 'Seconds' }, label: { zh: '快照／電源操作', en: 'per snapshot / power run' } },
     ],
     flow: [
       { icon: 'file', t: { zh: '線上申請', en: 'Request' }, s: 'Jira' },

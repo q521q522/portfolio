@@ -1,6 +1,6 @@
 ---
 title: Docker and Docker Compose Cheat Sheet
-description: Everyday commands, grouped by images, containers, networks, volumes and Compose — with when to use each and an example.
+description: Everyday commands, grouped by images, containers, networks, volumes and Compose, with when to use each and an example.
 date: 2026-12-28
 series: container
 order: 1
@@ -42,7 +42,7 @@ Everyday commands grouped by purpose, each with when to use it and an example.
 | `docker network disconnect <net> <container>` | Detach a container | `docker network disconnect my_net web` |
 | `docker network rm <net>` | Remove a network | `docker network rm my_net` |
 
-> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your existing subnets — see *Can't Reach Harbor After a Reboot*.
+> Always pass `--subnet` when creating networks so Docker never auto-assigns a range that collides with your existing subnets. See *Can't Reach Harbor After a Reboot*.
 
 ## Volumes
 
@@ -61,7 +61,7 @@ Everyday commands grouped by purpose, each with when to use it and an example.
 |---|---|
 | `docker compose up -d` | Start everything in the background (most used) |
 | `docker compose down` | Stop and remove containers and networks, **keep volumes** |
-| `docker compose down -v` | Also remove volumes — data is lost |
+| `docker compose down -v` | Also remove volumes; data is lost |
 | `docker compose restart [service]` | Restart after a config change |
 | `docker compose ps` | Service status |
 | `docker compose logs -f [service]` | Follow logs |
