@@ -1,14 +1,16 @@
 ---
+import SecNum from './SecNum.astro';
 // 專案內頁目錄：黏在頁首下方、可橫向滑動的標籤列，依捲動位置高亮目前段落（所有寬度同一種做法）
 interface Props { items: { id: string; label: string; n?: string }[]; label: string }
 const { items, label } = Astro.props;
 ---
+import SecNum from './SecNum.astro';
 
 <nav class="ptoc" aria-label={label} data-ptoc>
   <div class="container ptoc-in">
     <ul>
       {items.map((it) => (
-        <li><a href={`#${it.id}`} data-sec={it.id}>{it.n && <span class="pn" aria-hidden="true">{it.n}</span>}{it.label}</a></li>
+        <li><a href={`#${it.id}`} data-sec={it.id}>{it.n && <SecNum n={it.n} size="sm" />}{it.label}</a></li>
       ))}
     </ul>
   </div>
@@ -29,7 +31,6 @@ const { items, label } = Astro.props;
   a:hover { color: var(--text); text-decoration: none; background: var(--surface-2); }
   a[aria-current='true'] { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 650; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .pn { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--text); color: var(--bg); font-size: .75rem; font-weight: 700; }
 </style>
 
 <script>

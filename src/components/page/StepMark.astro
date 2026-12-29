@@ -1,0 +1,6 @@
+---
+// 步驟或說明標記：主色外框圓（全站規則：實心＝段落，外框＝步驟或說明）
+interface Props { n: string | number; size?: 'sm' | 'md' | 'lg' }
+const { n, size = 'md' } = Astro.props;
+---
+<span class:list={['num', 'outline', size !== 'md' && size]} aria-hidden="true">{n}</span>

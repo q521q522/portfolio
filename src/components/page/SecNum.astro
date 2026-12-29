@@ -1,0 +1,6 @@
+---
+// 段落編號：實心圓。只用在架構圖、段落目錄與段落小標（全站規則：實心＝段落，外框＝步驟或說明）
+interface Props { n: string | number; size?: 'sm' | 'md' | 'lg' }
+const { n, size = 'md' } = Astro.props;
+---
+<span class:list={['num', 'solid', size !== 'md' && size]} aria-hidden="true">{n}</span>
