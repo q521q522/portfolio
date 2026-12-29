@@ -5,42 +5,42 @@ import type { Lang } from '../i18n';
 export const series = {
   vsphere: {
     icon: 'server',
-    name: { zh: 'vSphere 維運', en: 'vSphere operations' },
+    name: { zh: 'vSphere', en: 'vSphere' },
     desc: { zh: 'vCenter／ESXi 的升級、網路設定、憑證與常見錯誤排除，以及用 PowerCLI 批次作業。', en: 'Upgrading vCenter and ESXi, host networking, certificates, common errors, and batch work with PowerCLI.' },
   },
   linux: {
     icon: 'activity',
-    name: { zh: 'Linux 維運', en: 'Linux operations' },
+    name: { zh: 'Linux', en: 'Linux' },
     desc: { zh: 'RHEL 的網路、校時、磁碟擴充、版本升級、開機救援，以及 Nginx、Proxy 與防火牆。', en: 'RHEL networking, time sync, disk growth, upgrades and boot recovery, plus Nginx, proxies and firewalls.' },
   },
   automation: {
     icon: 'zap',
-    name: { zh: '自動化工具', en: 'Automation tooling' },
+    name: { zh: '自動化', en: 'Automation' },
     desc: { zh: 'Ansible 與 Jenkins 在離線環境的安裝、Plugin 管理、Webhook 串接與憑證信任。', en: 'Ansible and Jenkins offline: installs, plugins, webhooks and certificate trust.' },
   },
   monitoring: {
     icon: 'activity',
-    name: { zh: '監控與日誌', en: 'Monitoring & logs' },
+    name: { zh: '監控', en: 'Monitoring' },
     desc: { zh: 'Grafana 的離線升級、Plugin 與面板技巧，以及用 rsyslog 集中日誌。', en: 'Grafana upgrades, plugins and panel tips offline, plus central logging with rsyslog.' },
   },
   tanzu: {
     icon: 'layers',
-    name: { zh: 'vSphere with Tanzu', en: 'vSphere with Tanzu' },
+    name: { zh: 'Tanzu', en: 'Tanzu' },
     desc: { zh: '從 AVI、Supervisor 到 TKC：Tanzu 的架構、建置與除錯。', en: 'From AVI and the Supervisor to TKCs: Tanzu architecture, setup and troubleshooting.' },
   },
   harbor: {
     icon: 'database',
-    name: { zh: 'Harbor 私有映像倉庫', en: 'Harbor private registry' },
+    name: { zh: 'Harbor', en: 'Harbor' },
     desc: { zh: '離線安裝、弱點掃描，以及網路問題的排查。', en: 'Offline install, vulnerability scanning and network troubleshooting.' },
   },
   container: {
     icon: 'download',
-    name: { zh: '容器基礎', en: 'Container basics' },
+    name: { zh: '容器基礎', en: 'Containers' },
     desc: { zh: 'Docker、Compose 與 Podman 的日常指令，以及在離線環境使用的注意事項。', en: 'Everyday Docker, Compose and Podman, and what changes behind a proxy.' },
   },
   k8s: {
     icon: 'cpu',
-    name: { zh: 'Kubernetes 維運', en: 'Kubernetes operations' },
+    name: { zh: 'Kubernetes', en: 'Kubernetes' },
     desc: { zh: '元件、網路、Helm 部署與 CIS 組態檢核。', en: 'Components, networking, Helm releases and CIS configuration audits.' },
   },
 } as const;

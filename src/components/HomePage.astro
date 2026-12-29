@@ -22,36 +22,20 @@ const metrics = [
   { v: '80%+', u: '', l: zh ? 'VM 交付時間縮短' : 'faster VM delivery', hi: true },
 ];
 
-// 專案的分類小字與右側示意畫面
-const kind: Record<string, { zh: string; en: string }> = {
-  'monitoring-platform': { zh: '監控與日誌', en: 'Observability' },
-  'vm-self-service': { zh: '維運自動化', en: 'Automation' },
-};
 
-// 系列簡稱：給筆記區最下方那行用
-const short: Record<string, { zh: string; en: string }> = {
-  vsphere: { zh: 'vSphere', en: 'vSphere' },
-  linux: { zh: 'Linux', en: 'Linux' },
-  automation: { zh: '自動化', en: 'Automation' },
-  monitoring: { zh: '監控', en: 'Monitoring' },
-  tanzu: { zh: 'Tanzu', en: 'Tanzu' },
-  harbor: { zh: 'Harbor', en: 'Harbor' },
-  container: { zh: '容器基礎', en: 'Containers' },
-  k8s: { zh: 'Kubernetes', en: 'Kubernetes' },
-};
 ---
 
 <Base lang={lang} path="/" description={zh ? '廖祐賢 Eric Liao，資深基礎架構工程師，10 年以上 IT 系統經驗。專注 VMware、Kubernetes、集中監控與維運自動化。' : 'Eric Liao, senior infrastructure engineer with 10+ years in IT systems, focused on VMware, Kubernetes, centralised monitoring and operations automation.'}>
   <section class="hero">
     <div class="container">
       <div class="hero-in">
-        <p class="kicker mono">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
+        <p class="kicker">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
         <h1>{zh ? <>我把重複的維運工作，<br />做成穩定、可追蹤的<span class="nw">自動流程。</span></> : <>I turn repetitive operations work into steady, traceable automated workflows.</>}</h1>
         <p class="lead">{zh
           ? '10 年以上 IT 系統經驗，近年負責 VMware、Kubernetes 平台維運，一人建置集中監控平台，並把 VM 從申請到交付整段自動化，同時兼顧資安要求，每一步都留下操作紀錄。'
           : '10+ years in IT systems. In recent years I have run VMware and Kubernetes platforms, built a centralised monitoring platform on my own, and automated VM delivery from request to hand-over, with security in mind and every step on record.'}</p>
         <div class="cta">
-          <a class="btn" href="#work">{zh ? '看兩個代表專案' : 'See two key projects'}</a>
+          <a class="btn" href="#work">{zh ? '看代表專案' : 'See key projects'}</a>
           <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </div>
@@ -79,7 +63,7 @@ const short: Record<string, { zh: string; en: string }> = {
       {projects.map((p, i) => (
         <article class="proj">
           <div class="ptext">
-            <p class="pk mono">0{i + 1} · {kind[p.slug]?.[lang] ?? p.category}</p>
+            <p class="pk"><span class="mono">0{i + 1}</span> · {p.area[lang]}</p>
             <h3><a href={url(lang, `/projects/${p.slug}`)}>{p.title[lang]}</a></h3>
             <p>{p.problem[lang]}</p>
             <p>{p.summary[lang]}</p>
@@ -110,7 +94,7 @@ const short: Record<string, { zh: string; en: string }> = {
         <table class="scope">
           <tbody>
             {profile.focus.map((f) => (
-              <tr><th scope="row">{f.title[lang]}</th><td class="mono">{f.tools.join(' · ')}</td></tr>
+              <tr><th scope="row">{f.title[lang]}</th><td>{f.tools.join(' · ')}</td></tr>
             ))}
           </tbody>
         </table>
@@ -123,13 +107,13 @@ const short: Record<string, { zh: string; en: string }> = {
             return (
               <li>
                 {c.verify
-                  ? <a href={c.verify} target="_blank" rel="noopener"><span class="cn">{name}</span><span class="cd mono">{c.date} ↗</span></a>
-                  : <div><span class="cn">{name}</span><span class="cd mono">{c.date}</span></div>}
+                  ? <a href={c.verify} target="_blank" rel="noopener"><span class="cn">{name}</span><span class="cd">{c.date} ↗</span></a>
+                  : <div><span class="cn">{name}</span><span class="cd">{c.date}</span></div>}
               </li>
             );
           })}
         </ul>
-        <a class="mono small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 查看全部徽章 ↗' : 'All badges on Credly ↗'}</a>
+        <a class="small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 查看全部徽章 ↗' : 'All badges on Credly ↗'}</a>
       </div>
     </div>
   </section>
@@ -138,12 +122,12 @@ const short: Record<string, { zh: string; en: string }> = {
     <div class="container">
       <div class="nhead">
         <h2>{zh ? '技術筆記' : 'Technical notes'}</h2>
-        <a class="mono" href={url(lang, '/notes')}>{zh ? `全部 ${total} 篇 →` : `All ${total} notes →`}</a>
+        <a href={url(lang, '/notes')}>{zh ? `全部 ${total} 篇 →` : `All ${total} notes →`}</a>
       </div>
       <ul class="nlist">
         {featured.map((n) => (
           <li>
-            <span class="ns mono">{series[n.data.series].name[lang]}</span>
+            <span class="ns">{series[n.data.series].name[lang]}</span>
             <a href={url(lang, `/notes/${n.slug}`)}>
               <strong>{n.data.title}</strong>
               <span>{n.data.description}</span>
@@ -151,9 +135,9 @@ const short: Record<string, { zh: string; en: string }> = {
           </li>
         ))}
       </ul>
-      <p class="sline mono">
+      <p class="sline">
         {stats.map((x, i) => (
-          <>{i > 0 && <span class="sep"> · </span>}<a href={url(lang, `/notes/#${x.k}`)}>{short[x.k][lang]} {x.count}</a></>
+          <>{i > 0 && <span class="sep"> · </span>}<a href={url(lang, `/notes/#${x.k}`)}>{series[x.k].name[lang]} {x.count}</a></>
         ))}
       </p>
     </div>
@@ -164,7 +148,7 @@ const short: Record<string, { zh: string; en: string }> = {
       <h2>{zh ? '一起聊聊基礎架構與自動化' : 'Let’s talk infrastructure and automation'}</h2>
       <p class="sub">{zh ? '想進一步了解我的經歷或專案細節，歡迎透過 LinkedIn 聯繫。' : 'Want to know more about my background or the projects? Reach out on LinkedIn.'}</p>
       <p class="cv">{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>
-      <p class="clinks mono">
+      <p class="clinks">
         <a class="hi" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
         <span class="sep">·</span>
         <a href={profile.github} target="_blank" rel="noopener">GitHub ↗</a>
@@ -220,7 +204,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .pimg:hover { text-decoration: none; }
   /* 戰情儀表板以 1040px 的桌機版面繪製，再縮放到欄寬（比例由下方 script 依欄寬計算，CSS 值為備援） */
   .zoom { width: 520px; zoom: 1; }
-  .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+  .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
   .cap a { font-family: var(--font); font-size: .88rem; font-weight: 600; }
 
   .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
@@ -243,7 +227,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .nhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
   .nhead a { font-size: .88rem; }
   .nlist { list-style: none; margin: 0; padding: 0; }
-  .nlist li { display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-top: 1px solid var(--border); }
+  .nlist li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-top: 1px solid var(--border); }
   .nlist li:last-child { border-bottom: 1px solid var(--border); }
   .ns { font-size: .8rem; color: var(--muted); padding-top: .15rem; }
   .nlist a { display: flex; flex-direction: column; gap: .25rem; color: var(--body); }
