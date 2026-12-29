@@ -1,0 +1,87 @@
+---
+// 送出後的申請單示意：狀態列 + 活動紀錄（單號、人員、時間皆為示意）
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+const flow = ['OPEN', 'WAITING FOR APPROVAL', 'APPROVED', 'RUNNING', 'COMPLETED'];
+const fields = zh
+  ? [['申請人', 'user01'], ['核准人', 'manager01'], ['平台', 'vCenter A'], ['操作', 'Snapshot Create'], ['目標 VM', 'app-01'], ['預計執行', '2026/12/21 09:00']]
+  : [['Requester', 'user01'], ['Approver', 'manager01'], ['Platform', 'vCenter A'], ['Action', 'Snapshot Create'], ['Target VM', 'app-01'], ['Run at', '2026/12/21 09:00']];
+type Ev = { at: string; who: string; bot?: boolean; t: string; st?: string; msg?: string };
+const log: Ev[] = zh
+  ? [
+      { at: '12/20 16:40', who: 'user01', t: '建立申請單', st: 'WAITING FOR APPROVAL' },
+      { at: '12/20 17:05', who: 'manager01', t: '核准', st: 'APPROVED' },
+      { at: '12/21 09:00', who: 'Jenkins', bot: true, t: '開始執行 Build #42', st: 'RUNNING' },
+      { at: '12/21 09:00', who: 'Jenkins', bot: true, t: '留言並更新狀態', st: 'COMPLETED', msg: 'Snapshot created · app-01 · 12s' },
+    ]
+  : [
+      { at: '12/20 16:40', who: 'user01', t: 'created the request', st: 'WAITING FOR APPROVAL' },
+      { at: '12/20 17:05', who: 'manager01', t: 'approved', st: 'APPROVED' },
+      { at: '12/21 09:00', who: 'Jenkins', bot: true, t: 'started build #42', st: 'RUNNING' },
+      { at: '12/21 09:00', who: 'Jenkins', bot: true, t: 'commented and updated the status', st: 'COMPLETED', msg: 'Snapshot created · app-01 · 12s' },
+    ];
+---
+
+<div class="tk" role="img" aria-label={zh ? '申請單示意：從建立、核准到 Jenkins 自動執行完成的狀態與活動紀錄' : 'Illustrative ticket: status and activity from creation and approval to the automated run'}>
+  <div class="bar">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="crumb">VMS-128 · {zh ? '建立快照：app-01' : 'Snapshot: app-01'}</span>
+    <span class="pill">COMPLETED</span>
+  </div>
+  <div class="body">
+    <ol class="flow">
+      {flow.map((s) => <li><i>✓</i>{s}</li>)}
+    </ol>
+    <dl class="fd">{fields.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    <div class="ah">{zh ? '活動紀錄' : 'Activity'}</div>
+    <ul class="log">
+      {log.map((e) => (
+        <li class:list={{ bot: e.bot }}>
+          <span class="at">{e.at}</span>
+          <span class="ev">
+            <b>{e.who}</b> {e.t}
+            {e.st && <span class="to">→ {e.st}</span>}
+            {e.msg && <code>{e.msg}</code>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .tk { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
+  .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
+  .dots { display: flex; gap: 5px; flex: none; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
+  .dots i:first-child { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #4ade80; }
+  .crumb { color: #a3a3b5; font-weight: 600; min-width: 0; overflow-wrap: break-word; }
+  .pill { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; color: #0b2a17; background: #4ade80; border-radius: 3px; padding: .1rem .45rem; }
+  .body { padding: 1rem 1.1rem 1.1rem; display: grid; gap: .9rem; }
+  .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .flow li { display: inline-flex; align-items: center; gap: .3rem; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: #c9cad3; background: #181a20; border: 1px solid #343645; border-radius: 4px; padding: .15rem .45rem; }
+  .flow li:last-child { color: #4ade80; border-color: rgba(74, 222, 128, .5); }
+  .flow i { font-style: normal; color: #4ade80; }
+  .fd { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .35rem .8rem; margin: 0; padding: .7rem .8rem; background: #181a20; border: 1px solid #23242c; border-radius: 6px; }
+  .fd dt { color: #8b8c99; }
+  .fd dd { margin: 0; color: #e5e6ee; font-weight: 600; white-space: nowrap; }
+  .ah { color: #a3a3b5; font-weight: 700; border-bottom: 1px solid #23242c; padding-bottom: .35rem; }
+  .log { list-style: none; margin: 0; padding: 0 0 0 .2rem; display: grid; gap: .7rem; }
+  .log li { position: relative; display: grid; grid-template-columns: 78px 1fr; gap: .6rem; padding-left: 1rem; }
+  .log li::before { content: ''; position: absolute; left: 0; top: .35rem; width: 7px; height: 7px; border-radius: 50%; background: #6b6c78; }
+  .log li:not(:last-child)::after { content: ''; position: absolute; left: 3px; top: 1rem; bottom: -.75rem; width: 1px; background: #2c2e38; }
+  .log li.bot::before { background: #4ade80; }
+  .at { font-family: var(--mono); font-size: 11px; color: #8b8c99; }
+  .ev { line-height: 1.5; }
+  .ev b { color: #f6f5f1; }
+  .log li.bot .ev b { color: #4ade80; }
+  .to { margin-left: .4rem; font-family: var(--mono); font-size: 10.5px; color: #a3a3b5; white-space: nowrap; }
+  .ev code { display: block; width: fit-content; max-width: 100%; margin-top: .3rem; font-family: var(--mono); font-size: 11px; color: #e5e6ee; background: #1c1e26; border: 1px solid #343645; border-radius: 4px; padding: .2rem .5rem; }
+  @media (max-width: 520px) {
+    .fd { grid-template-columns: auto 1fr; }
+    .log li { grid-template-columns: 1fr; gap: .1rem; }
+  }
+</style>

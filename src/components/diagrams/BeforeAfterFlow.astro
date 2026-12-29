@@ -1,0 +1,60 @@
+---
+// 導入前後對照：兩條流程，標出哪些步驟要人工處理（示意，不含任何環境資訊）
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+
+type Step = { t: string; auto?: boolean };
+const before: Step[] = zh
+  ? [{ t: '收到申請' }, { t: '轉交工程師' }, { t: '登入 vCenter / SCVMM' }, { t: '逐台手動操作' }, { t: '另外記錄結果' }]
+  : [{ t: 'Request comes in' }, { t: 'Passed to an engineer' }, { t: 'Log into vCenter / SCVMM' }, { t: 'Change each VM by hand' }, { t: 'Record the result elsewhere' }];
+const after: Step[] = zh
+  ? [{ t: '填 Jira 申請單' }, { t: '主管核准' }, { t: 'Jenkins + Ansible 執行', auto: true }, { t: '結果回寫申請單', auto: true }]
+  : [{ t: 'Fill in the Jira form' }, { t: 'Manager approves' }, { t: 'Jenkins + Ansible run it', auto: true }, { t: 'Result written to the ticket', auto: true }];
+const tag = (s: Step) => (s.auto ? (zh ? '自動' : 'Auto') : (zh ? '人工' : 'Manual'));
+const lanes = [
+  { k: 'before', h: zh ? '導入前' : 'Before', n: zh ? '5 個步驟都要人工處理' : 'All 5 steps done by hand', steps: before },
+  { k: 'after', h: zh ? '導入後' : 'After', n: zh ? '只剩申請與核准兩步需要人' : 'Only request and approval need a person', steps: after },
+];
+---
+
+<div class="baf" role="img" aria-label={zh ? '導入前後的處理流程對照：導入前 5 個步驟都是人工，導入後只剩申請與核准需要人工' : 'Before and after: five manual steps before, only request and approval are manual after'}>
+  {lanes.map((l) => (
+    <div class:list={['lane', l.k]}>
+      <div class="lh"><b>{l.h}</b><span>{l.n}</span></div>
+      <ol>
+        {l.steps.map((s) => (
+          <li class:list={{ auto: s.auto }}>
+            <span class="tg">{tag(s)}</span>
+            <span class="tx">{s.t}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+
+<style>
+  .baf { display: grid; gap: 1rem; }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem 1.1rem; }
+  .lane.before { border-left: 4px solid var(--bad); }
+  .lane.after { border-left: 4px solid var(--ok); }
+  .lh { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; margin-bottom: .8rem; }
+  .lh b { font-size: 1.05rem; color: var(--text); }
+  .lh span { color: var(--muted); font-size: .88rem; }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem 1.6rem; }
+  li { position: relative; display: flex; flex-direction: column; gap: .3rem; min-width: 0; flex: 1 1 0; padding: .6rem .75rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+  li:not(:last-child)::after { content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
+  .tx { font-weight: 600; color: var(--text); font-size: .92rem; line-height: 1.4; }
+  .tg { align-self: flex-start; font-family: var(--mono); font-size: .7rem; padding: .05rem .4rem; border-radius: 4px; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
+  li.auto { background: rgba(47, 125, 79, .07); border-color: rgba(47, 125, 79, .35); }
+  li.auto .tg { color: var(--ok); border-color: rgba(47, 125, 79, .45); }
+  .after li.auto:not(:last-child)::after { color: var(--ok); }
+
+  @media (max-width: 760px) {
+    ol { flex-direction: column; gap: 1.1rem; }
+    li { flex: none; flex-direction: row; align-items: center; gap: .6rem; }
+    li:not(:last-child)::after { content: '↓'; right: auto; left: 1.1rem; top: auto; bottom: -1.15rem; transform: none; }
+  }
+</style>
