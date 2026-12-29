@@ -50,10 +50,10 @@ const events = [
 // 線路：名稱與使用率皆為示意（tx / rx 分開呈現）
 const mk = (prefix: string, keys: string[], tx: number[], rx: number[]) =>
   keys.map((k, i) => ({ n: `${prefix} ${k}`, tx: tx[i], rx: rx[i] }));
-const backbone = mk(zh ? '骨幹線路' : 'Backbone', ['A', 'B', 'C', 'D', 'E', 'F'], [38, 28, 0.5, 7, 24, 94], [21, 0, 0.4, 20, 15, 8]);
-const siteLinks = mk(zh ? '據點線路' : 'Site link', ['01', '02', '03', '04', '05', '06'], [29, 0.5, 4, 39, 3, 5], [3, 0.8, 5, 8, 8, 2]);
+const backbone = mk(zh ? '骨幹線路' : 'Backbone', ['A', 'B', 'C', 'D'], [38, 28, 7, 94], [21, 0.4, 20, 8]);
+const siteLinks = mk(zh ? '據點線路' : 'Site link', ['01', '02', '03', '04'], [29, 0.5, 4, 39], [3, 0.8, 5, 8]);
 const linkSets = [
-  { h: zh ? '骨幹線路負載分析' : 'Backbone network load', rows: backbone, tr: spark(40, 2.4), top: zh ? '骨幹線路 F' : 'Backbone F' },
+  { h: zh ? '骨幹線路負載分析' : 'Backbone network load', rows: backbone, tr: spark(40, 2.4), top: zh ? '骨幹線路 D' : 'Backbone D' },
   { h: zh ? '據點線路負載分析' : 'Site network load', rows: siteLinks, tr: spark(40, 1.6), top: zh ? '據點線路 04' : 'Site link 04' },
 ];
 // 異常示意：2 個據點各有 1 台設備斷線（地圖點位編號、設備與時間皆為示意）
@@ -98,7 +98,7 @@ for (let lat = 22.05; lat < 25.3; lat += 0.17) {
 }
 
 // 服務：名稱與延遲皆為示意
-const services = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((k, i) => ({
+const services = ['A', 'B', 'C', 'D', 'E'].map((k, i) => ({
   n: zh ? `線上服務 ${k}` : `Service ${k}`,
   lat: [32, 28, 24, 15, 18, 10, 12][i],
   avg: [26, 30, 22, 14, 19, 11, 10][i],
@@ -111,7 +111,6 @@ const topUrls = [
   { type: 'Web', host: 'www.example.com', c: '7x,xxx', tr: '6xx MB' },
   { type: 'Web', host: 'portal.example.com', c: '2x,xxx', tr: '2xx MB' },
   { type: 'API', host: 'api.example.com', c: '1x,xxx', tr: '3x MB' },
-  { type: 'Intranet', host: 'intranet.example.com', c: '1x,xxx', tr: '6 MB' },
 ];
 // WAF Session：示意資料，最後幾根超過門檻代表偵測到異常連線
 const spikes = [0.78, 0.92, 0.84, 0.97, 0.88];
@@ -143,7 +142,6 @@ const topSrc = [
   { s: '9,8xx', ip: '203.0.113.47', org: 'ISP A', hot: true },
   { s: '3,1xx', ip: '198.51.100.12', org: 'ISP B', hot: false },
   { s: '2,2xx', ip: '203.0.113.8', org: 'ISP C', hot: false },
-  { s: '1,3xx', ip: '198.51.100.90', org: 'Mobile D', hot: false },
 ];
 
 // 主機：主機名稱、IP 與數值皆為示意
@@ -152,18 +150,9 @@ const hosts = [
   [62, 99.6, 16, 0.2, 0.6, 57.0, 22.4, '533', '394'],
   [31, 100, 8, 0.1, 0.8, 19.4, 3.7, '161', '127'],
   [31, 99.9, 8, 0.0, 0.6, 19.0, 3.7, '296', '204'],
-  [16, 100, 4, 0.2, 2.1, 42.3, 31.7, '753', '586'],
-  [8, 100, 2, 0.0, 0.7, 14.5, 7.2, '5.1', '19'],
 ].map(([mem, hl, cpu, load, c, m, d, dn, up], i) => ({
   n: `host-0${i + 1}`, ip: `192.0.2.${11 + i}`, mem: `${mem} GiB`, hl, cpu, load, c, m, d, dn, up,
 }));
-const line = (n: number, base: number, amp: number) => Array.from({ length: n }, () => Math.max(0.02, Math.min(0.98, base + (rnd() - 0.5) * amp)));
-const pts = (vs: number[], h = 60) => vs.map((v, i) => `${((i / (vs.length - 1)) * 200).toFixed(1)},${(h - v * h).toFixed(1)}`).join(' ');
-const trends = [
-  { t: zh ? '整體負載與 CPU 核心數' : 'Total load vs CPU cores', a: zh ? '5 分鐘負載' : '5m load', b: zh ? '核心數' : 'Cores', v: line(40, 0.35, 0.5) },
-  { t: zh ? '整體記憶體用量' : 'Total memory used', a: zh ? '已用' : 'Used', b: zh ? '總量' : 'Total', v: line(40, 0.3, 0.12) },
-  { t: zh ? '整體磁碟用量' : 'Total disk used', a: zh ? '已用' : 'Used', b: zh ? '總量' : 'Total', v: line(40, 0.2, 0.04) },
-];
 const parts = [
   { dev: 'rhel-root', mp: '/', tot: '50 GiB', free: '28 GiB', u: 44 },
   { dev: 'sda1', mp: '/boot', tot: '1 GiB', free: '578 MiB', u: 43 },
@@ -183,14 +172,10 @@ const tiles2 = [
 ];
 const units = [
   { c: 'systemd', n: 'sshd', s: 'Running' },
-  { c: 'systemd', n: 'chronyd', s: 'Running' },
   { c: 'systemd', n: 'node_exporter', s: 'Running' },
   { c: 'systemd', n: 'filebeat', s: 'Running' },
-  { c: 'process', n: 'java (app)', s: 'Running' },
   { c: 'systemd', n: 'app-worker', s: 'Failed' },
 ];
-const io = line(40, 0.3, 0.5);
-const net = line(40, 0.45, 0.6);
 ---
 
 <div class="dash" aria-label={title} data-lang={lang} data-tips={tips ? '' : undefined}>
@@ -294,7 +279,7 @@ const net = line(40, 0.45, 0.6);
           {outages.map((o) => (
             <div class="out">
               <span class="db">DOWN</span><span class="tm">{o.t}</span><span class="ow">{o.why}</span>
-              <span class="od">{zh ? '據點' : 'Site'} {o.site} · {o.dev} · {o.ip}</span>
+              <span class="od">{zh ? '據點' : 'Site'} {o.site} · {o.dev}</span>
             </div>
           ))}
         </div>
@@ -405,20 +390,10 @@ const net = line(40, 0.45, 0.6);
           </div>
         ))}
       </div>
-      <div class="hrow3">
-        {trends.map((t) => (
-          <div class="panel chart">
-            <span class="ptitle">{t.t}</span>
-            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-              {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
-              <line class="cap" x1="0" x2="200" y1="4" y2="4" />
-              <polyline class="hu" points={pts(t.v)} />
-            </svg>
-            <div class="lg2"><span class="am">— {t.a}</span><span class="cp">-- {t.b}</span></div>
-          </div>
-        ))}
-      </div>
       <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
+      <div class="stiles">
+        {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
+      </div>
       <div class="hrow">
         <div class="panel">
           <span class="ptitle">{zh ? '分割區可用空間' : 'Free space per partition'}</span>
@@ -435,27 +410,6 @@ const net = line(40, 0.45, 0.6);
               <b>{g.v}%</b>
             </div>
           ))}
-        </div>
-        <div class="stiles">
-          {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
-        </div>
-      </div>
-      <div class="hrow3">
-        <div class="panel chart">
-          <span class="ptitle">{zh ? '磁碟 I/O 讀寫時間' : 'Disk I/O latency'}</span>
-          <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-            {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
-            <polyline class="pin" points={pts(io)} />
-          </svg>
-          <div class="lg2"><span class="pu">— {zh ? '寫入' : 'Write'}</span><span>{zh ? '參考值 < 100 ms' : 'Target < 100 ms'}</span></div>
-        </div>
-        <div class="panel chart">
-          <span class="ptitle">{zh ? '網路頻寬' : 'Network bandwidth'}</span>
-          <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-            {[15, 30, 45].map((y) => <line class="gl" x1="0" x2="200" y1={y} y2={y} />)}
-            <polyline class="hu" points={pts(net)} />
-          </svg>
-          <div class="lg2"><span class="am">— ens192 {zh ? '下載' : 'in'}</span></div>
         </div>
         <div class="panel">
           <span class="ptitle">{zh ? '系統服務與程序' : 'Services & processes'}</span>
@@ -537,18 +491,18 @@ const net = line(40, 0.45, 0.6);
 
   /* 網路 */
   .branch { grid-template-columns: minmax(220px, .62fr) 2fr; align-items: stretch; }
-  .nets { display: grid; gap: .7rem; }
+  .nets { display: grid; gap: .55rem; }
   .branch .kpis { gap: .3rem; padding: .55rem .6rem; }
   .branch .kpis b { font-size: 1.05rem; }
   .netsec { display: grid; gap: .5rem; }
-  .sech { background: linear-gradient(90deg, #1b1d24, #23263a 50%, #1b1d24); border: 1px solid #23242c; border-radius: 8px; padding: .45rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
+  .sech { background: linear-gradient(90deg, #1b1d24, #23263a 50%, #1b1d24); border: 1px solid #23242c; border-radius: 8px; padding: .3rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
   .netrow { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: .5rem; }
   .lg2 { display: flex; gap: .8rem; margin-top: .4rem; font-size: 10px; }
   .lg2 .g { color: var(--accent); } .lg2 .r2 { color: var(--accent); } .lg2 .pu { color: var(--accent-2); } .lg2 .cp { color: #8b8c99; }
   .gl { stroke: #262833; stroke-width: 1; vector-effect: non-scaling-stroke; }
   .axis { display: flex; justify-content: space-between; font-size: 9.5px; color: #7d7e8a; margin-top: .2rem; }
   .left { display: grid; gap: .6rem; }
-  .twmap { display: block; width: 100%; max-width: 230px; height: auto; margin: .4rem auto 0; }
+  .twmap { display: block; width: 100%; max-width: 136px; height: auto; margin: .4rem auto 0; }
   .twmap .land { fill: #1f2129; stroke: #3a3d4a; stroke-width: 1.2; stroke-linejoin: round; }
   .twmap .site { fill: #4ade80; filter: drop-shadow(0 0 2px rgba(74, 222, 128, .8)); }
   [data-tips] .twmap .site { cursor: pointer; stroke: transparent; stroke-width: 6; }
@@ -565,7 +519,7 @@ const net = line(40, 0.45, 0.6);
   .checks { display: grid; gap: .35rem; }
   .ck { display: flex; justify-content: space-between; border-left: 3px solid #22c55e; padding-left: .5rem; font-weight: 700; font-size: 11px; }
   .ck em { font-style: normal; color: #4ade80; font-size: 10px; }
-  .lk { display: grid; grid-template-columns: 1fr; gap: .15rem; margin-bottom: .42rem; position: relative; }
+  .lk { display: grid; grid-template-columns: 1fr; gap: .15rem; margin-bottom: .3rem; position: relative; }
   .lk .ln { color: #c8c9d3; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tr { display: block; height: 12px; background: #23242c; border-radius: 3px; overflow: hidden; margin-right: 3.2rem; }
   .fl { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
@@ -573,7 +527,7 @@ const net = line(40, 0.45, 0.6);
   .pv { position: absolute; right: 0; bottom: -2px; color: #d8d9e0; font-weight: 700; font-size: 11px; }
   .pv.hot { color: var(--alert); }
   .chart { display: flex; flex-direction: column; }
-  .chart svg { width: 100%; flex: 1; min-height: 110px; }
+  .chart svg { width: 100%; flex: 1; min-height: 84px; }
   .pin, .pout { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .pin { stroke: var(--accent-2); } .pout { stroke: var(--accent); opacity: .85; }
 
@@ -591,12 +545,12 @@ const net = line(40, 0.45, 0.6);
   .urls { grid-column: 1 / -1; }
   .th4, .tr4 { display: grid; grid-template-columns: 80px 1fr 90px 90px; gap: .5rem; align-items: center; }
   .th4 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
-  .tr4 { padding: .32rem 0; border-bottom: 1px solid #1e1f27; }
+  .tr4 { padding: .26rem 0; border-bottom: 1px solid #1e1f27; }
   .tr4 .ty { color: #a3a3b5; }
   .tr4 .ip { font-family: var(--mono, monospace); }
   .tr4 .cnt { color: #d8d9e0; }
   .th { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
-  .tr2 { padding: .32rem 0; border-bottom: 1px solid #1e1f27; }
+  .tr2 { padding: .5rem 0; border-bottom: 1px solid #1e1f27; }
   .up { color: #4ade80; font-weight: 700; }
   .nm { color: #60a5fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hb { display: flex; align-items: center; gap: .35rem; }
@@ -605,7 +559,7 @@ const net = line(40, 0.45, 0.6);
   .sp { display: flex; align-items: flex-end; gap: 1px; height: 16px; width: 44px; }
   .sp i { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; }
   .right { display: grid; gap: .7rem; }
-  .bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 110px; border-bottom: 1px solid #2b2c36; }
+  .bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 90px; border-bottom: 1px solid #2b2c36; }
   .bars i { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; }
   .thr { position: absolute; left: 0; right: 0; top: 30%; border-top: 1.5px dashed var(--alert); z-index: 1; }
   .thr em { position: absolute; left: 0; top: -15px; font-style: normal; font-size: 10px; color: var(--alert); }
@@ -617,7 +571,7 @@ const net = line(40, 0.45, 0.6);
   .lg .g { color: var(--accent); } .lg .r { color: var(--alert); } .lg .r2 { color: var(--alert); }
   .th3, .tr3 { display: grid; grid-template-columns: 70px 1fr 1fr; gap: .5rem; align-items: center; }
   .th3 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
-  .tr3 { padding: .32rem .3rem; border-bottom: 1px solid #1e1f27; color: #d8d9e0; }
+  .tr3 { padding: .26rem .3rem; border-bottom: 1px solid #1e1f27; color: #d8d9e0; }
   .tr3 .ip { font-family: var(--mono, monospace); color: #d8d9e0; }
   .tr3.hot { background: var(--alert-bg); border-radius: 6px; color: var(--alert); }
   .flag { margin-left: .4rem; font-size: 10px; color: #fff; background: var(--alert); border-radius: 4px; padding: 0 .3rem; }
@@ -636,7 +590,7 @@ const net = line(40, 0.45, 0.6);
   .ub em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: #d8d9e0; }
   .ub { background: linear-gradient(#23242c, #23242c) 0 50% / calc(100% - 38px - .3rem) 10px no-repeat; }
   .hrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .hrow { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: .6rem; }
+  .hrow { display: grid; grid-template-columns: 1.5fr 1fr 1.1fr; gap: .6rem; }
   .cap { stroke: #6b6d7a; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   .hu { fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .host .chart svg { min-height: 70px; }
@@ -652,8 +606,8 @@ const net = line(40, 0.45, 0.6);
   .seg2 i { height: 12px; border-radius: 1px; background: #1f3b2a; }
   .seg2 i.on { background: #4ade80; }
   .gg b { color: #4ade80; font-size: 1rem; }
-  .stiles { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
-  .stiles div { background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .35); border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .5rem .3rem; text-align: center; }
+  .stiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .stiles div { background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .35); border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .35rem .3rem; text-align: center; }
   .stiles span { font-size: 10px; color: #9a9ba8; }
   .stiles b { font-size: 1.05rem; color: #fff; }
   .utr { display: grid; grid-template-columns: 52px 1fr 52px; gap: .4rem; align-items: center; padding: .26rem 0; border-bottom: 1px solid #1e1f27; font-size: 10.5px; }
