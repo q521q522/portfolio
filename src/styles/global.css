@@ -1,4 +1,6 @@
-/* 淺色編輯風格：米白底、深灰字、單一重點色（只用在連結與少數重點數字） */
+/* 淺色編輯風格：米白底、深灰字。
+   色彩語意：accent＝連結、按鈕、強調；danger＝錯誤或異常；success＝正常或完成；
+   log＝日誌管線（實線）；metric＝指標管線（虛線）。錯誤狀態一律用 danger，不用 accent。 */
 :root {
   --bg: #F6F5F1;
   --surface: #FCFBF8;
@@ -13,9 +15,19 @@
   /* 舊變數保留名稱，對應到同一組顏色，避免各元件各自用不同色 */
   --accent-2: #B4431B;
   --accent-3: #B4431B;
-  --ok: #2F7D4F;
+  --danger: #CF222E;
+  --danger-soft: rgba(207, 34, 46, .08);
+  --success: #2F7D4F;
+  --success-soft: rgba(47, 125, 79, .07);
+  --log: #B4431B;
+  --log-soft: rgba(180, 67, 27, .08);
+  --log-line: rgba(180, 67, 27, .35);
+  --metric: #3F5F8A;
+  --metric-soft: rgba(63, 95, 138, .07);
+  --metric-line: rgba(63, 95, 138, .6);
+  --ok: var(--success);
   --warn: #A86A0C;
-  --bad: #B3261E;
+  --bad: var(--danger);
   --grad: #B4431B;
   --radius: 8px;
   --shadow: none;
@@ -37,9 +49,13 @@
   --accent-soft: rgba(127, 176, 255, .14);
   --accent-2: #7fb0ff;
   --accent-3: #ffd166;
-  --ok: #4ade80;
+  --danger: #f2495c;
+  --danger-soft: rgba(242, 73, 92, .14);
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, .12);
+  --ok: var(--success);
   --warn: #fbbf24;
-  --bad: #f87171;
+  --bad: var(--danger);
   color-scheme: dark;
   color: var(--text);
 }

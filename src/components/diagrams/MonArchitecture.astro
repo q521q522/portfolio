@@ -122,26 +122,26 @@ const linux = [chip(222, 'Filebeat', 'L'), chip(248, 'Node Exporter', 'M'), chip
   .diagram { font-family: var(--font); width: 100%; height: auto; }
   .src { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.4; }
   .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
-  .box.key { stroke: var(--accent-2); stroke-width: 2; }
-  .box.key.m { stroke: var(--accent); }
-  .box.grafana { fill: rgba(255, 233, 77, .07); stroke: var(--accent-3); stroke-width: 2; }
-  .chip.L { fill: rgba(224, 122, 152, .16); stroke: rgba(224, 122, 152, .55); }
-  .chip.M { fill: var(--accent-soft); stroke: var(--accent); }
+  .box.key { stroke: var(--log); stroke-width: 2; }
+  .box.key.m { stroke: var(--metric); stroke-dasharray: 6 4; }
+  .box.grafana { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+  .chip.L { fill: var(--log-soft); stroke: var(--log-line); }
+  .chip.M { fill: var(--metric-soft); stroke: var(--metric-line); stroke-dasharray: 4 3; }
   .ct { fill: var(--text); font-size: 11.5px; font-weight: 600; }
   .h { fill: var(--text); font-size: 17px; font-weight: 700; }
   .h.sm { font-size: 13.5px; }
   .s { fill: var(--muted); font-size: 11.5px; }
   .lbl { fill: var(--muted); font-size: 11px; }
   .lane { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
-  .lane.L { fill: var(--accent-2); }
-  .lane.M { fill: var(--accent); }
+  .lane.L { fill: var(--log); }
+  .lane.M { fill: var(--metric); }
   .ln { fill: none; stroke-width: 1.7; }
-  .ln.L { stroke: var(--accent-2); }
-  .ln.M { stroke: var(--accent); stroke-dasharray: 6 5; }
-  .ln.I { stroke: var(--accent-3); stroke-opacity: .7; }
-  .head-l { fill: var(--accent-2); }
-  .head-m { fill: var(--accent); }
-  .node { fill: var(--accent-2); }
-  .pill { fill: var(--surface-2); stroke: rgba(255, 233, 77, .45); }
+  .ln.L { stroke: var(--log); }
+  .ln.M { stroke: var(--metric); stroke-dasharray: 6 5; }
+  .ln.I { stroke: var(--muted); stroke-opacity: .7; }
+  .head-l { fill: var(--log); }
+  .head-m { fill: var(--metric); }
+  .node { fill: var(--log); }
+  .pill { fill: var(--surface-2); stroke: var(--border); }
   .pt { fill: var(--text); font-size: 11.5px; font-weight: 600; }
 </style>
