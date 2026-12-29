@@ -64,7 +64,7 @@ const T = zh
 </div>
 
 <style>
-  .cvm { --lg: var(--accent); --mt: #3f5f8a; }
+  .cvm { --lg: var(--log); --mt: var(--metric); }
   .lg { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .85rem; color: var(--muted); margin-bottom: 1rem; }
   .k { display: inline-flex; align-items: center; gap: .45rem; }
   .k b { color: var(--text); }
@@ -83,8 +83,8 @@ const T = zh
   .grp.l .gt { color: var(--lg); } .grp.m .gt { color: var(--mt); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
   li { display: grid; gap: .15rem; padding: .45rem .6rem; border-radius: 6px; font-size: .84rem; min-width: 0; }
-  .grp.l li { background: var(--accent-soft); border: 1px solid rgba(180, 67, 27, .35); }
-  .grp.m li { background: rgba(63, 95, 138, .06); border: 1px dashed rgba(63, 95, 138, .6); }
+  .grp.l li { background: var(--log-soft); border: 1px solid var(--log-line); }
+  .grp.m li { background: var(--metric-soft); border: 1px dashed var(--metric-line); }
   li strong { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; color: var(--text); font-size: .86rem; overflow-wrap: anywhere; }
   li span { color: var(--muted); line-height: 1.45; }
   li em { font-style: normal; font-family: var(--mono); font-size: .7rem; font-weight: 500; color: var(--body); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 .35rem; }

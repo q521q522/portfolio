@@ -38,7 +38,7 @@ const lanes = [
 <style>
   .baf { display: grid; gap: 1rem; }
   .lane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem 1.1rem; }
-  .lane.before { border-left: 4px solid var(--bad); }
+  .lane.before { border-left: 4px solid var(--muted); }
   .lane.after { border-left: 4px solid var(--ok); }
   .lh { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; margin-bottom: .8rem; }
   .lh b { font-size: 1.05rem; color: var(--text); }
@@ -48,7 +48,7 @@ const lanes = [
   li:not(:last-child)::after { content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
   .tx { font-weight: 600; color: var(--text); font-size: .92rem; line-height: 1.4; }
   .tg { align-self: flex-start; font-family: var(--mono); font-size: .7rem; padding: .05rem .4rem; border-radius: 4px; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
-  li.auto { background: rgba(47, 125, 79, .07); border-color: rgba(47, 125, 79, .35); }
+  li.auto { background: var(--success-soft); border-color: rgba(47, 125, 79, .35); }
   li.auto .tg { color: var(--ok); border-color: rgba(47, 125, 79, .45); }
   .after li.auto:not(:last-child)::after { color: var(--ok); }
 
