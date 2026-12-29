@@ -23,6 +23,7 @@ const pageTitle = title ? `${title} | ${profile.name.en}` : siteName;
 const desc = description ?? profile.tagline[lang];
 
 const nav = [
+  { href: url(lang, '/'), label: t.nav.home, match: (p: string) => p === '/' },
   { href: url(lang, '/projects'), label: t.nav.projects, match: (p: string) => p.startsWith('/projects') },
   { href: url(lang, '/notes'), label: t.nav.notes, match: (p: string) => p.startsWith('/notes') },
   { href: url(lang, '/about'), label: t.nav.about, match: (p: string) => p.startsWith('/about') },
