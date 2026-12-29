@@ -1,4 +1,5 @@
 ---
+import StepMark from '../page/StepMark.astro';
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
@@ -6,7 +7,7 @@ interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; ti
 // tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
 // compact：首頁局部圖，只畫健康摘要與伺服器群組（手機上首頁再隱藏分類欄）
 const { lang, variant, tips = true, compact = false, marks = false } = Astro.props;
-// 編號標記：對應說明欄的 ①②③（看什麼／異常時／滑鼠移上去）
+// 說明標記（外框 A／B／C）：對應說明欄的看什麼／異常時／滑鼠移上去
 const mkn = (n: number) => (marks ? n : 0);
 const zh = lang === 'zh';
 
@@ -235,7 +236,7 @@ const units = [
               <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
             </div>
             <div class:list={["panel subs", { one: c.subs.length <= 4 && grp.length === 1, grp: grp.length > 1 && ci === 0, xb: ci > 0, mkh: true }]}>
-              {ci === 0 && mkn(gi === 0 ? 1 : 3) > 0 && <span class="mkr" aria-hidden="true">{gi === 0 ? 1 : 3}</span>}
+              {ci === 0 && mkn(gi === 0 ? 1 : 3) > 0 && <span class="mkr"><StepMark n={gi === 0 ? 'A' : 'C'} /></span>}
               {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
@@ -270,7 +271,7 @@ const units = [
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
       </div>}
       {!compact && <div class="panel feed mkh">
-        {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
+        {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應，已發送告警' : 'Ping timeout, device not responding, alert sent'}</span><span class="val">{zh ? '遺失 100%' : 'Loss 100%'}</span><span class="st e1">{evSt[1]}</span><span class="nt">Email · {zh ? '即時通訊' : 'Chat'}</span></div>
         <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
           <div class="track">
@@ -291,7 +292,7 @@ const units = [
           <div><span>Up</span><b>100+</b></div><div class="dn"><span>Down</span><b>2</b></div>
         </div>
         <div class="panel sites mkh">
-          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
+          {mkn(3) > 0 && <span class="mkr"><StepMark n="C" /></span>}
           <span class="ptitle">{zh ? '站點設備狀態' : 'Site device status'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
@@ -304,7 +305,7 @@ const units = [
           <span class="maplg"><span><i></i>{zh ? '設備正常' : 'Up'}</span><span><i class="r"></i>{zh ? '設備異常' : 'Down'}</span><em>{zh ? '點位為示意' : 'Illustrative'}</em></span>
         </div>
         <div class="panel outs mkh">
-          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
+          {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
           {outages.map((o) => (
             <div class="out">
               <span class="db">DOWN</span><span class="tm">{o.t}</span><span class="ow">{o.why}</span>
@@ -321,7 +322,7 @@ const units = [
             <div class="sech nsh"><span>{set.h}</span><span class:list={['nsum', { bad: over > 0 }]}>{set.rows.length} {zh ? '條線路' : 'links'} · {over ? (zh ? `${over} 條超過門檻` : `${over} over threshold`) : (zh ? '全部正常' : 'All normal')}</span></div>
             <div class="netrow">
               <div class="panel ltab mkh">
-                {si === 0 && mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
+                {si === 0 && mkn(1) > 0 && <span class="mkr"><StepMark n="A" /></span>}
                 <div class="lth"><span>{zh ? '線路' : 'Link'}</span><span class="num">{zh ? '頻寬' : 'BW'}</span><span>{zh ? '上傳 %' : 'Up %'}</span><span>{zh ? '下載 %' : 'Down %'}</span><span class="num">{zh ? '延遲' : 'RTT'}</span><span class="num">{zh ? '遺失' : 'Loss'}</span><span>{zh ? '狀態' : 'State'}</span></div>
                 {set.rows.map((l) => {
                   const hot = l.tx > 80 || l.rx > 80;
@@ -363,7 +364,7 @@ const units = [
   {variant === 'service' && (
     <div class="body service">
       <div class="panel svc mkh">
-        {mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
+        {mkn(1) > 0 && <span class="mkr"><StepMark n="A" /></span>}
         <div class="kpi2"><span>Online <b>{services.length}</b></span><span>Down <b class="z">0</b></span></div>
         <div class="th"><span>Status</span><span>{zh ? '服務' : 'Service'}</span><span>{zh ? '網址' : 'URL'}</span><span>HTTP</span><span>Health</span><span>Latency</span><span class="num">Avg</span><span class="num">Peak</span><span class="num">{zh ? '憑證' : 'Cert'}</span></div>
         {services.map((s, i) => (
@@ -383,7 +384,7 @@ const units = [
       </div>
       <div class="right">
         <div class="panel sess mkh">
-          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
+          {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
           <div class="sh">
             <span class="ptitle">WAF Session History</span>
             <span class="alert">● {zh ? '異常連線告警' : 'Anomaly alert'}</span>
@@ -398,7 +399,7 @@ const units = [
           <div class="lg"><span class="g">■ Sessions</span><span class="r2">■ {zh ? '超過門檻' : 'Over threshold'}</span></div>
         </div>
         <div class="panel top mkh">
-          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
+          {mkn(3) > 0 && <span class="mkr"><StepMark n="C" /></span>}
           <span class="ptitle">{zh ? 'WAF Session 來源排行' : 'Top sources by WAF sessions'}</span>
           <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span><span>{zh ? '占比' : 'Share'}</span></div>
           {topSrc.map((r) => (
@@ -426,7 +427,7 @@ const units = [
       <div class="sech">{zh ? '資源總覽' : 'Resource overview'} · Node Exporter · {zh ? '主機數 10+' : '10+ hosts'}</div>
       <div class="ovw">
         <div class="panel mkh">
-          {mkn(1) > 0 && <span class="mkr" aria-hidden="true">1</span>}
+          {mkn(1) > 0 && <span class="mkr"><StepMark n="A" /></span>}
           <div class="hth"><span>Hostname</span><span>IP</span><span class="num">{zh ? '開機(天)' : 'Up (d)'}</span><span class="num">{zh ? '健康' : 'Health'}</span><span>CPU %</span><span>{zh ? '記憶體 %' : 'Mem %'}</span><span>{zh ? '磁碟 %' : 'Disk %'}</span><span class="num">{zh ? '連線' : 'Conns'}</span><span class="num">{zh ? '下載' : 'Down'}</span><span class="num">{zh ? '上傳' : 'Up'}</span></div>
           {hosts.map((h) => (
             <div class="htr">
@@ -452,7 +453,7 @@ const units = [
       <div class="sech">{zh ? '資源明細' : 'Resource details'} · host-03 · 192.0.2.13</div>
       <div class="hrow">
         <div class="panel kinfo mkh">
-          {mkn(2) > 0 && <span class="mkr" aria-hidden="true">2</span>}
+          {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
           {tiles2.map((t) => <div><span>{t.n}</span><b>{t.v}</b></div>)}
         </div>
         <div class="panel">
@@ -472,7 +473,7 @@ const units = [
           ))}
         </div>
         <div class="panel mkh">
-          {mkn(3) > 0 && <span class="mkr" aria-hidden="true">3</span>}
+          {mkn(3) > 0 && <span class="mkr"><StepMark n="C" /></span>}
           <span class="ptitle">{zh ? '系統服務與程序' : 'Services & processes'}</span>
           {units.map((u) => (
             <div class="utr"><span class="uc">{u.c}</span><span class="un">{u.n}</span><span class:list={['us', { bad: u.s !== 'Running' }]}>{u.s}</span></div>
@@ -499,7 +500,7 @@ const units = [
   .live::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .35rem; border-radius: 50%; background: #60a5fa; vertical-align: 1px; }
   /* 編號標記：跨在面板左上角，不壓到資料 */
   .mkh { position: relative; }
-  .mkh > .mkr { position: absolute; top: -9px; left: -9px; z-index: 3; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e5e6ee; color: #111217; font-size: 12px; font-weight: 800; box-shadow: 0 0 0 2px #111217; pointer-events: none; }
+  .mkh > .mkr { position: absolute; top: -10px; left: -10px; z-index: 3; display: flex; border-radius: 50%; box-shadow: 0 0 0 2px #111217; pointer-events: none; }
   .panel { background: #181a20; border: 1px solid #23242c; border-radius: 8px; padding: .65rem; min-width: 0; }
   .ptitle { display: block; color: #c8c9d3; font-weight: 700; margin-bottom: .5rem; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; background: #181a20; border: 1px solid #23242c; border-radius: 8px; padding: .55rem .7rem; }

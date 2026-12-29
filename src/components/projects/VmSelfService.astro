@@ -15,6 +15,7 @@ import PageToc from '../page/PageToc.astro';
 import ProjectSummary from '../page/ProjectSummary.astro';
 import ProjectFooterNav from '../page/ProjectFooterNav.astro';
 import MockNote from '../page/MockNote.astro';
+import StepMark from '../page/StepMark.astro';
 import entrySh from '../../snippets/vm-entry.sh?raw';
 import inventorySh from '../../snippets/vm-inventory.sh?raw';
 import provisionYml from '../../snippets/vm-provision.yml?raw';
@@ -171,7 +172,7 @@ const toc = [
 
       <div class="pair">
         <div class="pcol">
-          <h3 class="sub"><span class="pn">1</span><span class="tw">{zh ? '送出申請：只能選，不能打' : 'Submit: pick, don’t type'}</span></h3>
+          <h3 class="sub"><StepMark n="1" size="lg" /><span class="tw">{zh ? '送出申請：只能選，不能打' : 'Submit: pick, don’t type'}</span></h3>
           <ul class="pts">
             {(zh
               ? ['所有欄位都是下拉選單，平台、操作、主機名稱都不會打錯', '依申請類型切換分頁：快照／電源與建立 VM 需要的欄位不同', '可以指定預計執行時間，例如安排在維護時段', '送出後自動進入 WAITING FOR APPROVAL，等待主管核准']
@@ -181,7 +182,7 @@ const toc = [
           <JiraFormMock lang={lang} />
         </div>
         <div class="pcol">
-          <h3 class="sub"><span class="pn">2</span><span class="tw">{zh ? '執行與回寫：一張單記下全程' : 'Run and report: one ticket records it all'}</span></h3>
+          <h3 class="sub"><StepMark n="2" size="lg" /><span class="tw">{zh ? '執行與回寫：一張單記下全程' : 'Run and report: one ticket records it all'}</span></h3>
           <ul class="pts">
             {(zh
               ? ['主管核准後由 Jenkins 接手，狀態自動推進到 RUNNING、COMPLETED', '執行結果以留言回寫，包含操作、目標 VM 與耗時', '申請人、核准人與每一步的時間都在同一張單上，稽核只要查這一張', '執行失敗時狀態轉為 FAILURE，錯誤訊息同樣回寫到單上']
@@ -293,7 +294,7 @@ const toc = [
           {(zh
             ? [['Jira → Jenkins', 'Webhook 呼叫 Jenkins：把 Jenkins 的憑證匯入 Jira 使用的 JVM truststore'], ['Jenkins → Jira', 'Pipeline 回寫 Jira：把 Jira 的憑證匯入 Jenkins 使用的 Java truststore'], ['keytool', '兩邊都用 keytool -importcert 匯入，重啟服務後生效']]
             : [['Jira → Jenkins', 'The webhook calls Jenkins: import the Jenkins certificate into the JVM truststore Jira uses'], ['Jenkins → Jira', 'The pipeline writes back to Jira: import the Jira certificate into the Java truststore Jenkins uses'], ['keytool', 'Both sides use keytool -importcert, then a service restart']]
-          ).map(([k, v], n) => <li><span class="tn">{n + 1}</span><b>{k}</b><span>{v}</span></li>)}
+          ).map(([k, v], n) => <li><span class="tn"><StepMark n={n + 1} /></span><b>{k}</b><span>{v}</span></li>)}
         </ol>
       </figure>
       <div class="grid tips">
@@ -398,7 +399,6 @@ const toc = [
   .pcol .sub { margin: 0; display: flex; align-items: center; gap: .55rem; }
   .pcol .pts { margin: 0; min-height: 8.6rem; }
   .tw { display: block; min-width: 0; text-wrap: balance; }
-  .pn { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--mono); font-size: .8rem; flex: none; }
   .plug { display: grid; gap: .55rem; padding: .9rem 1rem; }
   .plh { font-size: .8rem; font-weight: 700; color: var(--muted); }
   .plug div { display: grid; gap: .1rem; padding-left: .7rem; border-left: 3px solid var(--accent); }
@@ -437,7 +437,7 @@ const toc = [
   .tls { display: grid; gap: 1rem; }
   .tsteps { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .tsteps li { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; row-gap: .15rem; align-items: baseline; }
-  .tn { grid-row: span 2; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: .78rem; font-weight: 700; }
+  .tn { grid-row: span 2; display: inline-flex; align-self: start; }
   .tsteps b { font-family: var(--mono); font-size: .85rem; color: var(--text); }
   .tsteps li > span:last-child { font-size: .86rem; color: var(--muted); line-height: 1.5; }
   .sf { margin: .7rem 0 0; display: grid; gap: .55rem; }

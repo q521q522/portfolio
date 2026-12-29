@@ -10,6 +10,7 @@ import AlertFlow from '../diagrams/AlertFlow.astro';
 import CodeSnippet from '../CodeSnippet.astro';
 import PageToc from '../page/PageToc.astro';
 import ProjectSummary from '../page/ProjectSummary.astro';
+import SecNum from '../page/SecNum.astro';
 import DashboardTabs from '../page/DashboardTabs.astro';
 import ProjectFooterNav from '../page/ProjectFooterNav.astro';
 import filebeatCfg from '../../snippets/mon-filebeat.yml?raw';
@@ -57,8 +58,8 @@ const summary = [
 const toc = [
   { id: 'goals', label: zh ? '設計目標' : 'Goals' },
   { id: 'architecture', label: zh ? '系統架構' : 'Architecture' },
-  { id: 'routing', label: zh ? '日誌分流' : 'Log routing', n: '1' },
-  { id: 'coverage', label: zh ? '收集範圍' : 'Coverage', n: '2' },
+  { id: 'coverage', label: zh ? '收集範圍' : 'Coverage', n: '1' },
+  { id: 'routing', label: zh ? '日誌分流' : 'Log routing', n: '2' },
   { id: 'lifecycle', label: zh ? '資料生命週期' : 'Data lifecycle', n: '3' },
   { id: 'dashboards', label: zh ? '儀表板' : 'Dashboards', n: '4' },
   { id: 'stack', label: zh ? '整合與技術棧' : 'Integrations' },
@@ -121,10 +122,19 @@ const results = [
     </div>
   </section>
 
-  <!-- 日誌分流 -->
-  <section class="section" id="routing">
+  <!-- 收集範圍 -->
+  <section class="section" id="coverage">
     <div class="container">
-      <span class="eyebrow"><span class="secn" aria-hidden="true">1</span>{zh ? '日誌分流' : 'Log routing'}</span>
+      <span class="eyebrow"><SecNum n="1" />{zh ? '收集範圍' : 'Coverage'}</span>
+      <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
+      <div style="margin-top:1.5rem"><CoverageMap lang={lang} /></div>
+    </div>
+  </section>
+
+  <!-- 日誌分流 -->
+  <section class="section alt" id="routing">
+    <div class="container">
+      <span class="eyebrow"><SecNum n="2" />{zh ? '日誌分流' : 'Log routing'}</span>
       <h2>{zh ? '一種來源，一條專屬路徑' : 'One source, one dedicated lane'}</h2>
       <p class="muted narrow">
         {zh
@@ -144,19 +154,10 @@ const results = [
     </div>
   </section>
 
-  <!-- 收集範圍 -->
-  <section class="section alt" id="coverage">
-    <div class="container">
-      <span class="eyebrow"><span class="secn" aria-hidden="true">2</span>{zh ? '收集範圍' : 'Coverage'}</span>
-      <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
-      <div style="margin-top:1.5rem"><CoverageMap lang={lang} /></div>
-    </div>
-  </section>
-
   <!-- 生命週期 -->
   <section class="section" id="lifecycle">
     <div class="container">
-      <span class="eyebrow"><span class="secn" aria-hidden="true">3</span>{zh ? '資料生命週期' : 'Data lifecycle'}</span>
+      <span class="eyebrow"><SecNum n="3" />{zh ? '資料生命週期' : 'Data lifecycle'}</span>
       <h2>{zh ? '保存與清理全自動' : 'Retention runs itself'}</h2>
       <p class="muted narrow">
         {zh
@@ -176,7 +177,7 @@ const results = [
   <!-- 儀表板 -->
   <section class="section alt" id="dashboards">
     <div class="container">
-      <span class="eyebrow"><span class="secn" aria-hidden="true">4</span>{zh ? '儀表板' : 'Dashboards'}</span>
+      <span class="eyebrow"><SecNum n="4" />{zh ? '儀表板' : 'Dashboards'}</span>
       <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
       <DashboardTabs lang={lang} items={dashboards} label={zh ? '選擇儀表板' : 'Choose a dashboard'} />
       <div class="snips">
