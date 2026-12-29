@@ -11,7 +11,9 @@ import CodeSnippet from '../CodeSnippet.astro';
 import entrySh from '../../snippets/vm-entry.sh?raw';
 import inventorySh from '../../snippets/vm-inventory.sh?raw';
 import provisionYml from '../../snippets/vm-provision.yml?raw';
-import diskSh from '../../snippets/vm-disk.sh?raw';
+import dailyYml from '../../snippets/vm-daily.yml?raw';
+import hypervYml from '../../snippets/vm-hyperv.yml?raw';
+import initSh from '../../snippets/vm-init.sh?raw';
 import { projects } from '../../data/projects';
 import { ui, url, type Lang } from '../../i18n';
 
@@ -42,13 +44,13 @@ const design = zh
       { t: '依參數對應，不寫死', d: '入口腳本只看兩個參數：「環境」決定使用哪一組 Playbook、變數與金鑰；「操作」決定要執行哪一支 Playbook。新增一個環境，只要多一組目錄和一行對應。' },
       { t: 'inventory 每次重新產生', d: '依申請單欄位即時產生這次要用的 inventory，多台 VM 用逗號分隔、一次處理。Playbook 本身不放任何主機資料，同一支可以在不同環境重複使用。' },
       { t: '測試與正式分開', d: '每個環境各自一套 Playbook 與變數。新的操作先在測試環境跑過，確認結果後才套用到正式環境。' },
-      { t: '帳密加密，缺件就停', d: '平台帳密以 Ansible Vault 加密，每個環境各一份。執行前先確認 Playbook、inventory 與金鑰都在，缺一項就停止並回報，不會執行到一半。' },
+      { t: '帳密加密，缺件就停', d: '平台帳密以 Ansible Vault 加密，每個環境各一份，Vault 密碼與 Git Token 由 Jenkins Credentials 注入，不寫在腳本裡。執行前先確認 Playbook、inventory 與金鑰都在，缺一項就停止並回報，不會執行到一半。' },
     ]
   : [
       { t: 'Mapped by parameters, not hard-coded', d: 'The entry script reads two parameters: the environment picks the playbooks, variables and vault key; the action picks the playbook to run. Adding an environment takes one folder and one mapping line.' },
       { t: 'A fresh inventory every run', d: 'The inventory is generated from the ticket fields on each run, and several VMs can be listed comma-separated and handled together. Playbooks hold no host data, so one playbook serves every environment.' },
       { t: 'Test and production kept apart', d: 'Each environment has its own playbooks and variables. A new action runs in test first and goes to production only after the result checks out.' },
-      { t: 'Encrypted secrets, fail fast', d: 'Platform credentials are encrypted with Ansible Vault, one file per environment. Before running, the script checks that the playbook, inventory and key are all present, and stops with a report if one is missing rather than running halfway.' },
+      { t: 'Encrypted secrets, fail fast', d: 'Platform credentials are encrypted with Ansible Vault, one file per environment, and the vault password and Git token are injected from Jenkins Credentials rather than written into scripts. Before running, the script checks that the playbook, inventory and key are all present, and stops with a report if one is missing rather than running halfway.' },
     ];
 
 const build = zh
@@ -221,21 +223,27 @@ const results = [
       </ol>
 
       <h3 class="sub" style="margin-top:2.5rem">{zh ? '程式碼節錄' : 'Code excerpts'}</h3>
-      <p class="muted narrow">{zh ? '點開可看程式碼。' : 'Open a block to see the code.'}</p>
+      <p class="muted narrow">{zh ? '以下為示意片段，只呈現做法與結構；Ansible 部分參考 community.vmware 官方文件範例的寫法。點開可看程式碼。' : 'Illustrative fragments that show the approach and structure only; the Ansible parts follow the community.vmware documentation examples. Open a block to see the code.'}</p>
       <div class="snips">
         <CodeSnippet file="run.sh" lang="bash" code={entrySh}
-          title={zh ? 'A. 入口腳本：依參數對應，缺件就停' : 'A. Entry script: mapped by parameters, fail fast'}
-          desc={zh ? '環境決定目錄與金鑰，操作決定 Playbook 與 inventory 產生器；Vault 密碼由 Jenkins 注入。' : 'The environment picks the folder and key, the action picks the playbook and generator; Jenkins injects the vault password.'} />
+          title={zh ? 'A. 入口腳本：依參數選 Playbook' : 'A. Entry script: parameters pick the playbook'}
+          desc={zh ? '環境決定目錄，操作決定 Playbook；Vault 密碼由 Jenkins 注入。' : 'The environment picks the folder, the action picks the playbook; Jenkins injects the vault password.'} />
         <CodeSnippet file="gen_snapshot.sh" lang="bash" code={inventorySh}
           title={zh ? 'B. 依申請單產生 inventory' : 'B. Inventory from the ticket'}
           desc={zh ? '多台 VM 以逗號分隔；用 jq 產生，欄位裡有引號或冒號也不會弄壞檔案。' : 'Comma-separated VMs; built with jq so quotes or colons in a field cannot break the file.'} />
         <CodeSnippet file="vm_provision.yml" lang="yaml" code={provisionYml}
-          title={zh ? 'C. 建立 VM：同名跳過、複製、等待就緒' : 'C. Build a VM: skip duplicates, clone, wait'}
-          desc={zh ? '同名主機已存在就結束，重複送單不會覆蓋；開機後等 VMware Tools 就緒再交給下一步。' : 'An existing name ends the run, so resubmitting is harmless; the next step waits for VMware Tools.'} />
-        <CodeSnippet file="init_disk.sh" lang="bash" code={diskSh}
-          title={zh ? 'D. Linux 初始化：只用全新的資料碟' : 'D. Linux set-up: blank data disks only'}
-          desc={zh ? '跳過有分割區或有檔案系統簽章的磁碟，找不到就不動作，系統碟不會被格式化。' : 'Disks with partitions or a filesystem signature are skipped; with none left it does nothing, so the system disk is safe.'} />
-        <p class="note">{zh ? '※ 依實際做法改寫的精簡範例，名稱、路徑與位址皆為示意值。' : '※ Simplified rewrites of the real approach; names, paths and addresses are placeholders.'}</p>
+          title={zh ? 'C. 建立 VM：從範本複製並自訂' : 'C. Build a VM: clone from template and customise'}
+          desc={zh ? 'vmware_guest 從範本複製、設定網路與主機名稱，開機後等到取得 IP。' : 'vmware_guest clones the template, sets network and hostname, and waits for an IP after power-on.'} />
+        <CodeSnippet file="power_state.yml · snapshot.yml · vm_info.yml" lang="yaml" code={dailyYml}
+          title={zh ? 'D. 日常操作：電源、快照、查詢' : 'D. Day-to-day: power, snapshots, info'}
+          desc={zh ? '開機／關機／重開共用一支 Playbook，由申請單決定狀態；快照建立與刪除只差 state。' : 'Power on / off / restart share one playbook with the state taken from the ticket; creating and removing a snapshot differ only in state.'} />
+        <CodeSnippet file="scvmm_checkpoint.yml" lang="yaml" code={hypervYml}
+          title={zh ? 'E. Hyper-V：透過 SCVMM 建立檢查點' : 'E. Hyper-V: checkpoints through SCVMM'}
+          desc={zh ? 'Ansible 以 WinRM 連到 SCVMM，用 PowerShell 逐台處理；電源操作也是同樣的模式。' : 'Ansible connects to SCVMM over WinRM and works through the VMs in PowerShell; power actions follow the same pattern.'} />
+        <CodeSnippet file="init_vm.sh" lang="bash" code={initSh}
+          title={zh ? 'F. Linux 開機後初始化' : 'F. Linux post-boot set-up'}
+          desc={zh ? '只在找到全新資料碟時建立 LVM 並掛載，再把網路設為開機自動連線。' : 'Builds and mounts LVM only on a blank data disk, then sets the network to connect at boot.'} />
+        <p class="note">{zh ? '※ 示意片段，名稱、路徑與位址皆為示意值。' : '※ Illustrative fragments; names, paths and addresses are placeholders.'}</p>
       </div>
     </div>
   </section>
@@ -277,22 +285,7 @@ const results = [
           <p class="muted small">{zh ? 'ID 為示意，實際值依各自的 workflow 而定。' : 'Example IDs; yours depend on the workflow.'}</p>
         </div>
         <div class="card tip">
-          <h3>{zh ? '4. 兩個 Jenkins 插件就能串起來' : '4. Two Jenkins plugins do the wiring'}</h3>
-          <ul class="pts">
-            <li><b>JIRA Trigger</b>{zh ? '：接收 Jira 的 Webhook 觸發 Pipeline，並把申請單欄位帶入成參數。' : ': receives the Jira webhook, triggers the pipeline and passes ticket fields in as parameters.'}</li>
-            <li><b>JIRA Pipeline Steps</b>{zh ? <>：在 Pipeline 中用 <code>jiraAddComment</code> 回寫結果、<code>jiraTransitionIssue</code> 轉換狀態。</> : <>: <code>jiraAddComment</code> writes the result back and <code>jiraTransitionIssue</code> moves the status.</>}</li>
-          </ul>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '5. 憑證與帳密不寫在 Pipeline' : '5. Keep credentials out of the pipeline'}</h3>
-          <p class="muted">
-            {zh
-              ? '拉取 Git 的帳號與 Token 由 Jenkins Credentials 管理，只在需要的 stage 透過 withCredentials 取用，不寫死在 Pipeline 或腳本裡，執行紀錄中也會自動遮蔽。'
-              : 'The Git account and token live in Jenkins Credentials and are exposed only inside the stage that needs them via withCredentials. They are never hard-coded in the pipeline or scripts, and are masked in build logs.'}
-          </p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '6. Linux 複製後網卡沒接上' : '6. Cloned Linux VM comes up with its NIC disconnected'}</h3>
+          <h3>{zh ? '4. Linux 複製後網卡沒接上' : '4. Cloned Linux VM comes up with its NIC disconnected'}</h3>
           <p class="muted">
             {zh
               ? <>從範本複製的 Linux VM，網卡的「已連線」設定常在自訂過程中跑掉。開機前用 <code>vmware_guest_network</code> 再把網卡設為 connected 一次。</>
@@ -300,27 +293,11 @@ const results = [
           </p>
         </div>
         <div class="card tip">
-          <h3>{zh ? '7. 自訂腳本不可靠，改走 VMware Tools' : '7. Customisation scripts unreliable? Use VMware Tools'}</h3>
+          <h3>{zh ? '5. 自訂腳本不可靠，改走 VMware Tools' : '5. Customisation scripts unreliable? Use VMware Tools'}</h3>
           <p class="muted">
             {zh
               ? <>Linux 自訂設定裡附帶的腳本無法穩定執行。改成開機後先等 VMware Tools 就緒，再用 <code>vmware_vm_shell</code> 進主機跑初始化，結果也比較好追。</>
               : <>Scripts attached to Linux customisation did not run reliably. Waiting for VMware Tools after boot and then running the set-up with <code>vmware_vm_shell</code> works every time and is easier to trace.</>}
-          </p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '8. 連線名稱有空白' : '8. Connection names with spaces'}</h3>
-          <p class="muted">
-            {zh
-              ? <>自訂設定產生的 NetworkManager 連線名稱類似 <code>VMware customization ens192</code>。先從 <code>.nmconnection</code> 讀出完整的 <code>id</code>，整串加上引號再交給 <code>nmcli</code>，才不會被拆成好幾個參數。</>
-              : <>Customisation creates NetworkManager connections named like <code>VMware customization ens192</code>. Read the full <code>id</code> from the <code>.nmconnection</code> file and pass it to <code>nmcli</code> quoted, or it gets split into several arguments.</>}
-          </p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '9. 只動沒用過的磁碟' : '9. Only touch unused disks'}</h3>
-          <p class="muted">
-            {zh
-              ? '自動建立 LVM 前，先跳過已有分割區或已掛載的磁碟，只處理全新的資料碟；找不到就停止並記錄，避免動到系統碟。'
-              : 'Before building LVM automatically, skip any disk that already has partitions or is mounted and work only on a blank data disk. If none is found, stop and log it so the system disk is never touched.'}
           </p>
         </div>
       </div>
