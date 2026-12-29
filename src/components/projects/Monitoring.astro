@@ -119,7 +119,7 @@ const results = [
           ? '每種日誌來源對應一個 Kafka Topic 與一條 Logstash Pipeline，最後寫進各自的 Data Stream。同一台 Windows 主機上的 IIS 與 MSSQL 日誌，由 Filebeat 依來源欄位分送到不同 Topic；任一條管線調整都不影響其他來源。'
           : 'Each source has its own Kafka topic and Logstash pipeline and lands in its own data stream. On a single Windows host, Filebeat splits IIS and MSSQL logs to different topics by a source field, so changing one lane never touches another.'}
       </p>
-      <div class="card" style="margin-top:1.5rem"><LogRouting lang={lang} /></div>
+      <div style="margin-top:1.5rem"><LogRouting lang={lang} /></div>
       <div class="snips">
         <CodeSnippet file="filebeat.yml" lang="yaml" code={filebeatCfg}
           title={zh ? '設定範例：Filebeat 送進專屬 Topic' : 'Example: Filebeat into its own topic'}

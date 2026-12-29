@@ -4,48 +4,63 @@
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
-const cols = zh
-  ? ['日誌來源', 'Kafka Topic', 'Logstash Pipeline', 'Data Stream']
-  : ['Source', 'Kafka topic', 'Logstash pipeline', 'Data stream'];
 const rows = [
-  { src: zh ? 'Windows 主機' : 'Windows hosts', sub: 'IIS · Event Log', topic: 'topic-windows', pipe: 'pipeline-windows', ds: 'logs-windows-*' },
-  { src: 'MSSQL', sub: zh ? '錯誤・排程作業' : 'Errors · agent jobs', topic: 'topic-database', pipe: 'pipeline-database', ds: 'logs-database-*' },
-  { src: zh ? 'Linux 主機' : 'Linux hosts', sub: zh ? '系統・排程' : 'System · scheduled jobs', topic: 'topic-linux', pipe: 'pipeline-linux', ds: 'logs-linux-*' },
-  { src: zh ? '網路設備' : 'Network devices', sub: 'Syslog', topic: 'topic-network', pipe: 'pipeline-network', ds: 'logs-network-*' },
+  { src: zh ? 'Windows 主機' : 'Windows hosts', sub: 'IIS · Event Log', by: 'Filebeat · Winlogbeat', topic: 'topic-windows', pipe: 'pipeline-windows', ds: 'logs-windows-*' },
+  { src: 'MSSQL', sub: zh ? '錯誤・排程作業' : 'Errors · agent jobs', by: 'Filebeat', topic: 'topic-database', pipe: 'pipeline-database', ds: 'logs-database-*' },
+  { src: zh ? 'Linux 主機' : 'Linux hosts', sub: zh ? '系統・排程' : 'System · scheduled jobs', by: 'Filebeat', topic: 'topic-linux', pipe: 'pipeline-linux', ds: 'logs-linux-*' },
+  { src: zh ? '網路設備' : 'Network devices', sub: 'Syslog', by: zh ? 'Syslog 收集器' : 'Syslog collector', topic: 'topic-network', pipe: 'pipeline-network', ds: 'logs-network-*' },
 ];
+const cols = [
+  { k: 'src', h: zh ? '日誌來源' : 'Sources', s: zh ? 'Beats 依來源欄位分送' : 'Beats route by a source field', n: zh ? '同一台 Windows 主機的 IIS 與 MSSQL 日誌，送往不同 Topic' : 'IIS and MSSQL logs on one Windows host go to different topics' },
+  { k: 't', h: 'Kafka', s: zh ? '一種來源一個 Topic・叢集' : 'One topic per source', n: zh ? '吸收尖峰流量，下游維護時也不掉資料' : 'Absorbs bursts, so downstream maintenance loses nothing' },
+  { k: 'p', h: 'Logstash', s: zh ? '一種來源一條 Pipeline' : 'One pipeline per source', n: zh ? '拆出時間與欄位；調整一條不影響其他來源' : 'Parses time and fields; changing one lane never touches another' },
+  { k: 'd', h: 'Elasticsearch', s: zh ? '各自的 Data Stream' : 'One data stream each', n: zh ? 'logs-*-* 自動套用 ILM，到期自動刪除' : 'logs-*-* picks up ILM and expires on schedule' },
+];
+const val = (r: (typeof rows)[number], k: string) => (k === 't' ? r.topic : k === 'p' ? r.pipe : r.ds);
 ---
 
-<div class="routing" role="table" aria-label={zh ? '日誌分流對照' : 'Log routing map'}>
-  <div class="row head" role="row">{cols.map((c) => <div role="columnheader">{c}</div>)}</div>
-  {rows.map((r) => (
-    <div class="row" role="row">
-      <div class="cell src" role="cell"><strong>{r.src}</strong><span>{r.sub}</span></div>
-      <div class="cell code t" role="cell">{r.topic}</div>
-      <div class="cell code p" role="cell">{r.pipe}</div>
-      <div class="cell code d" role="cell">{r.ds}</div>
+<div class="routing" role="img" aria-label={zh ? '日誌分流：每種來源各自一個 Kafka Topic、一條 Logstash Pipeline 與一個 Data Stream' : 'Log routing: each source has its own Kafka topic, Logstash pipeline and data stream'}>
+  {cols.map((c) => (
+    <div class:list={['col', c.k]}>
+      <div class="ch"><b>{c.h}</b><span>{c.s}</span></div>
+      <ul>
+        {rows.map((r) => (
+          c.k === 'src'
+            ? <li class="src"><strong>{r.src}<em>{r.by}</em></strong><span>{r.sub}</span></li>
+            : <li class="code">{val(r, c.k)}</li>
+        ))}
+      </ul>
+      <p class="cn">{c.n}</p>
     </div>
   ))}
 </div>
 
 <style>
-  .routing { display: grid; gap: .55rem; }
-  .row { display: grid; grid-template-columns: 1.05fr 1fr 1fr 1.25fr; gap: 1.6rem; align-items: center; }
-  .head div { color: var(--muted); font-size: .78rem; font-weight: 500; font-family: var(--mono);  }
-  .cell { position: relative; padding: .6rem .8rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); min-width: 0; }
-  .cell:not(.d)::after {
-    content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%);
-    color: var(--accent-2); font-weight: 700; font-family: var(--font); font-size: 1rem;
-  }
-  .src strong { display: block; font-size: .95rem; }
-  .src span { color: var(--muted); font-size: .78rem; }
-  .code { font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; }
-  .t { border-color: rgba(224, 122, 152, .45); }
-  .p { border-color: var(--accent); }
-  .d { border-color: rgba(255, 233, 77, .4); }
+  .routing { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.05fr; gap: 1.5rem; align-items: stretch; }
+  .col { display: grid; grid-template-rows: auto 1fr auto; gap: .7rem; min-width: 0; padding: .8rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+  .col.t { border-color: rgba(180, 67, 27, .35); }
+  .col.p { border-color: var(--accent); }
+  .col.d { border-color: rgba(168, 106, 12, .45); }
+  .ch { display: grid; gap: .1rem; min-height: 2.6rem; }
+  .ch b { font-size: .95rem; color: var(--text); }
+  .ch span { font-size: .76rem; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 3.3rem; gap: .45rem; }
+  li { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0 .7rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+  .col:not(.d) li::after { content: '→'; position: absolute; right: -1.32rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; font-size: .95rem; }
+  .src strong { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .4rem; font-size: .88rem; color: var(--text); line-height: 1.3; }
+  .src span { font-size: .74rem; color: var(--muted); }
+  .src em { font-weight: 500; font-style: normal; font-family: var(--mono); font-size: .64rem; color: var(--body); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 .3rem; }
+  .code { font-family: var(--mono); font-size: .8rem; color: var(--text); overflow-wrap: anywhere; }
+  .cn { margin: 0; padding-top: .6rem; border-top: 1px dashed var(--border); font-size: .78rem; line-height: 1.5; color: var(--muted); }
+  @media (max-width: 1100px) { ul { grid-auto-rows: 3.9rem; } }
+  @media (max-width: 900px) { .ch { min-height: 3.7rem; } }
+  @media (max-width: 860px) { .ch { min-height: 4.5rem; } }
   @media (max-width: 760px) {
-    .head { display: none; }
-    .row { grid-template-columns: 1fr; gap: .35rem; padding: .8rem; border: 1px solid var(--border); border-radius: 8px; }
-    .cell:not(.d)::after { content: '↓'; right: auto; left: 1rem; top: auto; bottom: -.95rem; transform: none; z-index: 1; }
-    .row { gap: .9rem; }
+    .ch { min-height: 0; }
+    .routing { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    ul { grid-auto-rows: auto; }
+    li { padding: .5rem .7rem; }
+    .col:not(.d) li::after { content: none; }
+    .col:not(.d)::after { content: '↓'; justify-self: center; color: var(--accent); font-weight: 700; margin-bottom: -1.4rem; }
   }
 </style>
