@@ -14,7 +14,7 @@ const T = {
 };
 ---
 
-<svg viewBox="0 0 960 300" class="diagram" role="img" aria-label={zh ? 'Jira 與 Jenkins 雙向憑證信任' : 'Two-way certificate trust between Jira and Jenkins'}>
+<svg viewBox="20 30 920 240" class="diagram" role="img" aria-label={zh ? 'Jira 與 Jenkins 雙向憑證信任' : 'Two-way certificate trust between Jira and Jenkins'}>
   <defs>
     <marker id="tl-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="c1f" /></marker>
     <marker id="tl-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="c2f" /></marker>
@@ -25,11 +25,11 @@ const T = {
   <text x="175" y="88" text-anchor="middle" class="h">Jira</text>
   <rect x="60" y="120" width="230" height="110" rx="10" class="store" />
   <text x="175" y="146" text-anchor="middle" class="st">{T.jvm}</text>
-  <g transform="translate(95 162)">
-    <rect width="160" height="48" rx="8" class="cert c1" />
+  <g transform="translate(85 162)">
+    <rect width="180" height="48" rx="8" class="cert c1" />
     <path d="M18 14h22M18 24h16M18 34h20" class="lines" />
-    <circle cx="136" cy="24" r="9" class="seal1" />
-    <text x="88" y="29" text-anchor="middle" class="ct">{T.jenkinsCert}</text>
+    <circle cx="158" cy="24" r="9" class="seal1" />
+    <text x="90" y="29" text-anchor="middle" class="ct">{T.jenkinsCert}</text>
   </g>
 
   <!-- Jenkins -->
@@ -37,11 +37,11 @@ const T = {
   <text x="785" y="88" text-anchor="middle" class="h">Jenkins</text>
   <rect x="670" y="120" width="230" height="110" rx="10" class="store" />
   <text x="785" y="146" text-anchor="middle" class="st">{T.java}</text>
-  <g transform="translate(705 162)">
-    <rect width="160" height="48" rx="8" class="cert c2" />
+  <g transform="translate(695 162)">
+    <rect width="180" height="48" rx="8" class="cert c2" />
     <path d="M18 14h22M18 24h16M18 34h20" class="lines" />
-    <circle cx="136" cy="24" r="9" class="seal2" />
-    <text x="88" y="29" text-anchor="middle" class="ct">{T.jiraCert}</text>
+    <circle cx="158" cy="24" r="9" class="seal2" />
+    <text x="90" y="29" text-anchor="middle" class="ct">{T.jiraCert}</text>
   </g>
 
   <!-- ① Jira → Jenkins -->

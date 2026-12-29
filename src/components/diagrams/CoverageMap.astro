@@ -5,32 +5,32 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
 
-type It = { n: string; d: string; by?: string };
+type It = { n: string; d: string; by?: string; path?: string };
 type Src = { h: string; s: string; opt?: boolean; logs?: It[]; mets?: It[] };
 const srcs: Src[] = zh
   ? [
       { h: 'Windows 主機', s: '網頁、資料庫與系統事件',
-        logs: [{ n: 'IIS', d: '網頁存取日誌', by: 'Filebeat' }, { n: 'MSSQL', d: '資料庫錯誤與排程作業日誌', by: 'Filebeat' }, { n: 'Event Log', d: '應用程式與系統事件', by: 'Winlogbeat' }],
+        logs: [{ n: 'IIS', d: '網頁存取日誌', by: 'Filebeat', path: 'inetpub\\logs\\LogFiles\\W3SVC*\\*.log' }, { n: 'MSSQL', d: '資料庫錯誤與排程作業日誌', by: 'Filebeat', path: 'MSSQL\\Log\\ERRORLOG*、SQLAGENT*' }, { n: 'Event Log', d: '應用程式與系統事件', by: 'Winlogbeat', path: 'Application、System 頻道' }],
         mets: [{ n: 'Windows Exporter', d: '主機與服務' }, { n: 'MSSQL Exporter', d: '資料庫效能' }] },
       { h: 'Linux 主機', s: '系統資源與關鍵程序',
-        logs: [{ n: 'OS', d: '系統、服務與排程日誌', by: 'Filebeat' }],
+        logs: [{ n: 'OS', d: '系統、服務與排程日誌', by: 'Filebeat', path: '/var/log/messages、/var/log/cron' }],
         mets: [{ n: 'Node Exporter', d: '主機資源' }, { n: 'Process Exporter', d: '關鍵程序存活' }] },
       { h: '線上服務', s: '從外部確認服務可用',
         mets: [{ n: 'Blackbox Exporter', d: 'HTTPS 探測：可用性、延遲與憑證效期' }] },
       { h: '可擴充', s: '需要時再加上', opt: true,
-        logs: [{ n: '資安稽核', d: '登入、帳號變更、權限提升', by: 'Beats' }] },
+        logs: [{ n: '資安稽核', d: '登入、帳號變更、權限提升', by: 'Beats', path: 'Security 頻道、/var/log/secure' }] },
     ]
   : [
       { h: 'Windows hosts', s: 'Web, database and system events',
-        logs: [{ n: 'IIS', d: 'Web access log', by: 'Filebeat' }, { n: 'MSSQL', d: 'Database error and agent job logs', by: 'Filebeat' }, { n: 'Event Log', d: 'Application & system events', by: 'Winlogbeat' }],
+        logs: [{ n: 'IIS', d: 'Web access log', by: 'Filebeat', path: 'inetpub\\logs\\LogFiles\\W3SVC*\\*.log' }, { n: 'MSSQL', d: 'Database error and agent job logs', by: 'Filebeat', path: 'MSSQL\\Log\\ERRORLOG*, SQLAGENT*' }, { n: 'Event Log', d: 'Application & system events', by: 'Winlogbeat', path: 'Application and System channels' }],
         mets: [{ n: 'Windows Exporter', d: 'Hosts & services' }, { n: 'MSSQL Exporter', d: 'Database performance' }] },
       { h: 'Linux hosts', s: 'Resources and key processes',
-        logs: [{ n: 'OS', d: 'System, service and scheduled-job logs', by: 'Filebeat' }],
+        logs: [{ n: 'OS', d: 'System, service and scheduled-job logs', by: 'Filebeat', path: '/var/log/messages, /var/log/cron' }],
         mets: [{ n: 'Node Exporter', d: 'Host resources' }, { n: 'Process Exporter', d: 'Key process liveness' }] },
       { h: 'Online services', s: 'Checked from the outside',
         mets: [{ n: 'Blackbox Exporter', d: 'HTTPS probes: availability, latency, certificate expiry' }] },
       { h: 'Optional', s: 'Added when needed', opt: true,
-        logs: [{ n: 'Security', d: 'Logons, account changes, privilege use', by: 'Beats' }] },
+        logs: [{ n: 'Security', d: 'Logons, account changes, privilege use', by: 'Beats', path: 'Security channel, /var/log/secure' }] },
     ];
 const T = zh
   ? { logs: '日誌', logsD: 'Beats 推送到 Kafka', mets: '指標', metsD: 'Prometheus 定期抓取' }
@@ -44,12 +44,12 @@ const T = zh
   </div>
   <div class="cards">
     {srcs.map((s) => (
-      <div class:list={['src', { opt: s.opt }]}>
+      <div class:list={['src', { opt: s.opt, two: s.logs && s.mets }]}>
         <div class="sh"><b>{s.h}</b><span>{s.s}</span></div>
         {s.logs && (
           <div class="grp l">
             <span class="gt">{T.logs}</span>
-            <ul>{s.logs.map((x) => <li><strong>{x.n}</strong><span>{x.d}</span>{x.by && <em>{x.by}</em>}</li>)}</ul>
+            <ul>{s.logs.map((x) => <li><strong>{x.n}{x.by && <em>{x.by}</em>}</strong><span>{x.d}</span>{x.path && <code>{x.path}</code>}</li>)}</ul>
           </div>
         )}
         {s.mets && (
@@ -70,20 +70,27 @@ const T = zh
   .k b { color: var(--text); }
   .k i { width: 22px; height: 0; border-top: 2px solid var(--lg); }
   .lg-m i { border-top: 2px dashed var(--mt); }
-  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-  .src { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem .9rem 1rem; display: grid; gap: .8rem; min-width: 0; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+  .src { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem 1rem 1rem; display: grid; grid-template-rows: auto 1fr; gap: .7rem; min-width: 0; }
+  .src.two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: .9rem; }
+  .src.two .sh { grid-column: 1 / -1; }
   .src.opt { border-style: dashed; background: transparent; }
-  .sh b { display: block; color: var(--text); font-size: 1rem; }
+  .sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; }
+  .sh b { color: var(--text); font-size: 1rem; }
   .sh span { color: var(--muted); font-size: .82rem; }
+  .grp { min-width: 0; }
   .gt { display: inline-block; font-family: var(--mono); font-size: .72rem; font-weight: 700; margin-bottom: .35rem; }
   .grp.l .gt { color: var(--lg); } .grp.m .gt { color: var(--mt); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-  li { display: grid; gap: .1rem; padding: .45rem .6rem; border-radius: 6px; font-size: .84rem; min-width: 0; }
+  li { display: grid; gap: .15rem; padding: .45rem .6rem; border-radius: 6px; font-size: .84rem; min-width: 0; }
   .grp.l li { background: var(--accent-soft); border: 1px solid rgba(180, 67, 27, .35); }
   .grp.m li { background: rgba(63, 95, 138, .06); border: 1px dashed rgba(63, 95, 138, .6); }
-  li strong { color: var(--text); font-size: .86rem; overflow-wrap: anywhere; }
+  li strong { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; color: var(--text); font-size: .86rem; overflow-wrap: anywhere; }
   li span { color: var(--muted); line-height: 1.45; }
-  li em { justify-self: start; font-style: normal; font-family: var(--mono); font-size: .72rem; color: var(--body); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 .35rem; margin-top: .15rem; }
-  @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+  li em { font-style: normal; font-family: var(--mono); font-size: .7rem; font-weight: 500; color: var(--body); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 .35rem; }
+  li code { font-family: var(--mono); font-size: .72rem; color: var(--body); overflow-wrap: anywhere; line-height: 1.45; }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .src.two { grid-template-columns: 1fr; }
+  }
 </style>
