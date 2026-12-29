@@ -20,7 +20,7 @@ const siblings = all.filter((n) => n.data.series === note.data.series);
 const mins = readingMinutes(note.body, lang);
 ---
 
-<Base lang={lang} path={`/notes/${note.slug}`} title={note.data.title} description={note.data.description}>
+<Base lang={lang} path={`/notes/${note.slug}`} title={note.data.title} description={note.data.description} type="article">
   <section class="hero-dark">
     <div class="container head">
       <a class="back" href={url(lang, '/notes')}>{t.backToNotes}</a>

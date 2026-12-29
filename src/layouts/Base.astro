@@ -11,9 +11,11 @@ interface Props {
   path: string;
   title?: string;
   description?: string;
+  /** og:type：筆記內文頁用 article，其餘 website */
+  type?: 'website' | 'article';
 }
 
-const { lang, path, title, description } = Astro.props;
+const { lang, path, title, description, type = 'website' } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
 const siteName = `${lang === 'zh' ? `${profile.name.zh} ${profile.name.en}` : profile.name.en} | ${profile.title[lang]}`;
@@ -26,6 +28,11 @@ const nav = [
   { href: url(lang, '/about'), label: t.nav.about, match: (p: string) => p.startsWith('/about') },
 ];
 const canonical = new URL(url(lang, path), Astro.site).href;
+// 分享預覽圖：中文頁用中文圖、英文頁用英文圖（public/og/）
+const ogImage = new URL(asset(`og/og-${lang}.png`), Astro.site).href;
+const ogAlt = lang === 'zh'
+  ? '廖祐賢 Eric Liao，資深基礎架構工程師：我把重複的維運工作，做成穩定、可追蹤的自動流程。'
+  : 'Eric Liao, Senior Infrastructure Engineer: I turn repetitive operations work into steady, traceable automated workflows.';
 ---
 
 <!doctype html>
@@ -42,7 +49,14 @@ const canonical = new URL(url(lang, path), Astro.site).href;
     <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_TW' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
