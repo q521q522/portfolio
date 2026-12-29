@@ -91,7 +91,7 @@ const short: Record<string, { zh: string; en: string }> = {
             <a class="pimg" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
               {p.slug === 'monitoring-platform'
                 ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} compact /></div>
-                : <div class="jzoom"><JiraFormMock lang={lang} collapsed /></div>}
+                : <div class="jzoom"><JiraFormMock lang={lang} /></div>}
             </a>
             <p class="cap">
               <span>{zh ? '示意畫面，資料為假' : 'Illustration with placeholder data'}</span>
@@ -280,7 +280,6 @@ const short: Record<string, { zh: string; en: string }> = {
     .zoom :global(.war.cmp) { grid-template-columns: minmax(0, 1fr); }
     .zoom :global(.war.cmp > .wcol:not(.ov)) { display: none; }
     .zoom :global(.rng) { display: none; }
-    .jzoom { width: 520px; zoom: .64; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
     .scope th { width: 7rem; }
   }

@@ -2,9 +2,8 @@
 // Jira 申請表單示意圖（依實際版面重繪）
 // 專案、平台、主機名稱皆為示意
 import type { Lang } from '../../i18n';
-// collapsed：Action 下拉選單收起（首頁用）；專案頁維持展開，說明有哪些操作
-interface Props { lang: Lang; collapsed?: boolean }
-const { lang, collapsed = false } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const zh = lang === 'zh';
 
 const tabs = zh ? ['主要欄位', '快照／電源', '建立 VM'] : ['Main', 'Snapshot / Power', 'VM creation'];
@@ -36,14 +35,12 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <span class="sel">vCenter A <em>▾</em></span>
       <span class="hint">{zh ? '請選擇正確的平台位置' : 'Pick the correct platform'}</span>
     </div>
-    <div class:list={['row', { top: !collapsed }]}>
+    <div class="row top">
       <label>Action<b>*</b></label>
-      {collapsed
-        ? <span class="sel">Snapshot Create <em>▾</em></span>
-        : <div class="dd">
-            <span class="sel act">Snapshot Create <em>▾</em></span>
-            <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>
-          </div>}
+      <div class="dd">
+        <span class="sel act">Snapshot Create <em>▾</em></span>
+        <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>
+      </div>
     </div>
     <div class="row">
       <label>{zh ? '目標 VM' : 'Target VM'}<b>*</b></label>
