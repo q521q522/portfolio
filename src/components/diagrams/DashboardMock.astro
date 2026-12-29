@@ -2,9 +2,10 @@
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean }
+interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean; compact?: boolean }
 // tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
-const { lang, variant, tips = true } = Astro.props;
+// compact：首頁局部圖，只畫健康摘要、伺服器群組與網路群組 A
+const { lang, variant, tips = true, compact = false } = Astro.props;
 const zh = lang === 'zh';
 
 // 固定種子的假亂數，讓每次建置畫面一致
@@ -21,18 +22,17 @@ const title = {
 const range = { war: 'Last 5 minutes', branch: 'Last 24 hours', service: 'Last 3 hours', host: 'Last 30 minutes' }[variant];
 
 // 戰情：分類、子系統名稱與數量皆為示意（燈號方格數不代表實際設備數）
-type Sub = { n: string; c: number; w?: number; r?: number };
-const sub = (n: string, _c: number, w = 0): Sub => ({ n, c: 3 + Math.floor(rnd() * 34), w });
-const ab = (p: string, cs: number[]) => cs.map((c, i) => sub(`${p} ${'ABCDEF'[i]}`, c));
-// 提示框用的示意主機名稱前綴（依分類）
-const catKey = ['infra', 'core', 'site', 'svc', 'app', 'db'];
+// 每個子項目固定 12 個燈號；k 是提示框示意名稱的前綴（例如 srv-a、net-a2、svc-c1）
+type Sub = { n: string; k: string; c: number; w?: number; r?: number };
+const sub = (n: string, k: string, w = 0): Sub => ({ n, k, c: 12, w });
+const subs = (label: string, pre: string, keys: string[]) => keys.map((k) => sub(`${label} ${k}`, `${pre}-${k.toLowerCase()}`));
 const cats = [
-  { n: zh ? '基礎設施' : 'Infrastructure', tot: '100+', subs: ab(zh ? '平台' : 'Platform', [0, 0, 0, 0, 0, 0]) },
-  { n: zh ? '核心網路設備' : 'Core network', tot: '100+', down: 1, subs: [sub('SAN Switch', 18, 2), { ...sub(zh ? '核心網路' : 'Core network', 64), r: 1 }, sub(zh ? '防火牆' : 'Firewalls', 0), sub(zh ? '負載平衡器' : 'Load balancers', 0)] },
-  { n: zh ? '據點網路設備' : 'Site network', tot: '100+', subs: [sub(zh ? '據點交換器' : 'Site switches', 64), sub(zh ? '路由器' : 'Routers', 22)] },
-  { n: zh ? '對外服務系統' : 'Customer-facing', tot: '100+', subs: ab(zh ? '服務' : 'Service', [25, 14, 6, 4, 10, 12]) },
-  { n: zh ? '內部應用系統' : 'Internal apps', tot: '100+', subs: ab(zh ? '系統' : 'System', [40, 6, 3, 2, 16, 6]) },
-  { n: zh ? '資料庫系統' : 'Databases', tot: '100+', subs: [sub(zh ? '正式資料庫' : 'Production DB', 56), sub(zh ? '共用資料庫' : 'Shared DB', 52), sub(zh ? '測試資料庫' : 'Test DB', 8)] },
+  { n: zh ? '伺服器群組' : 'Server group', tot: '100+', subs: subs(zh ? '平台' : 'Platform', 'srv', ['A', 'B', 'C', 'D', 'E', 'F']) },
+  { n: zh ? '網路群組 A' : 'Network group A', tot: '100+', down: 1, subs: subs(zh ? '設備群組' : 'Device group', 'net', ['A1', 'A2', 'A3', 'A4']).map((s, i) => (i === 0 ? { ...s, w: 2 } : i === 1 ? { ...s, r: 1 } : s)) },
+  { n: zh ? '網路群組 B' : 'Network group B', tot: '100+', subs: subs(zh ? '設備群組' : 'Device group', 'net', ['B1', 'B2']) },
+  { n: zh ? '服務群組 A' : 'Service group A', tot: '100+', subs: subs(zh ? '項目' : 'Item', 'svc', ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']) },
+  { n: zh ? '服務群組 B' : 'Service group B', tot: '100+', subs: subs(zh ? '項目' : 'Item', 'svc', ['B1', 'B2', 'B3', 'B4', 'B5', 'B6']) },
+  { n: zh ? '服務群組 C' : 'Service group C', tot: '100+', subs: subs(zh ? '項目' : 'Item', 'svc', ['C1', 'C2', 'C3']) },
 ];
 const weights = cats.map((c) => c.subs.reduce((a, s) => a + s.c, 0));
 const total = weights.reduce((a, b) => a + b, 0);
@@ -50,24 +50,22 @@ const events = [
 // 線路：名稱與使用率皆為示意（tx / rx 分開呈現）
 const mk = (prefix: string, keys: string[], tx: number[], rx: number[]) =>
   keys.map((k, i) => ({ n: `${prefix} ${k}`, tx: tx[i], rx: rx[i] }));
-const backbone = mk(zh ? '骨幹線路' : 'Backbone', ['A', 'B', 'C', 'D'], [38, 28, 7, 94], [21, 0.4, 20, 8]);
-const siteLinks = mk(zh ? '據點線路' : 'Site link', ['01', '02', '03', '04'], [29, 0.5, 4, 39], [3, 0.8, 5, 8]);
+const linkA = mk(zh ? '線路' : 'Link', ['A1', 'A2', 'A3', 'A4'], [38, 28, 7, 94], [21, 0.4, 20, 8]);
+const linkB = mk(zh ? '線路' : 'Link', ['B1', 'B2', 'B3', 'B4'], [29, 0.5, 4, 39], [3, 0.8, 5, 8]);
 const linkSets = [
-  { h: zh ? '骨幹線路負載分析' : 'Backbone network load', rows: backbone, tr: spark(40, 2.4), top: zh ? '骨幹線路 D' : 'Backbone D' },
-  { h: zh ? '據點線路負載分析' : 'Site network load', rows: siteLinks, tr: spark(40, 1.6), top: zh ? '據點線路 04' : 'Site link 04' },
+  { h: zh ? '線路群組 A 負載分析' : 'Link group A load', rows: linkA, tr: spark(40, 2.4), top: zh ? '線路 A4' : 'Link A4' },
+  { h: zh ? '線路群組 B 負載分析' : 'Link group B load', rows: linkB, tr: spark(40, 1.6), top: zh ? '線路 B4' : 'Link B4' },
 ];
-// 異常示意：2 個據點各有 1 台設備斷線（地圖點位編號、設備與時間皆為示意）
-const downSites: Record<number, number> = { 12: 1, 35: 2 }; // 據點編號 → 異常設備序號
+// 站點以字母 A–T 命名（不用數字，避免推算數量）
+const siteName = (i: number) => `${zh ? '站點' : 'Site'} ${'ABCDEFGHIJKLMNOPQRST'[i]}`;
+// 異常示意：2 個站點各有 1 台設備斷線（站點、設備與時間皆為示意）
+const downSites: Record<number, number> = { 2: 0, 10: 0 }; // 站點序號 → 異常設備序號
 const outages = [
-  { t: '10:08:43', site: 12, dev: 'RT-12-01', ip: '198.51.100.49', why: zh ? 'Ping 逾時' : 'Ping timeout' },
-  { t: '10:05:34', site: 35, dev: 'SW-35-01', ip: '198.51.100.142', why: zh ? '介面中斷' : 'Interface down' },
+  { t: '10:08:43', site: 2, dev: 'site-c-01', why: zh ? 'Ping 逾時' : 'Ping timeout' },
+  { t: '10:05:34', site: 10, dev: 'site-k-01', why: zh ? '介面中斷' : 'Interface down' },
 ];
 
-// 據點燈號：抽象格狀排列，不代表實際據點位置或數量
-// 台灣輪廓（簡化示意）與據點燈號：點位以網格加抖動隨機均勻分布，不代表實際據點位置或數量
-// 用獨立的亂數種子，避免影響其他面板的示意數值
-let mseed = 13;
-const mrnd = () => ((mseed = (mseed * 9301 + 49297) % 233280) / 233280);
+// 台灣輪廓（簡化示意）與 20 個站點：點位為手動平均散布，不對應任何實際位置或分布
 const outline: [number, number][] = [
   [121.54, 25.3], [121.75, 25.16], [121.93, 25.01], [121.86, 24.9], [121.83, 24.78], [121.82, 24.66], [121.86, 24.56],
   [121.83, 24.43], [121.74, 24.24], [121.64, 24.02], [121.58, 23.8], [121.51, 23.55], [121.44, 23.3], [121.36, 23.1],
@@ -79,23 +77,12 @@ const outline: [number, number][] = [
 const px = (lon: number) => (lon - 119.95) * 100;
 const py = (lat: number) => (25.42 - lat) * 110;
 const mapPath = outline.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ') + 'Z';
-const inside = (x: number, y: number) => {
-  let c = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [xi, yi] = outline[i], [xj, yj] = outline[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
-const sites: [number, number][] = [];
-for (let lat = 22.05; lat < 25.3; lat += 0.17) {
-  for (let lon = 120.1; lon < 121.95; lon += 0.17) {
-    const x = lon + (mrnd() - 0.5) * 0.1, y = lat + (mrnd() - 0.5) * 0.1;
-    // 中央山脈一帶較少，其餘均勻
-    const ridge = Math.abs(x - (120.75 + (y - 22.0) * 0.17)) < 0.22;
-    if (inside(x, y) && mrnd() < (ridge ? 0.15 : 0.6)) sites.push([px(x), py(y)]);
-  }
-}
+const sites: [number, number][] = ([
+  [121.5, 25.05], [121.7, 24.7], [121.0, 24.8], [121.25, 24.95], [120.85, 24.6],
+  [121.0, 24.3], [120.7, 24.35], [121.55, 24.0], [120.6, 24.1], [120.85, 23.85],
+  [120.45, 23.85], [120.35, 23.6], [120.7, 23.3], [120.25, 23.35], [121.3, 23.2],
+  [120.25, 23.05], [120.75, 22.85], [120.35, 22.8], [120.55, 22.55], [120.8, 22.2],
+] as [number, number][]).map(([x, y]) => [px(x), py(y)]);
 
 // 服務：名稱與延遲皆為示意
 const services = ['A', 'B', 'C', 'D', 'E'].map((k, i) => ({
@@ -148,16 +135,16 @@ const topSrc = [
 const hosts = [
   [62, 99.8, 16, 0.4, 3.9, 18.8, 11.6, '462', '324'],
   [62, 99.6, 16, 0.2, 0.6, 57.0, 22.4, '533', '394'],
-  [31, 100, 8, 0.1, 0.8, 19.4, 3.7, '161', '127'],
+  [16, 100, 8, 0.1, 0.8, 18.8, 44, '161', '127'],
   [31, 99.9, 8, 0.0, 0.6, 19.0, 3.7, '296', '204'],
 ].map(([mem, hl, cpu, load, c, m, d, dn, up], i) => ({
   n: `host-0${i + 1}`, ip: `192.0.2.${11 + i}`, mem: `${mem} GiB`, hl, cpu, load, c, m, d, dn, up,
 }));
 const parts = [
-  { dev: 'rhel-root', mp: '/', tot: '50 GiB', free: '28 GiB', u: 44 },
+  { dev: 'sda2', mp: '/', tot: '50 GiB', free: '28 GiB', u: 44 },
   { dev: 'sda1', mp: '/boot', tot: '1 GiB', free: '578 MiB', u: 43 },
-  { dev: 'vg-data', mp: '/data', tot: '100 GiB', free: '99 GiB', u: 1 },
-  { dev: 'rhel-home', mp: '/home', tot: '41 GiB', free: '40 GiB', u: 1 },
+  { dev: 'sdb1', mp: '/data', tot: '100 GiB', free: '99 GiB', u: 1 },
+  { dev: 'sda3', mp: '/home', tot: '41 GiB', free: '40 GiB', u: 1 },
 ];
 const gauges = [
   { n: zh ? 'CPU 使用率' : 'CPU', v: 0.8 },
@@ -187,7 +174,7 @@ const units = [
   </div>
 
   {variant === 'war' && (
-    <div class="body war">
+    <div class:list={['body war', { cmp: compact }]}>
       <div class="wcol ov">
         <div class="kpis">
           <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
@@ -212,21 +199,21 @@ const units = [
           </div>
         </div>
       </div>
-      {cats.slice(0, 2).map((c, ci) => (
+      {cats.slice(0, 2).map((c) => (
         <>
           <div class="wcol">
             <div class="chd">
               <span class="ct">{c.n}</span>
               <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
             </div>
-            <div class="panel subs">
-              {c.subs.map((s, j) => (
+            <div class:list={["panel subs", { one: c.subs.length <= 4 }]}>
+              {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
                   <span class="shl">Health <em class:list={{ lo: s.r }}>{s.r ? '98%' : '100%'}</em></span>
                   <div class="hc">{Array.from({ length: s.c }, (_, k) => {
                     const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
-                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${catKey[ci]}-${'abcdef'[j]}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && red ? '' : undefined}></i>;
+                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${s.k}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && red ? '' : undefined}></i>;
                   })}</div>
                 </div>
               ))}
@@ -234,7 +221,7 @@ const units = [
           </div>
         </>
       ))}
-          <div class="wcol">
+          {!compact && <div class="wcol">
               <div class="chd">
                 <span class="ct">{zh ? '外部服務端點' : 'External endpoints'}</span>
                 <div class="ck4"><span>Healthy <b>100%</b></span><span>Total <b>10+</b></span><span>Up <b>10+</b></span><span>Down <b>0</b></span></div>
@@ -249,11 +236,11 @@ const units = [
                   </div>
                 ))}
               </div>
-            </div>
-      <div class="panel feed">
-        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">core-b-01</span><span>{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
+            </div>}
+      {!compact && <div class="panel feed">
+        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span>{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
         {events.map((e) => (<div class="ev"><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">Virtual Machine</span><span class="hn">{e.h}</span><span>{e.m}</span></div>))}
-      </div>
+      </div>}
     </div>
   )}
 
@@ -265,12 +252,12 @@ const units = [
           <div><span>Up</span><b>100+</b></div><div class="dn"><span>Down</span><b>2</b></div>
         </div>
         <div class="panel sites">
-          <span class="ptitle">{zh ? '據點設備狀態' : 'Site devices'}</span>
+          <span class="ptitle">{zh ? '站點設備狀態' : 'Site device status'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
             {sites.map(([x, y], i) => {
-              const dn = downSites[i + 1];
-              return <circle class:list={['site', { down: dn !== undefined }]} cx={x.toFixed(1)} cy={y.toFixed(1)} r={dn !== undefined ? '3.4' : '2.6'} data-site={tips ? i + 1 : undefined} data-down={tips && dn !== undefined ? dn : undefined} data-demo={tips && i + 1 === 12 ? '' : undefined} />;
+              const dn = downSites[i];
+              return <circle class:list={['site', { down: dn !== undefined }]} cx={x.toFixed(1)} cy={y.toFixed(1)} r={dn !== undefined ? '4.6' : '3.8'} data-site={tips ? i : undefined} data-down={tips && dn !== undefined ? dn : undefined} data-demo={tips && i === 2 ? '' : undefined} />;
             })}
           </svg>
           <span class="maplg"><span><i></i>{zh ? '設備正常' : 'Up'}</span><span><i class="r"></i>{zh ? '設備異常' : 'Down'}</span><em>{zh ? '點位為示意' : 'Illustrative'}</em></span>
@@ -279,7 +266,7 @@ const units = [
           {outages.map((o) => (
             <div class="out">
               <span class="db">DOWN</span><span class="tm">{o.t}</span><span class="ow">{o.why}</span>
-              <span class="od">{zh ? '據點' : 'Site'} {o.site} · {o.dev}</span>
+              <span class="od">{siteName(o.site)} · {o.dev}</span>
             </div>
           ))}
         </div>
@@ -424,7 +411,7 @@ const units = [
 
 <style>
   /* 警示紅：所有異常、斷線、超標都用同一個顏色 */
-  .dash { --ok: #22c55e; --ok-t: #4ade80; --warn: #fbbf24; --alert: #f2495c; --alert-bg: rgba(242, 73, 92, .14); --accent: #60a5fa; --accent-2: #a78bfa; }
+  .dash { --ok: #22c55e; --ok-t: #4ade80; --warn: #fbbf24; --alert: #f2495c; --alert-bg: rgba(242, 73, 92, .14); --accent: #60a5fa; --accent-2: #94a3b8; }
   .dash { container-type: inline-size; }
   .dash { border-radius: 8px; overflow: hidden; background: #111217; border: 1px solid #23242c; font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
@@ -448,14 +435,14 @@ const units = [
   .war .kpis { padding: .5rem .55rem; gap: .25rem; }
   .war .kpis b { font-size: .95rem; }
   .donut { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
-  .dlg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .4rem; font-size: 9.5px; color: #b8b9c4; }
+.dlg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: .1rem .4rem; font-size: 9.5px; color: #b8b9c4; }
   .dlg li { display: flex; align-items: center; gap: .3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dlg i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
   .dwrap { position: relative; display: grid; place-items: center; flex: 1; }
   .donut svg { width: 100%; max-width: 150px; transform: rotate(-90deg); }
   .seg { fill: none; stroke-width: 13; }
   .s0, .b0 { stroke: #60a5fa; background: #60a5fa; } .s1, .b1 { stroke: #3b82f6; background: #3b82f6; } .s2, .b2 { stroke: #93c5fd; background: #93c5fd; }
-  .s3, .b3 { stroke: #2563eb; background: #2563eb; } .s4, .b4 { stroke: #818cf8; background: #818cf8; } .s5, .b5 { stroke: #64748b; background: #64748b; }
+  .s3, .b3 { stroke: #2563eb; background: #2563eb; } .s4, .b4 { stroke: #94a3b8; background: #94a3b8; } .s5, .b5 { stroke: #64748b; background: #64748b; }
   .dc { position: absolute; display: flex; flex-direction: column; align-items: center; }
   .dc .lb { color: #8b8c99; font-size: 10px; }
   .dc strong { font-size: 1.3rem; color: #fff; line-height: 1.15; }
@@ -466,6 +453,7 @@ const units = [
   .ck4 span { display: flex; flex-direction: column; gap: .05rem; }
   .ck4 b { color: #fff; font-weight: 700; font-size: 10.5px; }
   .subs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; align-content: start; padding: .45rem; }
+  .subs.one { grid-template-columns: 1fr; }
   .sb { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .4rem; min-width: 0; }
   .sn { display: block; font-weight: 700; font-size: 10.5px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shl { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #8b8c99; margin: .15rem 0 .3rem; }
@@ -475,9 +463,10 @@ const units = [
   .hc i.w { background: var(--warn); }
   .shl em.lo { color: var(--warn); background: rgba(251, 191, 36, .16); }
   .war { grid-template-columns: minmax(0, .95fr) repeat(3, minmax(0, 1fr)); }
+  .war.cmp { grid-template-columns: minmax(0, .95fr) repeat(2, minmax(0, 1fr)); }
   .eps { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; align-content: start; padding: .45rem; }
-  .ep { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .4rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .3rem; align-items: center; min-width: 0; }
-  .en { grid-column: 1 / -1; font-weight: 700; font-size: 10.5px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .3rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .3rem; align-items: center; min-width: 0; }
+  .en { grid-column: 1 / -1; font-weight: 700; font-size: 10px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .es { display: flex; align-items: flex-end; gap: 1px; height: 14px; }
   .es i { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; }
   .el { color: #e5e6ee; font-size: 9.5px; font-weight: 700; white-space: nowrap; }
@@ -496,7 +485,7 @@ const units = [
   .branch .kpis { gap: .3rem; padding: .55rem .6rem; }
   .branch .kpis b { font-size: 1.05rem; }
   .netsec { display: grid; gap: .5rem; }
-  .sech { background: linear-gradient(90deg, #1b1d24, #23263a 50%, #1b1d24); border: 1px solid #23242c; border-radius: 8px; padding: .3rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
+  .sech { background: #1f2129; border: 1px solid #23242c; border-radius: 8px; padding: .3rem .7rem; text-align: center; font-weight: 700; font-size: 13px; color: #e5e6ee; letter-spacing: .02em; }
   .netrow { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: .5rem; }
   .lg2 { display: flex; gap: .8rem; margin-top: .4rem; font-size: 10px; }
   .lg2 .g { color: var(--accent); } .lg2 .r2 { color: var(--accent); } .lg2 .pu { color: var(--accent-2); } .lg2 .cp { color: #8b8c99; }
@@ -524,7 +513,7 @@ const units = [
   .lk .ln { color: #c8c9d3; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tr { display: block; height: 12px; background: #23242c; border-radius: 3px; overflow: hidden; margin-right: 3.2rem; }
   .fl { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .fl.hot { background: linear-gradient(90deg, var(--accent), var(--alert)); }
+  .fl.hot { background: var(--alert); }
   .pv { position: absolute; right: 0; bottom: -2px; color: #d8d9e0; font-weight: 700; font-size: 11px; }
   .pv.hot { color: var(--alert); }
   .chart { display: flex; flex-direction: column; }
@@ -591,12 +580,12 @@ const units = [
   .ub em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: #d8d9e0; }
   .ub { background: linear-gradient(#23242c, #23242c) 0 50% / calc(100% - 38px - .3rem) 10px no-repeat; }
   .hrow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .hrow { display: grid; grid-template-columns: 1.5fr 1fr 1.1fr; gap: .6rem; }
+  .hrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr) minmax(0, 1.25fr); gap: .6rem; }
   .cap { stroke: #6b6d7a; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   .hu { fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
   .host .chart svg { min-height: 70px; }
   .lg2 .am { color: var(--accent); }
-  .pth, .ptr { display: grid; grid-template-columns: 1.5fr 48px 54px 54px 1fr; gap: .4rem; align-items: center; font-size: 10.5px; }
+  .pth, .ptr { display: grid; grid-template-columns: 34px 42px 48px 52px 1fr; gap: .4rem; align-items: center; font-size: 10.5px; }
   .pth { color: #8b8c99; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
   .ptr { padding: .28rem 0; border-bottom: 1px solid #1e1f27; }
   .dv { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -611,7 +600,7 @@ const units = [
   .stiles div { background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .35); border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: .35rem .3rem; text-align: center; }
   .stiles span { font-size: 10px; color: #9a9ba8; }
   .stiles b { font-size: 1.05rem; color: #fff; }
-  .utr { display: grid; grid-template-columns: 52px 1fr 52px; gap: .4rem; align-items: center; padding: .26rem 0; border-bottom: 1px solid #1e1f27; font-size: 10.5px; }
+  .utr { display: grid; grid-template-columns: 46px 1fr 44px; gap: .4rem; align-items: center; padding: .26rem 0; border-bottom: 1px solid #1e1f27; font-size: 10.5px; }
   .uc { color: #8b8c99; }
   .un { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .us { color: #4ade80; font-weight: 700; text-align: right; }
@@ -626,7 +615,7 @@ const units = [
   .ck4 .dn { background: var(--alert); color: #fff; border-radius: 4px; padding: 0 .3rem; }
   .ck4 .dn b { color: #fff; }
   .sa, .ba { stroke: var(--alert); background: var(--alert); }
-  .dlg li.al { color: var(--alert); font-weight: 700; }
+  .dlg li.al { color: var(--alert); font-weight: 700; flex-wrap: wrap; overflow: visible; }
   .dlg li em { font-style: normal; margin-left: .25rem; color: #fff; background: var(--alert); border-radius: 3px; padding: 0 .25rem; font-size: 8.5px; }
   .okt.bad { color: var(--alert); font-weight: 700; }
   .hc i.r { background: var(--alert); }
@@ -695,14 +684,14 @@ const units = [
 <script>
   // 示意資料：由元素上的代號推算，不對應任何真實設備
   const L = {
-    zh: { st: '狀態', since: '上線時間', downAt: '異常發生', ip: 'IP 位址', up: '正常', warn: '警告', down: '斷線', site: '據點',
-      devs: (n: number) => `共 ${n} 台設備 · 全數正常`, devsDown: (n: number) => `共 ${n} 台設備 · 1 台斷線`, types: ['防火牆', '路由器', '交換器', '交換器'] },
+    zh: { st: '狀態', since: '上線時間', downAt: '異常發生', ip: 'IP 位址', up: '正常', warn: '警告', down: '斷線', site: '站點',
+      devs: (n: number) => `共 ${n} 台設備 · 全數正常`, devsDown: (n: number) => `共 ${n} 台設備 · 1 台斷線`, type: '網路設備' },
     en: { st: 'Status', since: 'Up since', downAt: 'Down since', ip: 'IP address', up: 'Up', warn: 'Warning', down: 'Down', site: 'Site',
-      devs: (n: number) => `${n} devices · all up`, devsDown: (n: number) => `${n} devices · 1 down`, types: ['Firewall', 'Router', 'Switch', 'Switch'] },
+      devs: (n: number) => `${n} devices · all up`, devsDown: (n: number) => `${n} devices · 1 down`, type: 'Network device' },
   };
   type T = typeof L.zh;
   // 斷線時間與下方事件列表一致
-  const downTime: Record<string, string> = { 'core-b-01': '2026-12-29 10:08', 'RT-12-01': '2026-12-29 10:08', 'SW-35-01': '2026-12-29 10:05' };
+  const downTime: Record<string, string> = { 'net-a2-01': '2026-12-29 10:08', 'site-c-01': '2026-12-29 10:08', 'site-k-01': '2026-12-29 10:05' };
   const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const pad = (n: number) => String(n).padStart(2, '0');
   const since = (h: number) => `2026-${pad(1 + (h % 11))}-${pad(1 + ((h >>> 4) % 28))} ${pad((h >>> 9) % 24)}:${pad((h >>> 13) % 60)}`;
@@ -740,15 +729,15 @@ const units = [
     const n = Number(el.getAttribute('data-site'));
     const dd = el.hasAttribute('data-down') ? Number(el.getAttribute('data-down')) : -1;
     const cnt = 2 + ((n * 7) % 3);
-    const code = pad(n);
+    const letter = 'ABCDEFGHIJKLMNOPQRST'[n] ?? 'A';
     const items = Array.from({ length: cnt }, (_, d) => {
-      const name = `${['FW', 'RT', 'SW', 'SW'][d]}-${code}-${d === 3 ? '02' : '01'}`;
+      const name = `site-${letter.toLowerCase()}-${pad(d + 1)}`;
       const dn = d === dd;
       return `<li><b>${name}</b><span class="${dn ? 'bad' : 'ok'}">${dn ? t.down : t.up}</span>`
-        + `<span>${t.types[d]} · ${t.ip} 198.51.100.${n * 4 + d}</span>`
+        + `<span>${t.type} · ${t.ip} 198.51.100.${10 + n * 4 + d}</span>`
         + `<span${dn ? ' class="bt"' : ''}>${dn ? t.downAt : t.since} ${dn ? downTime[name] : since(hash(name))}</span></li>`;
     }).join('');
-    return `<span class="tt">${t.site} ${code}</span><span class="ts${dd >= 0 ? ' bad' : ''}">${dd >= 0 ? t.devsDown(cnt) : t.devs(cnt)}</span><ul>${items}</ul>`;
+    return `<span class="tt">${t.site} ${letter}</span><span class="ts${dd >= 0 ? ' bad' : ''}">${dd >= 0 ? t.devsDown(cnt) : t.devs(cnt)}</span><ul>${items}</ul>`;
   }
 
   function place(x: number, y: number) {
