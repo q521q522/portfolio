@@ -10,7 +10,7 @@ const zh = Astro.props.lang === 'zh';
     const inner = (
       <>
         {c.image
-          ? <img class="img" src={asset(c.image)} alt={`${c.name} badge`} width="120" height="120" loading="lazy" />
+          ? <img class="img" src={asset(c.image)} alt={zh ? `${c.name} 徽章` : `${c.name} badge`} width="120" height="120" loading="lazy" />
           : <span class="seal" style={`--c:${c.color}`}>{c.code}</span>}
         <span class="name">{zh && c.nameZh ? c.nameZh : c.name}</span>
         <span class="meta">{c.issuer} · {c.date}</span>

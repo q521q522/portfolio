@@ -2,8 +2,9 @@
 // Jira 申請表單示意圖（依實際版面重繪）
 // 專案、平台、主機名稱皆為示意
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+// collapsed：Action 下拉選單收起（首頁用）；專案頁維持展開，說明有哪些操作
+interface Props { lang: Lang; collapsed?: boolean }
+const { lang, collapsed = false } = Astro.props;
 const zh = lang === 'zh';
 
 const tabs = zh ? ['主要欄位', '快照／電源', '建立 VM'] : ['Main', 'Snapshot / Power', 'VM creation'];
@@ -35,12 +36,14 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <span class="sel">vCenter A <em>▾</em></span>
       <span class="hint">{zh ? '請選擇正確的平台位置' : 'Pick the correct platform'}</span>
     </div>
-    <div class="row top">
+    <div class:list={['row', { top: !collapsed }]}>
       <label>Action<b>*</b></label>
-      <div class="dd">
-        <span class="sel act">Snapshot Create <em>▾</em></span>
-        <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>
-      </div>
+      {collapsed
+        ? <span class="sel">Snapshot Create <em>▾</em></span>
+        : <div class="dd">
+            <span class="sel act">Snapshot Create <em>▾</em></span>
+            <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>
+          </div>}
     </div>
     <div class="row">
       <label>{zh ? '目標 VM' : 'Target VM'}<b>*</b></label>
@@ -78,15 +81,15 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
   .hint { color: #8b8c99; font-size: 10.5px; }
   .tabs { display: flex; gap: 1.1rem; border-bottom: 1px solid #23242c; margin: .2rem 0 .3rem; padding-left: .2rem; }
   .tabs span { padding: .35rem 0; color: #a3a3b5; font-weight: 600; }
-  .tabs .on { color: #a78bfa; border-bottom: 2px solid #a78bfa; }
+  .tabs .on { color: #f6f5f1; border-bottom: 2px solid #f6f5f1; }
   .dd { display: grid; gap: .25rem; justify-items: start; }
-  .act { border-color: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, .25); }
+  .act { border-color: #f6f5f1; box-shadow: 0 0 0 2px rgba(246, 245, 241, .18); }
   .dd ul { list-style: none; margin: 0; padding: .2rem 0; background: #1c1e26; border: 1px solid #343645; border-radius: 4px; min-width: 160px; }
   .dd li { padding: .22rem .6rem; color: #d8d9e0; }
   .dd li.cur { background: #3b3f52; color: #fff; }
   .foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .4rem; padding-top: .7rem; border-top: 1px solid #23242c; }
-  .btn2 { padding: .3rem .8rem; border-radius: 4px; color: #a78bfa; font-weight: 700; }
-  .btn2.pr { background: #7c3aed; color: #fff; }
+  .btn2 { padding: .3rem .8rem; border-radius: 4px; color: #c9cad3; font-weight: 700; }
+  .btn2.pr { background: #f6f5f1; color: #17181b; }
   @media (max-width: 520px) {
     .row { grid-template-columns: 78px 1fr; }
     .hint { grid-column: 2; }

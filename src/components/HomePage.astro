@@ -83,16 +83,21 @@ const short: Record<string, { zh: string; en: string }> = {
             <h3><a href={url(lang, `/projects/${p.slug}`)}>{p.title[lang]}</a></h3>
             <p>{p.problem[lang]}</p>
             <p>{p.summary[lang]}</p>
-            <div class="pipe mono" tabindex="0">{p.pipeline[lang]}</div>
+            <div class="pipe mono">{p.pipeline[lang].split(/\s*→\s*/).map((s, j, a) => <><span class="st">{s}{j < a.length - 1 ? ' →' : ''}</span>{j < a.length - 1 ? ' ' : ''}</>)}</div>
             <p class="proof">{p.proof[lang]}</p>
             <a class="more" href={url(lang, `/projects/${p.slug}`)}>{zh ? '看完整專案 →' : 'Read the case study →'}</a>
           </div>
-          <a class="pvis" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
-            {p.slug === 'monitoring-platform'
-              ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} /></div>
-              : <div class="jzoom"><JiraFormMock lang={lang} /></div>}
-            <span class="cap">{zh ? '示意畫面，資料為假' : 'Illustration with placeholder data'}</span>
-          </a>
+          <div class="pvis">
+            <a class="pimg" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
+              {p.slug === 'monitoring-platform'
+                ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} compact /></div>
+                : <div class="jzoom"><JiraFormMock lang={lang} collapsed /></div>}
+            </a>
+            <p class="cap">
+              <span>{zh ? '示意畫面，資料為假' : 'Illustration with placeholder data'}</span>
+              {p.slug === 'monitoring-platform' && <a href={url(lang, `/projects/${p.slug}#dashboards`)}>{zh ? '看完整儀表板 →' : 'See all dashboards →'}</a>}
+            </p>
+          </div>
         </article>
       ))}
     </div>
@@ -172,7 +177,7 @@ const short: Record<string, { zh: string; en: string }> = {
   // 縮圖縮放到剛好填滿欄寬
   const fit = () => document.querySelectorAll<HTMLElement>('.zoom').forEach((z) => {
     const w = z.parentElement?.clientWidth;
-    if (w) z.style.zoom = String(w / 1040);
+    if (w) z.style.zoom = String(w / 780);
   });
   fit();
   addEventListener('resize', fit);
@@ -205,14 +210,17 @@ const short: Record<string, { zh: string; en: string }> = {
   .pk { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
   .proj h3 { font-size: 1.35rem; margin-bottom: .9rem; }
   .proj h3 a { color: var(--text); }
-  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .7rem .9rem; font-size: .8rem; color: var(--text); white-space: nowrap; overflow-x: auto; margin: 1.2rem 0; }
+  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .7rem .9rem; font-size: .8rem; color: var(--text); line-height: 1.7; margin: 1.2rem 0; }
+  .pipe .st { white-space: nowrap; }
   .proof { color: var(--text); font-weight: 500; }
   .more { font-weight: 600; }
-  .pvis { display: block; min-width: 0; overflow: hidden; }
-  .pvis:hover { text-decoration: none; }
+  .pvis { min-width: 0; overflow: hidden; }
+  .pimg { display: block; }
+  .pimg:hover { text-decoration: none; }
   /* 戰情儀表板以 1040px 的桌機版面繪製，再縮放到欄寬（比例由下方 script 依欄寬計算，CSS 值為備援） */
-  .zoom { width: 1040px; zoom: .5; }
-  .cap { display: block; margin-top: .6rem; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+  .zoom { width: 780px; zoom: .7; }
+  .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+  .cap a { font-family: var(--font); font-size: .88rem; font-weight: 600; }
 
   .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
   .scope { width: 100%; border-collapse: collapse; margin-top: .4rem; }
@@ -254,11 +262,11 @@ const short: Record<string, { zh: string; en: string }> = {
   .cv { color: var(--muted); margin-bottom: 1.2rem; }
 
   /* 兩欄時欄寬隨視窗變窄，縮圖比例跟著調小，避免撐出橫向捲軸 */
-  @media (max-width: 1180px) { .zoom { zoom: .42; } }
-  @media (max-width: 1080px) { .zoom { zoom: .38; } }
+  @media (max-width: 1180px) { .zoom { zoom: .66; } }
+  @media (max-width: 1080px) { .zoom { zoom: .61; } }
   @media (max-width: 960px) {
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
-    .zoom { zoom: .62; }
+    .zoom { zoom: .93; }
     .two { grid-template-columns: 1fr; gap: 3rem; }
   }
   @media (max-width: 767px) {
@@ -268,7 +276,7 @@ const short: Record<string, { zh: string; en: string }> = {
     .m { padding: 1.2rem 1rem; }
     .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
     .m:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .zoom { zoom: .32; }
+    .zoom { zoom: .43; }
     .jzoom { width: 520px; zoom: .64; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
     .scope th { width: 7rem; }

@@ -66,11 +66,11 @@ const runs = [
   .dots { display: flex; gap: 5px; }
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
   .dots i:first-child { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #4ade80; }
-  .crumb { color: #a3a3b5; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb { color: #a3a3b5; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
   .inner { padding: .9rem; }
   .meta { display: flex; gap: 1rem; color: #a3a3b5; font-weight: 600; margin-bottom: .6rem; }
   .cm { display: flex; align-items: center; gap: .5rem; border: 1px solid #23242c; border-radius: 6px; padding: .45rem .6rem; margin-bottom: .7rem; color: #c8c9d3; }
-  .av { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, #a78bfa, #ec4899); flex: none; }
+  .av { width: 16px; height: 16px; border-radius: 4px; background: #64748b; flex: none; }
   .th, .fr { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .38rem .2rem; border-bottom: 1px solid #1e1f27; }
   .th { color: #8b8c99; font-size: 10.5px; font-weight: 700; border-bottom-color: #23242c; }
   .fn { font-family: var(--mono, monospace); color: #e5e6ee; white-space: nowrap; }
