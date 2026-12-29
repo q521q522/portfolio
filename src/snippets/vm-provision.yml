@@ -1,0 +1,57 @@
+# vm_provision.yml (simplified rewrite): skip if the name is taken -> clone -> wait for Tools
+# dvSwitch port group and extra data disks are separate tasks, left out here.
+- name: Provision a Linux VM from template
+  hosts: linux_hosts
+  gather_facts: false
+  vars_files:
+    - vars/vault.yml   # ansible-vault encrypted vCenter credentials
+    - vars/env.yml     # datacenter, folder, DNS for this environment
+  module_defaults:   # connection settings written once, reused by every vCenter task
+    community.vmware.vmware_guest_info: &vc
+      hostname: "{{ vcenter_hostname }}"
+      username: "{{ vcenter_username }}"
+      password: "{{ vcenter_password }}"
+      datacenter: "{{ vcenter_datacenter }}"
+    community.vmware.vmware_guest: *vc
+    community.vmware.vmware_guest_tools_wait: *vc
+
+  tasks:
+    - name: Check whether the VM name is already taken
+      community.vmware.vmware_guest_info:
+        name: "{{ inventory_hostname }}"
+      delegate_to: localhost
+      register: existing
+      failed_when: false
+
+    - name: Leave an existing VM alone, even if the ticket is resubmitted
+      ansible.builtin.meta: end_host
+      when: existing.instance is defined
+
+    - name: Clone from template and customise
+      community.vmware.vmware_guest:
+        name: "{{ inventory_hostname }}"
+        template: "{{ template }}"
+        cluster: "{{ cluster }}"
+        datastore: "{{ datastore }}"
+        folder: "{{ folder }}"
+        hardware:
+          num_cpus: "{{ num_cpus }}"
+          memory_mb: "{{ memory_gb | int * 1024 }}"
+        networks:
+          - name: "{{ port_group }}"
+            ip: "{{ ip }}"
+            netmask: "{{ netmask }}"
+            gateway: "{{ gateway }}"
+            connected: true
+            start_connected: true
+        customization:
+          hostname: "{{ inventory_hostname }}"
+          dns_servers: "{{ dns_servers }}"
+        state: poweredon
+      delegate_to: localhost
+
+    - name: Wait until VMware Tools reports ready
+      community.vmware.vmware_guest_tools_wait:
+        name: "{{ inventory_hostname }}"
+        timeout: 600
+      delegate_to: localhost

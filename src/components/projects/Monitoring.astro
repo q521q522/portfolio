@@ -5,6 +5,11 @@ import MonArchitecture from '../diagrams/MonArchitecture.astro';
 import LogRouting from '../diagrams/LogRouting.astro';
 import IlmLifecycle from '../diagrams/IlmLifecycle.astro';
 import DashboardMock from '../diagrams/DashboardMock.astro';
+import CodeSnippet from '../CodeSnippet.astro';
+import filebeatCfg from '../../snippets/mon-filebeat.yml?raw';
+import logstashCfg from '../../snippets/mon-logstash.conf?raw';
+import ilmCfg from '../../snippets/mon-ilm.jsonc?raw';
+import alertCfg from '../../snippets/mon-alerts.promql?raw';
 import { projects } from '../../data/projects';
 import { ui, url, type Lang } from '../../i18n';
 
@@ -125,6 +130,15 @@ const results = [
           : 'Each source has its own Kafka topic and Logstash pipeline and lands in its own data stream. On a single Windows host, Filebeat splits IIS and MSSQL logs to different topics by a source field, so changing one lane never touches another.'}
       </p>
       <div class="card" style="margin-top:1.5rem"><LogRouting lang={lang} /></div>
+      <div class="snips">
+        <CodeSnippet file="filebeat.yml" lang="yaml" code={filebeatCfg}
+          title={zh ? '設定範例：Filebeat 送進專屬 Topic' : 'Example: Filebeat into its own topic'}
+          desc={zh ? 'Linux 的系統與排程日誌送到 topic-linux，等所有副本都寫入才算成功。' : 'Linux system and cron logs go to topic-linux, acknowledged only once every replica has them.'} />
+        <CodeSnippet file="linux.conf" lang="ruby" code={logstashCfg}
+          title={zh ? '設定範例：一條 Logstash Pipeline' : 'Example: one Logstash pipeline'}
+          desc={zh ? '從 Kafka 讀取、拆出時間與程式名稱，寫進 logs-linux 資料流；帳密放在 Logstash keystore。' : 'Read from Kafka, parse timestamp and program, write to the logs-linux data stream; credentials live in the Logstash keystore.'} />
+        <p class="note">{zh ? '※ 依此架構自行撰寫的示意設定，主機名稱為示意值。' : '※ Example configuration written for this architecture; host names are placeholders.'}</p>
+      </div>
     </div>
   </section>
 
@@ -162,6 +176,12 @@ const results = [
           : 'An index template plus an ILM policy: every logs-*-* data stream picks them up automatically. Logs are high-volume and short-lived, so a fixed retention period covers investigations and expired data is deleted automatically, keeping storage predictable.'}
       </p>
       <div style="margin-top:1.5rem"><IlmLifecycle lang={lang} /></div>
+      <div class="snips">
+        <CodeSnippet file="Dev Tools" lang="jsonc" code={ilmCfg}
+          title={zh ? '設定範例：ILM 政策與 Index Template' : 'Example: ILM policy and index template'}
+          desc={zh ? '每天或達到大小上限就換新索引，到期自動刪除；範本讓新的資料流自動套用。' : 'Roll over daily or at a size cap and delete on expiry; the template makes every new data stream pick it up.'} />
+        <p class="note">{zh ? '※ 示意設定，保存天數依實際查詢需求調整。' : '※ Example configuration; set retention to how far back people actually search.'}</p>
+      </div>
     </div>
   </section>
 
@@ -183,6 +203,11 @@ const results = [
         ))}
       </div>
       <p class="note">{zh ? '※ 儀表板為重新繪製的示意圖，所有名稱與數值皆為示意資料。' : '※ Dashboards are redrawn illustrations; all names and values are placeholders.'}</p>
+      <div class="snips">
+        <CodeSnippet file="alert rules" lang="bash" code={alertCfg}
+          title={zh ? '告警範例：Grafana 告警規則的 PromQL' : 'Example: PromQL behind the Grafana alerts'}
+          desc={zh ? '憑證快到期、服務探測失敗、主機失聯、關鍵程序消失，以及磁碟預估 24 小時內用完。' : 'Certificates near expiry, failing probes, silent hosts, missing key processes, and disks predicted to fill within 24 hours.'} />
+      </div>
     </div>
   </section>
 
@@ -235,6 +260,8 @@ const results = [
   .goal h3 { margin: .6rem 0 .4rem; font-size: 1.08rem; }
   .grid-3 .goal h3 { margin-top: 0; }
   .goal p { margin: 0; font-size: .92rem; }
+  .snips { margin-top: 1.5rem; }
+  .snips .note { margin-top: .8rem; }
 
   .cov { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
   .ch { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin-bottom: .9rem; }

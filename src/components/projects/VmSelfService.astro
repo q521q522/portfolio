@@ -7,6 +7,11 @@ import PipelineStages from '../diagrams/PipelineStages.astro';
 import TlsTrustDiagram from '../diagrams/TlsTrustDiagram.astro';
 import JiraFormMock from '../diagrams/JiraFormMock.astro';
 import RepoStageView from '../diagrams/RepoStageView.astro';
+import CodeSnippet from '../CodeSnippet.astro';
+import entrySh from '../../snippets/vm-entry.sh?raw';
+import inventorySh from '../../snippets/vm-inventory.sh?raw';
+import provisionYml from '../../snippets/vm-provision.yml?raw';
+import diskSh from '../../snippets/vm-disk.sh?raw';
 import { projects } from '../../data/projects';
 import { ui, url, type Lang } from '../../i18n';
 
@@ -214,6 +219,24 @@ const results = [
           </li>
         ))}
       </ol>
+
+      <h3 class="sub" style="margin-top:2.5rem">{zh ? '程式碼節錄' : 'Code excerpts'}</h3>
+      <p class="muted narrow">{zh ? '點開可看程式碼。' : 'Open a block to see the code.'}</p>
+      <div class="snips">
+        <CodeSnippet file="run.sh" lang="bash" code={entrySh}
+          title={zh ? 'A. 入口腳本：依參數對應，缺件就停' : 'A. Entry script: mapped by parameters, fail fast'}
+          desc={zh ? '環境決定目錄與金鑰，操作決定 Playbook 與 inventory 產生器；Vault 密碼由 Jenkins 注入。' : 'The environment picks the folder and key, the action picks the playbook and generator; Jenkins injects the vault password.'} />
+        <CodeSnippet file="gen_snapshot.sh" lang="bash" code={inventorySh}
+          title={zh ? 'B. 依申請單產生 inventory' : 'B. Inventory from the ticket'}
+          desc={zh ? '多台 VM 以逗號分隔；用 jq 產生，欄位裡有引號或冒號也不會弄壞檔案。' : 'Comma-separated VMs; built with jq so quotes or colons in a field cannot break the file.'} />
+        <CodeSnippet file="vm_provision.yml" lang="yaml" code={provisionYml}
+          title={zh ? 'C. 建立 VM：同名跳過、複製、等待就緒' : 'C. Build a VM: skip duplicates, clone, wait'}
+          desc={zh ? '同名主機已存在就結束，重複送單不會覆蓋；開機後等 VMware Tools 就緒再交給下一步。' : 'An existing name ends the run, so resubmitting is harmless; the next step waits for VMware Tools.'} />
+        <CodeSnippet file="init_disk.sh" lang="bash" code={diskSh}
+          title={zh ? 'D. Linux 初始化：只用全新的資料碟' : 'D. Linux set-up: blank data disks only'}
+          desc={zh ? '跳過有分割區或有檔案系統簽章的磁碟，找不到就不動作，系統碟不會被格式化。' : 'Disks with partitions or a filesystem signature are skipped; with none left it does nothing, so the system disk is safe.'} />
+        <p class="note">{zh ? '※ 依實際做法改寫的精簡範例，名稱、路徑與位址皆為示意值。' : '※ Simplified rewrites of the real approach; names, paths and addresses are placeholders.'}</p>
+      </div>
     </div>
   </section>
 
@@ -377,6 +400,8 @@ const results = [
   .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
   .dz h3 { margin: .6rem 0 .4rem; font-size: 1.05rem; }
   .dz p { margin: 0; font-size: .92rem; }
+  .snips { margin-top: 1.2rem; }
+  .snips .note { margin-top: .8rem; }
   .bsteps { list-style: none; padding: 0; margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 900px) { .bsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .bsteps { grid-template-columns: 1fr; } }

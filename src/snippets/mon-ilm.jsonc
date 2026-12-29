@@ -1,0 +1,30 @@
+// PUT _ilm/policy/logs-retention  (example; retention follows how far back people search)
+{
+  "policy": {
+    "phases": {
+      "hot": {
+        "actions": {
+          "rollover": { "max_age": "1d", "max_primary_shard_size": "50gb" }
+        }
+      },
+      "delete": {
+        "min_age": "30d",
+        "actions": { "delete": {} }
+      }
+    }
+  }
+}
+
+// PUT _index_template/logs-custom  (every new logs-*-* data stream picks it up)
+{
+  "index_patterns": ["logs-*-*"],
+  "data_stream": {},
+  "composed_of": ["logs@mappings", "logs@settings"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "logs-retention",
+      "number_of_replicas": 1
+    }
+  }
+}
