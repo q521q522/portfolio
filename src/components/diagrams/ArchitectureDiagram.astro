@@ -37,13 +37,14 @@ const tw = zh ? 44 : 60;
     </marker>
   </defs>
 
-  <!-- 人工區／自動區（標籤樣式對應「導入前後」步驟條） -->
+  <!-- 人工區／自動區 -->
   <rect x="6" y="58" width="390" height="344" rx="14" class="zone zm" />
   <rect x="404" y="58" width="550" height="344" rx="14" class="zone za" />
-  <rect x="18" y="70" width={tw} height="22" rx="5" class="ztag zm" /><text x={18 + tw / 2} y="86" class="zt zm" text-anchor="middle">{T.human}</text>
-  <text x={26 + tw} y="86" class="zs">{T.humanS}</text>
-  <rect x="416" y="70" width={tw} height="22" rx="5" class="ztag za" /><text x={416 + tw / 2} y="86" class="zt za" text-anchor="middle">{T.auto}</text>
-  <text x={424 + tw} y="86" class="zs">{T.autoS}</text>
+  <!-- 區塊標籤：兩區都放在右下角（上緣有回寫 Jira 的虛線進出，放上面會和連線交錯） -->
+  <rect x={384 - tw} y="370" width={tw} height="22" rx="5" class="ztag zm" /><text x={384 - tw / 2} y="386" class="zt zm" text-anchor="middle">{T.human}</text>
+  <text x={376 - tw} y="386" class="zs" text-anchor="end">{T.humanS}</text>
+  <rect x={942 - tw} y="370" width={tw} height="22" rx="5" class="ztag za" /><text x={942 - tw / 2} y="386" class="zt za" text-anchor="middle">{T.auto}</text>
+  <text x={934 - tw} y="386" class="zs" text-anchor="end">{T.autoS}</text>
 
   <!-- 回寫 Jira（Jenkins → Jira） -->
   <path d="M500,100 V40 H275 V100" class="line dashed" marker-end="url(#arr)" />
