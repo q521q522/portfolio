@@ -27,7 +27,7 @@ type Sub = { n: string; k: string; c: number; w?: number; r?: number };
 const sub = (n: string, k: string, w = 0): Sub => ({ n, k, c: 12, w });
 const subs = (label: string, pre: string, keys: string[]) => keys.map((k) => sub(`${label} ${k}`, `${pre}-${k.toLowerCase()}`));
 const cats = [
-  { n: zh ? '伺服器群組' : 'Server group', tot: '100+', subs: subs(zh ? '平台' : 'Platform', 'srv', ['A', 'B', 'C', 'D', 'E', 'F']) },
+  { n: zh ? '伺服器群組' : 'Server group', tot: '100+', subs: subs(zh ? '平台' : 'Platform', 'srv', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) },
   { n: zh ? '網路群組 A' : 'Network group A', tot: '100+', down: 1, subs: subs(zh ? '設備群組' : 'Device group', 'net', ['A1', 'A2', 'A3', 'A4']).map((s, i) => (i === 0 ? { ...s, w: 2 } : i === 1 ? { ...s, r: 1 } : s)) },
   { n: zh ? '網路群組 B' : 'Network group B', tot: '100+', subs: subs(zh ? '設備群組' : 'Device group', 'net', ['B1', 'B2']) },
   { n: zh ? '服務群組 A' : 'Service group A', tot: '100+', subs: subs(zh ? '項目' : 'Item', 'svc', ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']) },
@@ -85,7 +85,7 @@ const sites: [number, number][] = ([
 ] as [number, number][]).map(([x, y]) => [px(x), py(y)]);
 
 // 服務：名稱與延遲皆為示意
-const services = ['A', 'B', 'C', 'D', 'E'].map((k, i) => ({
+const services = ['A', 'B', 'C', 'D', 'E', 'F'].map((k, i) => ({
   n: zh ? `線上服務 ${k}` : `Service ${k}`,
   lat: [32, 28, 24, 15, 18, 10, 12][i],
   avg: [26, 30, 22, 14, 19, 11, 10][i],
@@ -199,14 +199,14 @@ const units = [
           </div>
         </div>
       </div>
-      {cats.slice(0, compact ? 1 : 2).map((c) => (
-        <>
-          <div class="wcol">
-            <div class="chd">
+      {(compact ? [[cats[0]]] : [[cats[0]], [cats[1], cats[2]]]).map((grp) => (
+        <div class="wcol">
+          {grp.map((c, ci) => (<>
+            <div class:list={['chd', { xb: ci > 0 }]}>
               <span class="ct">{c.n}</span>
               <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
             </div>
-            <div class:list={["panel subs", { one: c.subs.length <= 4 }]}>
+            <div class:list={["panel subs", { one: c.subs.length <= 4 && grp.length === 1, grp: grp.length > 1 && ci === 0, xb: ci > 0 }]}>
               {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
@@ -218,8 +218,8 @@ const units = [
                 </div>
               ))}
             </div>
-          </div>
-        </>
+          </>))}
+        </div>
       ))}
           {!compact && <div class="wcol">
               <div class="chd">
@@ -634,6 +634,8 @@ const units = [
   .out .ow { color: var(--alert); font-weight: 700; text-align: right; }
   .out .od { grid-column: 1 / -1; color: #b8b9c4; font-family: var(--mono, monospace); font-size: 10px; }
 
+  /* 較窄時拿掉網路群組 B，網路群組 A 改回單欄，避免名稱被截斷、欄高不一 */
+  @container (max-width: 860px) { .subs.grp { grid-template-columns: 1fr; } .war .xb { display: none; } }
   @container (max-width: 640px) {
     /* 手機：只留主機、IP 與三個使用率 */
     .hth, .htr { grid-template-columns: 52px 74px 1fr 1fr 1fr; gap: .35rem; }
