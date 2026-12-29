@@ -43,12 +43,18 @@ const endpoints = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((k, i) => ({
 }));
 // 事件：異常那筆固定在最上方，其餘近期事件以跑馬燈輪播
 const events = [
-  { t: '10:07:46', d: '00h 02m', g: 'Virtual Machine', h: 'VM-APP-01', m: zh ? 'Guest OS CPU 佇列偏高' : 'Guest OS CPU queue high' },
-  { t: '09:58:12', d: '00h 04m', g: 'Network', h: 'net-a1-01', m: zh ? '回應延遲偏高（警告）' : 'Response time high (warning)' },
-  { t: '09:41:05', d: '00h 12m', g: 'Virtual Machine', h: 'VM-WEB-03', m: zh ? '記憶體使用率偏高' : 'Memory usage high' },
-  { t: '09:22:38', d: '00h 47m', g: 'Virtual Machine', h: 'VM-DB-02', m: zh ? '磁碟使用率偏高' : 'Disk usage high' },
-  { t: '09:05:51', d: '-', g: 'Service', h: 'svc-c', m: zh ? '憑證剩餘 21 天，已發送提醒' : 'Certificate expires in 21 days, reminder sent' },
-  { t: '08:47:20', d: '00h 06m', g: 'Network', h: 'net-b1-03', m: zh ? '介面恢復正常' : 'Interface back up' },
+  { t: '10:07:46', d: '00h 02m', g: 'Virtual Machine', h: 'VM-APP-01', m: zh ? 'Guest OS CPU 佇列偏高，持續超過 2 分鐘' : 'Guest OS CPU queue high for over 2 min', v: zh ? '12 / 門檻 8' : '12 / limit 8', s: 1 },
+  { t: '09:58:12', d: '00h 04m', g: 'Network', h: 'net-a1-01', m: zh ? '回應延遲偏高（警告），尚未影響服務' : 'Response time high (warning), no service impact', v: '182 ms / 150 ms', s: 1 },
+  { t: '09:41:05', d: '00h 12m', g: 'Virtual Machine', h: 'VM-WEB-03', m: zh ? '記憶體使用率偏高，已通知負責群組' : 'Memory usage high, owner group notified', v: '91% / 90%', s: 2 },
+  { t: '09:22:38', d: '00h 47m', g: 'Virtual Machine', h: 'VM-DB-02', m: zh ? '磁碟使用率偏高，清理舊日誌後回落' : 'Disk usage high, back down after log cleanup', v: '86% / 85%', s: 3 },
+  { t: '09:05:51', d: '-', g: 'Service', h: 'svc-c', m: zh ? '憑證剩餘 21 天，已發送換發提醒' : 'Cert expires in 21 days, renewal reminder sent', v: zh ? '21 天 / 30 天' : '21 d / 30 d', s: 2 },
+  { t: '08:47:20', d: '00h 06m', g: 'Network', h: 'net-b1-03', m: zh ? '介面短暫中斷後恢復正常' : 'Interface flapped, then came back up', v: 'Up', s: 3 },
+];
+const evSt = [
+  '',
+  zh ? '未確認' : 'Open',
+  zh ? '處理中' : 'In progress',
+  zh ? '已恢復' : 'Resolved',
 ];
 
 // 線路：名稱與使用率皆為示意（tx / rx 分開呈現）
@@ -130,9 +136,9 @@ const wafTip = (h: number, i: number) => {
   ]) };
 };
 const topSrc = [
-  { s: '9,8xx', ip: '203.0.113.47', org: 'ISP A', hot: true },
-  { s: '3,1xx', ip: '198.51.100.12', org: 'ISP B', hot: false },
-  { s: '2,2xx', ip: '203.0.113.8', org: 'ISP C', hot: false },
+  { s: '9,8xx', ip: '203.0.113.47', org: 'ISP A', hot: true, sh: 61 },
+  { s: '3,1xx', ip: '198.51.100.12', org: 'ISP B', hot: false, sh: 19 },
+  { s: '2,2xx', ip: '203.0.113.8', org: 'ISP C', hot: false, sh: 14 },
 ];
 
 // 主機：主機名稱、IP 與數值皆為示意
@@ -160,16 +166,16 @@ const parts = [
 ];
 const gauges = [
   { n: zh ? 'CPU 使用率' : 'CPU', v: 0.8 },
+  { n: 'CPU iowait', v: 0.04 },
   { n: zh ? '記憶體使用率' : 'Memory', v: 18.8 },
   { n: zh ? '最高分割區使用率' : 'Fullest partition', v: 44 },
   { n: zh ? 'Swap 使用率' : 'Swap', v: -1 },
 ];
 const tiles2 = [
   { n: zh ? '開機時間' : 'Uptime', v: zh ? '13 天' : '13 days' },
-  { n: zh ? 'CPU 核心' : 'CPU cores', v: '8' },
-  { n: zh ? '記憶體' : 'Memory', v: '16 GiB' },
-  { n: 'CPU iowait', v: '0.04%' },
-  { n: zh ? '檔案描述符' : 'File descriptors', v: '1.2M' },
+  { n: 'CPU', v: zh ? '8 核心' : '8 cores' },
+  { n: 'RAM', v: '16 GiB' },
+  { n: zh ? '磁碟容量' : 'Disk size', v: '311 GiB' },
 ];
 const units = [
   { c: 'systemd', n: 'sshd', s: 'Running' },
@@ -254,11 +260,11 @@ const units = [
               </div>
             </div>}
       {!compact && <div class="panel feed">
-        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span>{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
+        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應，已發送告警' : 'Ping timeout, device not responding, alert sent'}</span><span class="val">{zh ? '遺失 100%' : 'Loss 100%'}</span><span class="st e1">{evSt[1]}</span><span class="nt">Email · {zh ? '即時通訊' : 'Chat'}</span></div>
         <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
           <div class="track">
             {[0, 1].map((copy) => events.map((e) => (
-              <div class="ev" aria-hidden={copy ? 'true' : undefined}><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">{e.g}</span><span class="hn">{e.h}</span><span>{e.m}</span></div>
+              <div class="ev" aria-hidden={copy ? 'true' : undefined}><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">{e.g}</span><span class="hn">{e.h}</span><span class="msg">{e.m}</span><span class="val">{e.v}</span><span class={`st e${e.s}`}>{evSt[e.s]}</span><span class="nt">{e.s === 3 ? (zh ? '恢復通知' : 'Recovery sent') : 'Email'}</span></div>
             )))}
           </div>
         </div>
@@ -365,13 +371,13 @@ const units = [
         </div>
         <div class="panel top">
           <span class="ptitle">{zh ? 'WAF Session 來源排行' : 'Top sources by WAF sessions'}</span>
-          <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span></div>
+          <div class="th3"><span>Sessions</span><span>Source IP</span><span>ORG</span><span>{zh ? '占比' : 'Share'}</span></div>
           {topSrc.map((r) => (
             <div class:list={['tr3', { hot: r.hot }]} data-tt={tips ? r.ip : undefined} data-kv={tips ? kv([
               ['Sessions', r.s], [zh ? '來源網路' : 'Network', r.org],
               [zh ? '狀態' : 'Status', r.hot ? (zh ? '連線數異常' : 'Abnormal volume') : (zh ? '正常' : 'Normal'), r.hot ? 'bad' : 'ok'],
             ]) : undefined}>
-              <span>{r.s}</span><span class="ip">{r.ip}</span><span>{r.org}{r.hot && <b class="flag">{zh ? '異常' : 'Anomaly'}</b>}</span>
+              <span>{r.s}</span><span class="ip">{r.ip}</span><span>{r.org}{r.hot && <b class="flag">{zh ? '異常' : 'Anomaly'}</b>}</span><span class="shr"><i class:list={{ hot: r.hot }} style={`width:${r.sh * 0.82}%`}></i><em>{r.sh}%</em></span>
             </div>
           ))}
         </div>
@@ -509,7 +515,14 @@ const units = [
   .ev2 { grid-column: 1 / -1; justify-self: start; font-size: 9px; color: #8b8c99; border: 1px solid #1f6f43; border-radius: 4px; padding: 0 .3rem; }
   .ev2 b { color: #4ade80; }
   .feed { grid-column: 1 / -1; display: grid; gap: .3rem; font-family: var(--mono); font-size: 11px; }
-  .ev { display: grid; grid-template-columns: 70px 64px 110px 90px 1fr; gap: .6rem; align-items: center; }
+  .ev { display: grid; grid-template-columns: 70px 64px 110px 90px minmax(0, 1fr) 110px 62px 96px; gap: .6rem; align-items: center; }
+  .ev .msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev .val { color: #a3a3b5; text-align: right; white-space: nowrap; }
+  .ev .st { justify-self: start; font-size: 10px; padding: 0 .4rem; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+  .ev .st.e1 { color: var(--alert); }
+  .ev .st.e2 { color: var(--warn); }
+  .ev .st.e3 { color: #4ade80; }
+  .ev .nt { color: #8b8c99; font-size: 10px; white-space: nowrap; }
   /* 跑馬燈：近期事件往上輪播，滑鼠移上去暫停；減少動態效果時不播放 */
   .tick { height: 48px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .tick .ev { height: 24px; }
@@ -569,10 +582,11 @@ const units = [
   .pin { stroke: var(--accent-2); } .pout { stroke: var(--accent); opacity: .85; }
 
   /* 服務 */
-  .service { grid-template-columns: 1.45fr 1fr; }
+  .service { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .kpi2 { display: flex; justify-content: space-around; font-size: 1.05rem; margin-bottom: .6rem; }
   .kpi2 b { font-size: 1.5rem; color: #fff; margin-left: .3rem; }
-  .th, .tr2 { display: grid; grid-template-columns: 30px minmax(52px, .8fr) minmax(0, 1.25fr) 30px 52px 88px 40px 46px 36px; gap: .35rem; align-items: center; font-size: 11px; }
+  .th, .tr2 { display: grid; grid-template-columns: 30px minmax(52px, .8fr) minmax(0, 1.2fr) 32px 50px 84px 46px 38px; gap: .35rem; align-items: center; font-size: 11px; }
+  .th > :nth-child(7), .tr2 > :nth-child(7) { display: none; }
   .tr2 .url { font-family: var(--mono, monospace); font-size: 10px; color: #a3a3b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tr2 .code { font-family: var(--mono, monospace); font-size: 10px; color: #4ade80; }
   .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -612,7 +626,8 @@ const units = [
   .alert { font-size: 10.5px; font-weight: 700; color: var(--alert); background: var(--alert-bg); border: 1px solid rgba(242, 73, 92, .45); border-radius: 999px; padding: .1rem .5rem; margin-bottom: .5rem; }
   .lg { display: flex; gap: .8rem; margin-top: .45rem; font-size: 10.5px; color: #8b8c99; }
   .lg .g { color: var(--accent); } .lg .r { color: var(--alert); } .lg .r2 { color: var(--alert); }
-  .th3, .tr3 { display: grid; grid-template-columns: 70px 1fr 1fr; gap: .5rem; align-items: center; }
+  .th3, .tr3 { display: grid; grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: .5rem; align-items: center; }
+  .shr i.hot { background: var(--alert); }
   .th3 { color: #8b8c99; font-size: 10.5px; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
   .tr3 { padding: .26rem .3rem; border-bottom: 1px solid #1e1f27; color: #d8d9e0; }
   .tr3 .ip { font-family: var(--mono, monospace); color: #d8d9e0; }
@@ -656,13 +671,13 @@ const units = [
   .pth { color: #8b8c99; font-weight: 700; padding-bottom: .3rem; border-bottom: 1px solid #23242c; }
   .ptr { padding: .28rem 0; border-bottom: 1px solid #1e1f27; }
   .dv { font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gs { display: grid; gap: .3rem; align-content: center; }
-  .gg { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; align-items: center; }
+  .gs { display: grid; gap: .15rem; align-content: center; }
+  .gg { display: grid; grid-template-columns: 1fr auto; gap: .1rem .5rem; align-items: center; }
   .gn { grid-column: 1 / -1; color: #c8c9d3; font-size: 10.5px; }
   .seg2 { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
   .seg2 i { height: 10px; border-radius: 1px; background: #1f3b2a; }
   .seg2 i.on { background: #4ade80; }
-  .gg b { color: #4ade80; font-size: 1rem; }
+  .gg b { color: #4ade80; font-size: .9rem; line-height: 1.15; }
   .dsh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; }
   .kc { display: flex; flex-wrap: wrap; gap: .35rem; }
   .kc > span { display: inline-flex; align-items: baseline; gap: .35rem; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .35); border-radius: 4px; padding: .05rem .5rem; font-weight: 500; }
@@ -693,7 +708,7 @@ const units = [
   .okt.bad { color: var(--alert); font-weight: 700; }
   .hc i.r { background: var(--alert); }
   .ev.down .tag { color: var(--alert); border-color: var(--alert); }
-  .ev.down .hn, .ev.down > :last-child { color: var(--alert); }
+  .ev.down .hn, .ev.down .msg, .ev.down .val { color: var(--alert); }
   .twmap .site.down { fill: var(--alert); filter: drop-shadow(0 0 3px rgba(242, 73, 92, .9)); }
   .maplg > span { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
   .maplg > span + span { margin-left: .4rem; }
@@ -709,13 +724,21 @@ const units = [
   /* 較窄時拿掉網路群組 B，網路群組 A 改回單欄，避免名稱被截斷、欄高不一 */
   @container (max-width: 860px) { .subs.grp { grid-template-columns: 1fr; } .war .xb { display: none; } }
   @container (max-width: 1000px) {
+    .ev { grid-template-columns: 64px 58px 104px 84px minmax(0, 1fr) 62px; }
+    .ev .nt, .ev .val { display: none; }
+    .th, .tr2 { grid-template-columns: 36px minmax(60px, 1fr) 52px 88px 46px 38px; }
+    .th > :nth-child(3), .th > :nth-child(4), .tr2 > :nth-child(3), .tr2 > :nth-child(4) { display: none; }
     .th4, .tr4 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 46px 50px; }
     .th4 > :nth-child(1), .tr4 > :nth-child(1) { display: none; }
   }
   @container (max-width: 860px) {
+    .ev { grid-template-columns: 64px 104px 84px minmax(0, 1fr) 62px; }
+    .ev .du { display: none; }
+    .service { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .service .th, .service .tr2 { grid-template-columns: 32px minmax(56px, 1fr) 50px 80px 42px 36px; gap: .3rem; }
     .ovw .hth, .ovw .htr { grid-template-columns: 50px 74px 36px repeat(3, minmax(0, 1fr)); }
     .ovw .hth > :nth-child(3), .ovw .htr > :nth-child(3), .ovw .hth > :nth-child(n+8), .ovw .htr > :nth-child(n+8) { display: none; }
-    .th, .tr2 { grid-template-columns: 36px minmax(60px, 1fr) 52px 88px 40px 46px 38px; }
+    .th, .tr2 { grid-template-columns: 36px minmax(60px, 1fr) 52px 88px 46px 38px; }
     .th > :nth-child(3), .th > :nth-child(4), .tr2 > :nth-child(3), .tr2 > :nth-child(4) { display: none; }
     .th4, .tr4 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 46px; }
     .th4 > :nth-child(5), .tr4 > :nth-child(5) { display: none; }
@@ -724,7 +747,8 @@ const units = [
     .pth, .ptr { grid-template-columns: 40px 46px 50px minmax(0, 1fr); gap: .35rem; }
     .pth > :nth-child(3), .ptr > :nth-child(3) { display: none; }
     .th3, .tr3 { grid-template-columns: 52px minmax(0, 1.1fr) minmax(0, 1fr); }
-    .tr3 > :last-child { white-space: nowrap; }
+    .tr3 > :nth-child(3) { white-space: nowrap; }
+    .th3 > :nth-child(4), .tr3 > :nth-child(4) { display: none; }
   }
   @container (max-width: 640px) {
     /* 手機：只留主機、IP 與三個使用率 */
@@ -747,7 +771,8 @@ const units = [
     .track > .ev:nth-child(n+3) { display: none; }
     .ev .du { display: none; }
     .ev .tag { display: none; }
-    .th, .tr2 { grid-template-columns: 30px minmax(60px, 1fr) 56px 96px 40px; }
+    .ev .val, .ev .st, .ev .nt { display: none; }
+    .service .th, .service .tr2 { grid-template-columns: 30px minmax(60px, 1fr) 56px 96px 40px; }
     .th > :nth-child(3), .th > :nth-child(4), .tr2 > :nth-child(3), .tr2 > :nth-child(4),
     .th > :nth-child(7), .th > :nth-child(8), .tr2 > :nth-child(7), .tr2 > :nth-child(8) { display: none; }
     .th4, .tr4 { grid-template-columns: minmax(0, 1fr) 64px; }
@@ -755,7 +780,7 @@ const units = [
   }
   @container (max-width: 460px) {
     .war { grid-template-columns: 1fr; }
-    .ev > :last-child { grid-column: 1 / -1; color: #b8b9c4; margin-bottom: .2rem; }
+    .ev .msg { grid-column: 1 / -1; color: #b8b9c4; margin-bottom: .2rem; white-space: normal; }
   }
 </style>
 
