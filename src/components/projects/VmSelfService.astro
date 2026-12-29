@@ -50,6 +50,21 @@ const design = zh
       { t: 'Encrypted secrets, fail fast', d: 'Platform credentials are encrypted with Ansible Vault, one file per environment, and the vault password and Git token are injected from Jenkins Credentials rather than written into scripts. Before running, the script checks that the playbook, inventory and key are all present, and stops with a report if one is missing rather than running halfway.' },
     ];
 
+type Tip = { t: string; s: string; f: string; ids?: string[][]; code?: string; note?: string };
+const tips: Tip[] = zh
+  ? [
+      { t: 'Webhook 沒觸發？兩端開除錯紀錄', s: 'Jira 送出後 Jenkins 沒有任何建置，兩邊畫面都沒有錯誤。', f: 'Jira 端把 `com.atlassian.webhooks` 設為 DEBUG，Jenkins 端用 Log Recorder 看收到的完整 payload。除錯完記得調回，避免紀錄中留下個資。', code: 'tail -f <jira-home>/log/atlassian-jira.log | grep webhook' },
+      { t: '狀態轉換要用 ID，不是名稱', s: 'Pipeline 用狀態名稱轉換，回應成功但申請單狀態沒有變。', f: '轉換需要 transition ID，用 `GET /rest/api/2/issue/{key}/transitions` 查詢最準確。', ids: [['Assigned', '11'], ['Approved', '21'], ['Rejected', '31'], ['Running', '61'], ['Successful', '71'], ['Failed', '81']], note: 'ID 為示意，實際值依各自的 workflow 而定。' },
+      { t: 'Linux 複製後網卡沒接上', s: '從範本複製的 Linux VM 開機後連不上網路，網卡顯示未連線。', f: '網卡的「已連線」設定常在自訂過程中跑掉。開機前用 `vmware_guest_network` 再把網卡設為 connected 一次。' },
+      { t: '自訂腳本不可靠，改走 VMware Tools', s: 'Linux 自訂設定裡附帶的腳本時有時無，失敗時也沒有紀錄可查。', f: '改成開機後先等 VMware Tools 就緒，再用 `vmware_vm_shell` 進主機跑初始化，每一步寫入主機上的紀錄檔，結果也比較好追。' },
+    ]
+  : [
+      { t: 'Webhook silent? Debug both ends', s: 'Jira sends the event but Jenkins starts no build, and neither side shows an error.', f: 'Set `com.atlassian.webhooks` to DEBUG in Jira and add a Jenkins Log Recorder to see the full payload. Turn it back down afterwards, because verbose logs hold personal data.', code: 'tail -f <jira-home>/log/atlassian-jira.log | grep webhook' },
+      { t: 'Transitions need IDs, not names', s: 'The pipeline transitions by status name, the call returns success, and the ticket does not move.', f: 'Transitions need IDs; `GET /rest/api/2/issue/{key}/transitions` is the reliable way to get them.', ids: [['Assigned', '11'], ['Approved', '21'], ['Rejected', '31'], ['Running', '61'], ['Successful', '71'], ['Failed', '81']], note: 'Example IDs; yours depend on the workflow.' },
+      { t: 'Cloned Linux VM comes up with its NIC disconnected', s: 'A Linux VM cloned from the template boots without network, its NIC shown as disconnected.', f: 'The NIC\'s "connected" flag is often lost during customisation. Setting it again with `vmware_guest_network` before power-on fixes it.' },
+      { t: 'Customisation scripts unreliable? Use VMware Tools', s: 'Scripts attached to Linux customisation ran only some of the time, with nothing logged when they failed.', f: 'Wait for VMware Tools after boot, then run the set-up with `vmware_vm_shell`, logging every step on the VM. It works every time and is easier to trace.' },
+    ];
+
 const results = [
   { icon: 'zap', v: '80%+', l: zh ? '交付與異動作業時間縮短' : 'less time per request' },
   { icon: 'file', v: '100+', l: zh ? '張申請單由平台自動完成' : 'requests completed automatically' },
@@ -112,40 +127,50 @@ const results = [
   <!-- 申請單流程 -->
   <section class="section" id="workflow">
     <div class="container">
-      <div>
-        <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
-        <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
-        <p class="muted">
-          {zh
-            ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
-            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
-        </p>
-      </div>
-      <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
-
-      <div class="formrow">
+      <div class="wfrow">
         <div>
-          <h3 class="sub">{zh ? '申請表單：只能選，不能打' : 'The request form: pick, don’t type'}</h3>
+          <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
+          <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
+          <p class="muted">
+            {zh
+              ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
+              : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
+          </p>
+          <dl class="sts">
+            {(zh
+              ? [['OPEN', '送出申請單'], ['WAITING FOR APPROVAL', '指派給主管，等待核准'], ['APPROVED / REJECTED', '主管核准或退件'], ['RUNNING', 'Jenkins 接手執行', 'a'], ['COMPLETED / FAILURE', '依執行結果自動轉換並回寫', 'a'], ['Reopen', '退件或失敗後，修正內容重新送出']]
+              : [['OPEN', 'Request submitted'], ['WAITING FOR APPROVAL', 'Assigned to the manager'], ['APPROVED / REJECTED', 'Manager approves or rejects'], ['RUNNING', 'Jenkins picks it up', 'a'], ['COMPLETED / FAILURE', 'Set automatically from the result', 'a'], ['Reopen', 'Fix and resubmit after a rejection or failure']]
+            ).map(([k, v, a]) => <div class:list={{ a }}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+        <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
+      </div>
+
+      <div class="pair">
+        <div class="pcol">
+          <h3 class="sub"><span class="pn">1</span><span class="tw">{zh ? '送出申請：只能選，不能打' : 'Submit: pick, don’t type'}</span></h3>
           <ul class="pts">
             {(zh
               ? ['所有欄位都是下拉選單，平台、操作、主機名稱都不會打錯', '依申請類型切換分頁：快照／電源與建立 VM 需要的欄位不同', '可以指定預計執行時間，例如安排在維護時段', '送出後自動進入 WAITING FOR APPROVAL，等待主管核准']
               : ['Every field is a drop-down, so platform, action and VM name cannot be mistyped', 'Tabs switch by request type: snapshot / power and VM creation need different fields', 'An optional run time, for example inside a maintenance window', 'Submitting moves the ticket to WAITING FOR APPROVAL for the manager']
             ).map((t) => <li>{t}</li>)}
           </ul>
+          <JiraFormMock lang={lang} />
         </div>
-        <JiraFormMock lang={lang} />
-      </div>
-
-      <div class="formrow rev">
-        <TicketTimeline lang={lang} />
-        <div>
-          <h3 class="sub">{zh ? '送出之後：一張單記下全程' : 'After submitting: one ticket records it all'}</h3>
+        <div class="pcol">
+          <h3 class="sub"><span class="pn">2</span><span class="tw">{zh ? '執行與回寫：一張單記下全程' : 'Run and report: one ticket records it all'}</span></h3>
           <ul class="pts">
             {(zh
               ? ['主管核准後由 Jenkins 接手，狀態自動推進到 RUNNING、COMPLETED', '執行結果以留言回寫，包含操作、目標 VM 與耗時', '申請人、核准人與每一步的時間都在同一張單上，稽核只要查這一張', '執行失敗時狀態轉為 FAILURE，錯誤訊息同樣回寫到單上']
               : ['Once approved, Jenkins takes over and moves the status to RUNNING and COMPLETED', 'The result comes back as a comment with the action, target VM and duration', 'Requester, approver and every timestamp sit on one ticket, so an audit needs only that ticket', 'A failed run moves the ticket to FAILURE and writes the error back the same way']
             ).map((t) => <li>{t}</li>)}
           </ul>
+          <TicketTimeline lang={lang} />
+          <div class="card plug">
+            <span class="plh">{zh ? 'Jenkins 端用到的兩個外掛' : 'Two Jenkins plugins do the wiring'}</span>
+            <div><b>JIRA Trigger</b><span>{zh ? '接收 Jira Webhook 觸發建置，並把申請單欄位帶進 Pipeline' : 'Receives the Jira webhook, starts the build and passes the ticket fields to the pipeline'}</span></div>
+            <div><b>JIRA Pipeline Steps</b><span>{zh ? <>在 Pipeline 裡用 <code>jiraAddComment</code> 留言、<code>jiraTransitionIssue</code> 轉換狀態</> : <>Lets the pipeline comment with <code>jiraAddComment</code> and change status with <code>jiraTransitionIssue</code></>}</span></div>
+          </div>
         </div>
       </div>
       <p class="muted small">{zh ? '表單與申請單畫面為重新繪製的示意圖，欄位、單號、人員與時間皆為示意。' : 'Redrawn illustrations; fields, ticket number, people and times are examples.'}</p>
@@ -238,47 +263,28 @@ const results = [
           ? '內部環境兩邊都是自簽／內部 CA 憑證，兩個方向的呼叫都會失敗，而且錯誤訊息不直覺。解法是把對方的憑證分別匯入各自的 Java truststore（keytool），再重啟服務。'
           : 'Both sides used self-signed / internal-CA certificates, so calls failed in both directions with unhelpful errors. The fix: import each side\'s certificate into the other\'s Java truststore (keytool) and restart.'}
       </p>
-      <figure class="figure card"><TlsTrustDiagram lang={lang} /></figure>
-
+      <figure class="figure card tls">
+        <TlsTrustDiagram lang={lang} />
+        <ol class="tsteps">
+          {(zh
+            ? [['Jira → Jenkins', 'Webhook 呼叫 Jenkins：把 Jenkins 的憑證匯入 Jira 使用的 JVM truststore'], ['Jenkins → Jira', 'Pipeline 回寫 Jira：把 Jira 的憑證匯入 Jenkins 使用的 Java truststore'], ['keytool', '兩邊都用 keytool -importcert 匯入，重啟服務後生效']]
+            : [['Jira → Jenkins', 'The webhook calls Jenkins: import the Jenkins certificate into the JVM truststore Jira uses'], ['Jenkins → Jira', 'The pipeline writes back to Jira: import the Jira certificate into the Java truststore Jenkins uses'], ['keytool', 'Both sides use keytool -importcert, then a service restart']]
+          ).map(([k, v], n) => <li><span class="tn">{n + 1}</span><b>{k}</b><span>{v}</span></li>)}
+        </ol>
+      </figure>
       <div class="grid tips">
-        <div class="card tip">
-          <h3>{zh ? '2. Webhook 沒觸發？兩端開除錯紀錄' : '2. Webhook silent? Debug both ends'}</h3>
-          <p class="muted">
-            {zh
-              ? <>Jira 端把 <code>com.atlassian.webhooks</code> 設為 DEBUG；Jenkins 端用 Log Recorder 看收到的完整 payload。除錯完記得調回，避免紀錄中留下個資。</>
-              : <>Set <code>com.atlassian.webhooks</code> to DEBUG in Jira and add a Jenkins Log Recorder to see the full payload. Turn it back down afterwards, because verbose logs hold personal data.</>}
-          </p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '3. 狀態轉換要用 ID，不是名稱' : '3. Transitions need IDs, not names'}</h3>
-          <p class="muted">
-            {zh
-              ? <>Pipeline 轉換狀態需要 transition ID，用 <code>GET /rest/api/2/issue/&#123;key&#125;/transitions</code> 查詢最準確。</>
-              : <>The pipeline needs transition IDs; <code>GET /rest/api/2/issue/&#123;key&#125;/transitions</code> is the reliable way to get them.</>}
-          </p>
-          <div class="tids">
-            {[['Assigned', '11'], ['Approved', '21'], ['Rejected', '31'], ['Running', '61'], ['Successful', '71'], ['Failed', '81']].map(([n, id]) => (
-              <span><b>{id}</b>{n}</span>
-            ))}
+        {tips.map((t, n) => (
+          <div class="card tip">
+            <h3>{n + 2}. {t.t}</h3>
+            <dl class="sf">
+              <div><dt>{zh ? '症狀' : 'Symptom'}</dt><dd>{t.s}</dd></div>
+              <div><dt>{zh ? '解法' : 'Fix'}</dt><dd>{t.f.split('`').map((x, n) => (n % 2 ? <code>{x}</code> : x))}</dd></div>
+            </dl>
+            {t.ids && <div class="tids">{t.ids.map(([nm, id]) => <span><b>{id}</b>{nm}</span>)}</div>}
+            {t.code && <code class="tcode">{t.code}</code>}
+            {t.note && <p class="muted small">{t.note}</p>}
           </div>
-          <p class="muted small">{zh ? 'ID 為示意，實際值依各自的 workflow 而定。' : 'Example IDs; yours depend on the workflow.'}</p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '4. Linux 複製後網卡沒接上' : '4. Cloned Linux VM comes up with its NIC disconnected'}</h3>
-          <p class="muted">
-            {zh
-              ? <>從範本複製的 Linux VM，網卡的「已連線」設定常在自訂過程中跑掉。開機前用 <code>vmware_guest_network</code> 再把網卡設為 connected 一次。</>
-              : <>On Linux clones the NIC's "connected" flag is often lost during customisation. Setting it again with <code>vmware_guest_network</code> before power-on fixes it.</>}
-          </p>
-        </div>
-        <div class="card tip">
-          <h3>{zh ? '5. 自訂腳本不可靠，改走 VMware Tools' : '5. Customisation scripts unreliable? Use VMware Tools'}</h3>
-          <p class="muted">
-            {zh
-              ? <>Linux 自訂設定裡附帶的腳本無法穩定執行。改成開機後先等 VMware Tools 就緒，再用 <code>vmware_vm_shell</code> 進主機跑初始化，結果也比較好追。</>
-              : <>Scripts attached to Linux customisation did not run reliably. Waiting for VMware Tools after boot and then running the set-up with <code>vmware_vm_shell</code> works every time and is easier to trace.</>}
-          </p>
-        </div>
+        ))}
       </div>
     </div>
   </section>
@@ -324,20 +330,37 @@ const results = [
   .narrow { max-width: 46rem; }
   .sub { margin-top: 1.6rem; }
   .small { font-size: .82rem; margin-top: .8rem; }
-  .formrow { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; margin-top: 2.5rem; }
-  .formrow .sub { margin-top: 0; }
+  .wfrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2.4rem; align-items: center; }
+  .wfrow h2 { margin-top: .3rem; }
+  .sts { margin: 1.2rem 0 0; display: grid; gap: .45rem; }
+  .sts div { display: grid; grid-template-columns: 11.5rem 1fr; gap: .8rem; align-items: baseline; padding: .4rem .7rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
+  .sts dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--text); }
+  .sts dd { margin: 0; font-size: .88rem; color: var(--muted); }
+  .sts div.a { border-color: rgba(180, 67, 27, .35); background: var(--accent-soft); }
+  .sts div.a dt { color: var(--accent); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; margin-top: 3rem; }
+  .pcol { display: grid; gap: 1rem; min-width: 0; }
+  .pcol .sub { margin: 0; display: flex; align-items: center; gap: .55rem; }
+  .pcol .pts { margin: 0; min-height: 8.6rem; }
+  .tw { display: block; min-width: 0; text-wrap: balance; }
+  .pn { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--mono); font-size: .8rem; flex: none; }
+  .plug { display: grid; gap: .55rem; padding: .9rem 1rem; }
+  .plh { font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .plug div { display: grid; gap: .1rem; padding-left: .7rem; border-left: 3px solid var(--accent); }
+  .plug b { font-size: .9rem; color: var(--text); }
+  .plug span { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+  .plug code { font-family: var(--mono); font-size: .82em; background: var(--surface-2); border: 1px solid var(--border); padding: 0 .3rem; border-radius: 4px; }
   .tips { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
-  @media (max-width: 760px) { .tips { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .tips { grid-template-columns: minmax(0, 1fr); } }
   .pts { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .45rem; }
   .pts b { color: var(--text); }
   .tids { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
   .tids span { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: .15rem .5rem; color: var(--muted); }
   .tids b { font-family: var(--mono); color: var(--accent); }
-  @media (max-width: 900px) { .formrow { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .wfrow, .pair { grid-template-columns: 1fr; } .pcol .pts { min-height: 0; } }
+  @media (max-width: 520px) { .sts div { grid-template-columns: 1fr; gap: .1rem; } }
 
   .bafig { margin-top: 1.5rem; }
-  .formrow.rev { grid-template-columns: 1.1fr 1fr; }
-  @media (max-width: 900px) { .formrow.rev { grid-template-columns: 1fr; } .formrow.rev > div { order: -1; } }
 
 
   .actions { list-style: none; padding: 0; margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
@@ -345,10 +368,25 @@ const results = [
   .act { font-family: var(--mono); font-size: .78rem; padding: .2rem .55rem; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: default; }
 
 
-  .wf { max-width: 820px; margin-inline: auto; }
+
 
 
   .tip h3 { margin-top: 0; }
+  .tls { display: grid; gap: 1rem; }
+  .tsteps { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .tsteps li { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; row-gap: .15rem; align-items: baseline; }
+  .tn { grid-row: span 2; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: .78rem; font-weight: 700; }
+  .tsteps b { font-family: var(--mono); font-size: .85rem; color: var(--text); }
+  .tsteps li > span:last-child { font-size: .86rem; color: var(--muted); line-height: 1.5; }
+  .sf { margin: .7rem 0 0; display: grid; gap: .55rem; }
+  .sf div { display: grid; grid-template-columns: 3.2rem 1fr; gap: .6rem; align-items: baseline; }
+  .sf dt { font-family: var(--mono); font-size: .72rem; font-weight: 700; color: var(--muted); }
+  .sf div + div dt { color: var(--accent); }
+  .sf dd { margin: 0; font-size: .9rem; color: var(--body); line-height: 1.6; }
+  .sf code { overflow-wrap: anywhere; }
+  .sf code, .tcode { font-family: var(--mono); font-size: .82em; background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
+  .tcode { display: block; margin-top: .8rem; padding: .45rem .6rem; font-size: .78rem; overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .tsteps { grid-template-columns: 1fr; } }
   .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
   .dz h3 { margin: .6rem 0 .4rem; font-size: 1.05rem; }
   .dz p { margin: 0; font-size: .92rem; }

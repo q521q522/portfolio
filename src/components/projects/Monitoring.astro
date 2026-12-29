@@ -168,11 +168,10 @@ const results = [
       <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
       <div class="dashes">
         {dashboards.map((d, i) => (
-          <figure class:list={['dfig', { rev: i % 2 === 1 }]}>
+          <figure class="dfig">
             <div class="dtxt">
-              <span class="dn">0{i + 1}</span>
-              <h3>{d.t}</h3>
-              <dl class="dk">{d.d.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+              <div class="dhd"><span class="dn">0{i + 1}</span><h3>{d.t}</h3></div>
+              <dl class="dk">{d.d.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
             </div>
             <div class="dmock"><DashboardMock lang={lang} variant={d.v} /></div>
           </figure>
@@ -235,15 +234,15 @@ const results = [
 
 
   .dashes { display: grid; gap: 2.6rem; margin-top: 1.8rem; }
-  .dfig { margin: 0; display: grid; grid-template-columns: 1fr 2.6fr; gap: 1.8rem; align-items: start; }
-  .dfig.rev { grid-template-columns: 2.6fr 1fr; }
-  .dfig.rev .dtxt { order: 2; }
-  .dn { font-family: var(--mono); font-weight: 600; font-size: 1.8rem; color: var(--text); }
-  .dtxt h3 { margin: .2rem 0 .7rem; }
-  .dk { margin: 0; display: grid; gap: .2rem; }
-  .dk dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--accent); }
-  .dk dd { margin: 0 0 .6rem; color: var(--muted); font-size: .93rem; line-height: 1.6; }
-  .dk dt { line-height: 1.3; margin: 0; }
+  .dfig { margin: 0; display: grid; gap: 1rem; }
+  .dtxt { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 3fr); gap: 1.4rem; align-items: start; }
+  .dhd { display: grid; gap: .1rem; }
+  .dn { font-family: var(--mono); font-weight: 600; font-size: 1.6rem; color: var(--text); line-height: 1.1; }
+  .dhd h3 { margin: 0; font-size: 1.1rem; }
+  .dk { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .dk div { border-left: 2px solid var(--border); padding-left: .8rem; }
+  .dk dt { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--accent); line-height: 1.3; margin: 0; }
+  .dk dd { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
   .dmock { border-radius: 8px; }
 
   .stack { list-style: none; padding: 0; margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -257,8 +256,8 @@ const results = [
 
   @media (max-width: 960px) {
 
-    .dfig, .dfig.rev { grid-template-columns: 1fr; gap: 1rem; }
-    .dfig.rev .dtxt { order: 0; }
+    .dtxt { grid-template-columns: 1fr; gap: .8rem; }
+    .dk { grid-template-columns: 1fr; gap: .7rem; }
   }
   .toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.4rem; font-size: .82rem; }
   .toc a { color: var(--accent); }
