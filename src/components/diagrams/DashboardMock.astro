@@ -4,7 +4,7 @@
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean; compact?: boolean }
 // tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
-// compact：首頁局部圖，只畫健康摘要、伺服器群組與網路群組 A
+// compact：首頁局部圖，只畫健康摘要與伺服器群組（手機上首頁再隱藏分類欄）
 const { lang, variant, tips = true, compact = false } = Astro.props;
 const zh = lang === 'zh';
 
@@ -199,7 +199,7 @@ const units = [
           </div>
         </div>
       </div>
-      {cats.slice(0, 2).map((c) => (
+      {cats.slice(0, compact ? 1 : 2).map((c) => (
         <>
           <div class="wcol">
             <div class="chd">
@@ -213,7 +213,7 @@ const units = [
                   <span class="shl">Health <em class:list={{ lo: s.r }}>{s.r ? '98%' : '100%'}</em></span>
                   <div class="hc">{Array.from({ length: s.c }, (_, k) => {
                     const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
-                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${s.k}-${String(k + 1).padStart(2, '0')}` : undefined} data-demo={tips && red ? '' : undefined}></i>;
+                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${s.k}-${String(k + 1).padStart(2, '0')}` : undefined} tabindex={tips ? (red ? 0 : -1) : undefined} role={tips ? 'img' : undefined} aria-label={tips ? `${s.k}-${String(k + 1).padStart(2, '0')} ${red ? (zh ? '異常' : 'Down') : warn ? (zh ? '警告' : 'Warning') : (zh ? '正常' : 'Up')}` : undefined}></i>;
                   })}</div>
                 </div>
               ))}
@@ -463,7 +463,7 @@ const units = [
   .hc i.w { background: var(--warn); }
   .shl em.lo { color: var(--warn); background: rgba(251, 191, 36, .16); }
   .war { grid-template-columns: minmax(0, .95fr) repeat(3, minmax(0, 1fr)); }
-  .war.cmp { grid-template-columns: minmax(0, .95fr) repeat(2, minmax(0, 1fr)); }
+  .war.cmp { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
   .eps { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; align-content: start; padding: .45rem; }
   .ep { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .3rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .3rem; align-items: center; min-width: 0; }
   .en { grid-column: 1 / -1; font-weight: 700; font-size: 10px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -499,6 +499,7 @@ const units = [
   [data-tips] .twmap .site:hover, [data-tips] .twmap .site.on { fill: #bbf7d0; }
   [data-tips] .hc i { cursor: pointer; }
   [data-tips] .hc i:hover, [data-tips] .hc i.on { outline: 1.5px solid #fff; outline-offset: 1px; }
+  [data-tips] .hc i:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   [data-tips] [data-kv] { cursor: pointer; }
   [data-tips] .tr2.on, [data-tips] .tr3.on { background: rgba(96, 165, 250, .1); }
   [data-tips] .tr2:hover, [data-tips] .tr3:hover { background: rgba(96, 165, 250, .07); }
@@ -780,6 +781,46 @@ const units = [
     if (el) show(el, e.clientX, e.clientY); else hide();
   });
 
+  // 鍵盤：每張儀表板的燈號只佔一個 Tab 停留點（預設停在異常那顆），方向鍵移動，Esc 關閉提示框
+  const atEl = (el: Element) => { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + r.height / 2); };
+  document.addEventListener('focusin', (e) => {
+    const el = (e.target as Element | null)?.closest?.('[data-tips] [data-h]');
+    if (!el) return;
+    const d = el.closest('.dash'); if (d) used.add(d);
+    atEl(el);
+  });
+  document.addEventListener('focusout', (e) => {
+    if (cur && e.target === cur) hide();
+  });
+  document.addEventListener('keydown', (e) => {
+    const el = (e.target as Element | null)?.closest?.('[data-tips] [data-h]') as HTMLElement | null;
+    if (!el) return;
+    if (e.key === 'Escape') { if (cur) { hide(); e.preventDefault(); } return; }
+    const all = Array.from(el.closest('.dash')!.querySelectorAll<HTMLElement>('[data-h]'));
+    const i = all.indexOf(el);
+    let next: HTMLElement | undefined;
+    if (e.key === 'ArrowRight') next = all[i + 1];
+    else if (e.key === 'ArrowLeft') next = all[i - 1];
+    else if (e.key === 'Home') next = all[0];
+    else if (e.key === 'End') next = all[all.length - 1];
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      // 找正下方或正上方最近的燈號：先看同一直行，沒有才往旁邊找
+      const r = el.getBoundingClientRect(), down = e.key === 'ArrowDown';
+      let best = Infinity;
+      all.forEach((o) => {
+        const q = o.getBoundingClientRect();
+        const dy = down ? q.top - r.bottom : r.top - q.bottom;
+        if (dy < 0) return;
+        const dx = Math.abs(q.left - r.left);
+        const s = (dx < r.width ? 0 : 1e6) + dy + dx * 3;
+        if (s < best) { best = s; next = o; }
+      });
+    } else return;
+    e.preventDefault();
+    if (!next) return;
+    el.tabIndex = -1; next.tabIndex = 0; next.focus();
+  });
+
   // 自動示意：儀表板捲進畫面時，在一個示意元素旁展開提示框
   const demoAt = (el: Element) => {
     const r = el.getBoundingClientRect();
@@ -797,6 +838,6 @@ const units = [
   document.querySelectorAll('.dash[data-tips]').forEach((d) => d.querySelector('[data-demo]') && io.observe(d));
   addEventListener('scroll', () => {
     if (!cur) return;
-    if (demo) demoAt(cur); else hide();
+    if (demo) demoAt(cur); else if (cur === document.activeElement) atEl(cur); else hide();
   }, { passive: true });
 </script>

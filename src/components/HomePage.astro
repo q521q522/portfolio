@@ -174,10 +174,11 @@ const short: Record<string, { zh: string; en: string }> = {
 </Base>
 
 <script>
-  // 縮圖縮放到剛好填滿欄寬
+  // 縮圖放大到剛好填滿欄寬；基準寬度跟 CSS 的 .zoom width 一致（手機只顯示健康摘要一欄）
   const fit = () => document.querySelectorAll<HTMLElement>('.zoom').forEach((z) => {
     const w = z.parentElement?.clientWidth;
-    if (w) z.style.zoom = String(w / 780);
+    const base = matchMedia('(max-width: 767px)').matches ? 270 : 520;
+    if (w) z.style.zoom = String(w / base);
   });
   fit();
   addEventListener('resize', fit);
@@ -218,7 +219,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .pimg { display: block; }
   .pimg:hover { text-decoration: none; }
   /* 戰情儀表板以 1040px 的桌機版面繪製，再縮放到欄寬（比例由下方 script 依欄寬計算，CSS 值為備援） */
-  .zoom { width: 780px; zoom: .7; }
+  .zoom { width: 520px; zoom: 1; }
   .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
   .cap a { font-family: var(--font); font-size: .88rem; font-weight: 600; }
 
@@ -261,12 +262,11 @@ const short: Record<string, { zh: string; en: string }> = {
   #contact .sub { margin-bottom: .3rem; }
   .cv { color: var(--muted); margin-bottom: 1.2rem; }
 
-  /* 兩欄時欄寬隨視窗變窄，縮圖比例跟著調小，避免撐出橫向捲軸 */
-  @media (max-width: 1180px) { .zoom { zoom: .66; } }
-  @media (max-width: 1080px) { .zoom { zoom: .61; } }
+
+
   @media (max-width: 960px) {
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
-    .zoom { zoom: .93; }
+
     .two { grid-template-columns: 1fr; gap: 3rem; }
   }
   @media (max-width: 767px) {
@@ -276,7 +276,10 @@ const short: Record<string, { zh: string; en: string }> = {
     .m { padding: 1.2rem 1rem; }
     .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
     .m:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .zoom { zoom: .43; }
+    .zoom { width: 270px; }
+    .zoom :global(.war.cmp) { grid-template-columns: minmax(0, 1fr); }
+    .zoom :global(.war.cmp > .wcol:not(.ov)) { display: none; }
+    .zoom :global(.rng) { display: none; }
     .jzoom { width: 520px; zoom: .64; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
     .scope th { width: 7rem; }
