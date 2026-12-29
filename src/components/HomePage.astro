@@ -1,205 +1,259 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectCard from './ProjectCard.astro';
-import CertBadges from './CertBadges.astro';
-import Icon from './Icon.astro';
-import HeroPhoto from './HeroPhoto.astro';
-import HeroStack from './diagrams/HeroStack.astro';
+import DashboardMock from './diagrams/DashboardMock.astro';
+import JiraFormMock from './diagrams/JiraFormMock.astro';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
-import NoteCard from './notes/NoteCard.astro';
-import { featuredNotes, seriesStats } from '../data/notes';
-import { ui, url, type Lang } from '../i18n';
+import { featuredNotes, seriesStats, getNotes, series } from '../data/notes';
+import { url, asset, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const zh = lang === 'zh';
 const featured = await featuredNotes(lang);
 const stats = await seriesStats(lang);
-const t = ui[lang];
-const zh = lang === 'zh';
+const total = (await getNotes(lang)).length;
+
+// 數字列：每個數字只出現一次
+const metrics = [
+  { v: '10+', u: zh ? '年' : 'yrs', l: zh ? 'IT 系統經驗' : 'in IT systems' },
+  { v: '1,000+', u: zh ? '台' : 'VMs', l: zh ? 'VM 日常維運' : 'run day to day' },
+  { v: '100+', u: zh ? '台' : '', l: zh ? '實體主機' : 'physical hosts' },
+  { v: '80%+', u: '', l: zh ? 'VM 交付時間縮短' : 'faster VM delivery', hi: true },
+];
+
+// 專案的分類小字與右側示意畫面
+const kind: Record<string, { zh: string; en: string }> = {
+  'monitoring-platform': { zh: '監控與日誌', en: 'Observability' },
+  'vm-self-service': { zh: '維運自動化', en: 'Automation' },
+};
+
+// 系列簡稱：給筆記區最下方那行用
+const short: Record<string, { zh: string; en: string }> = {
+  vsphere: { zh: 'vSphere', en: 'vSphere' },
+  linux: { zh: 'Linux', en: 'Linux' },
+  tanzu: { zh: 'Tanzu', en: 'Tanzu' },
+  harbor: { zh: 'Harbor', en: 'Harbor' },
+  container: { zh: '容器基礎', en: 'Containers' },
+  k8s: { zh: 'Kubernetes', en: 'Kubernetes' },
+};
 ---
 
 <Base lang={lang} path="/">
-  <section class="hero-dark">
+  <section class="hero">
     <div class="container hero-grid">
-      <div class="intro">
-        <span class="eyebrow">{profile.title.en}</span>
-        <h1>
-          {zh
-            ? <>你好，我是<br /><span class="grad-text">{profile.givenName.zh}</span><span class="en-name">{profile.name.zh} {profile.name.en}</span></>
-            : <>Hi, I'm<br /><span class="grad-text">{profile.name.en}</span></>}
-        </h1>
-        <p class="tagline">{profile.tagline[lang]}</p>
-        <p class="sum">{profile.summary[lang]}</p>
+      <div>
+        <p class="kicker mono">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
+        <h1>{zh ? <>我把上千台主機的維運，<br />做成標準化、可稽核的自動流程。</> : <>I turn the running of a thousand-plus hosts into standard, auditable, automated workflows.</>}</h1>
+        <p class="lead">{zh
+          ? '10 年以上 IT 系統經驗，近年負責 VMware、Kubernetes 平台維運，一人建置集中監控平台，並把 VM 從申請到交付整段自動化，同時兼顧資安與稽核要求。'
+          : '10+ years in IT systems. In recent years I have run VMware and Kubernetes platforms, built a centralised monitoring platform on my own, and automated VM delivery from request to hand-over, with security and audit requirements in mind.'}</p>
         <div class="cta">
-          <a class="btn" href={url(lang, '/projects')}>{t.nav.projects} →</a>
-          <a class="btn ghost" href={url(lang, '/about')}>{t.nav.about}</a>
+          <a class="btn" href="#work">{zh ? '看兩個代表專案' : 'See two key projects'}</a>
+          <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
-        <ul class="roles">
-          {(zh ? ['虛擬化', 'Kubernetes', '監控與日誌', '維運自動化'] : ['Virtualization', 'Kubernetes', 'Observability', 'Automation']).map((r) => <li>{r}</li>)}
+      </div>
+      <img class="photo" src={asset('images/profile.webp')} alt={zh ? `${profile.name.zh} 的照片` : `Photo of ${profile.name.en}`} width="640" height="853" />
+    </div>
+  </section>
+
+  <section class="metrics-wrap">
+    <div class="container">
+      <dl class="metrics">
+        {metrics.map((m) => (
+          <div class:list={['m', { hi: m.hi }]}>
+            <dt><span class="v mono">{m.v}</span>{m.u && <span class="u">{m.u}</span>}</dt>
+            <dd>{m.l}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="container">
+      <h2>{zh ? '代表專案' : 'Key projects'}</h2>
+      <p class="sub">{zh ? '兩個都是我從規劃、建置到上線一人負責的系統。' : 'I planned, built and launched both of these systems on my own.'}</p>
+
+      {projects.map((p, i) => (
+        <article class="proj">
+          <div class="ptext">
+            <p class="pk mono">0{i + 1} · {kind[p.slug]?.[lang] ?? p.category}</p>
+            <h3><a href={url(lang, `/projects/${p.slug}`)}>{p.title[lang]}</a></h3>
+            <p>{p.problem[lang]}</p>
+            <p>{p.summary[lang]}</p>
+            <div class="pipe mono" tabindex="0">{p.pipeline[lang]}</div>
+            <p class="proof">{p.proof[lang]}</p>
+            <a class="more" href={url(lang, `/projects/${p.slug}`)}>{zh ? '看完整專案 →' : 'Read the case study →'}</a>
+          </div>
+          <a class="pvis" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
+            {p.slug === 'monitoring-platform'
+              ? <div class="zoom"><DashboardMock lang={lang} variant="war" /></div>
+              : <div class="jzoom"><JiraFormMock lang={lang} /></div>}
+            <span class="cap">{zh ? '示意畫面，資料為假' : 'Illustration with placeholder data'}</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="container two">
+      <div>
+        <h2>{zh ? '技術範圍' : 'Technical scope'}</h2>
+        <table class="scope">
+          <tbody>
+            {profile.focus.map((f) => (
+              <tr><th scope="row">{f.title[lang]}</th><td class="mono">{f.tools.join(' · ')}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div id="certs">
+        <h2>{zh ? '證照' : 'Certifications'}</h2>
+        <ul class="certs">
+          {profile.certifications.map((c) => {
+            const name = zh && c.nameZh ? c.nameZh : c.name;
+            return (
+              <li>
+                {c.verify
+                  ? <a href={c.verify} target="_blank" rel="noopener"><span class="cn">{name}</span><span class="cd mono">{c.date} ↗</span></a>
+                  : <div><span class="cn">{name}</span><span class="cd mono">{c.date}</span></div>}
+              </li>
+            );
+          })}
         </ul>
-      </div>
-      <HeroPhoto lang={lang} />
-    </div>
-  </section>
-
-  <section class="stats-wrap">
-    <div class="container">
-      <div class="stats">
-        {profile.metrics.map((m) => (
-          <div class="stat">
-            <span class="icon-badge"><Icon name={m.icon as any} /></span>
-            <div>
-              <div class="metric-value">{m.value}<span class="plus">+</span></div>
-              <div class="metric-label">{m.label[lang]}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="certs">
-    <div class="container">
-      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
-      <h2>{zh ? '證照' : 'Certified'}</h2>
-      <div style="margin-top:2rem"><CertBadges lang={lang} /></div>
-    </div>
-  </section>
-
-  <section class="section" id="focus">
-    <div class="container focus-grid">
-      <div class="focus-intro">
-        <span class="eyebrow">{zh ? '專長領域' : 'What I do'}</span>
-        <h2>{zh ? <>從實體機到自動化<br /><span class="grad-text">整條鏈都摸過</span></> : <>From bare metal<br /><span class="grad-text">to automation</span></>}</h2>
-        <div class="stack-art"><HeroStack lang={lang} /></div>
-      </div>
-      <div class="grid focus">
-        {profile.focus.map((f) => (
-          <div class="card fcard">
-            <span class="icon-badge lg"><Icon name={f.icon as any} size={26} /></span>
-            <h3>{f.title[lang]}</h3>
-            <p class="muted">{f.desc[lang]}</p>
-            <ul class="tags">{f.tools.map((x) => <li class="tag">{x}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="work">
-    <div class="container">
-      <span class="eyebrow">{zh ? '精選專案' : 'Featured work'}</span>
-      <h2>{zh ? <>我親手打造的<span class="grad-text">系統</span></> : <>Systems I have <span class="grad-text">built</span></>}</h2>
-      <div class="grid grid-2" style="margin-top:2rem">
-        {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
+        <a class="mono small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 查看全部徽章 ↗' : 'All badges on Credly ↗'}</a>
       </div>
     </div>
   </section>
 
   <section class="section" id="notes">
     <div class="container">
-      <div class="notes-head">
-        <div>
-          <span class="eyebrow">{zh ? '技術筆記' : 'Notes'}</span>
-          <h2>{zh ? <>架構、部署與<span class="grad-text">除錯筆記</span></> : <>Architecture, deployment <span class="grad-text">&amp; troubleshooting</span></>}</h2>
-        </div>
-        <a class="btn ghost" href={url(lang, '/notes')}>{t.allNotes} →</a>
+      <div class="nhead">
+        <h2>{zh ? '技術筆記' : 'Technical notes'}</h2>
+        <a class="mono" href={url(lang, '/notes')}>{zh ? `全部 ${total} 篇 →` : `All ${total} notes →`}</a>
       </div>
-      <p class="muted notes-lead">{zh ? '虛擬化、Linux、容器與 Kubernetes 的建置步驟與錯誤排除，以技術分享的角度整理。' : 'Build steps and troubleshooting for virtualization, Linux, containers and Kubernetes, written up as technical notes.'}</p>
-      <div class="series-grid">
-        {stats.map((x) => (
-          <a class="card sg" href={url(lang, `/notes/#${x.k}`)}>
-            <span class="icon-badge"><Icon name={x.s.icon} /></span>
-            <div>
-              <h3>{x.s.name[lang]} <em>{x.count} {zh ? '篇' : x.count > 1 ? 'posts' : 'post'}</em></h3>
-              <p>{x.s.desc[lang]}</p>
-            </div>
-          </a>
+      <ul class="nlist">
+        {featured.map((n) => (
+          <li>
+            <span class="ns mono">{series[n.data.series].name[lang]}</span>
+            <a href={url(lang, `/notes/${n.slug}`)}>
+              <strong>{n.data.title}</strong>
+              <span>{n.data.description}</span>
+            </a>
+          </li>
         ))}
-      </div>
-      <h3 class="feat-h">{zh ? '精選筆記' : 'Featured notes'}</h3>
-      <div class="grid grid-3">
-        {featured.map((n) => <NoteCard note={n} lang={lang} />)}
-      </div>
+      </ul>
+      <p class="sline mono">
+        {stats.map((x, i) => (
+          <>{i > 0 && <span class="sep"> · </span>}<a href={url(lang, `/notes/#${x.k}`)}>{short[x.k][lang]} {x.count}</a></>
+        ))}
+      </p>
     </div>
   </section>
 
-
-  <section class="section">
+  <section class="section" id="contact">
     <div class="container">
-      <div class="connect">
-        <div>
-          <h2>{zh ? <>一起聊聊<span class="grad-text">基礎架構與自動化</span></> : <>Let's talk <span class="grad-text">infrastructure & automation</span></>}</h2>
-          <p class="muted">{zh ? '想進一步了解我的經歷或專案細節，歡迎透過 LinkedIn 聯繫。' : 'Want to know more about my experience or projects? Reach out on LinkedIn.'}</p>
-        </div>
-        <div class="connect-actions">
-          <a class="btn" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="btn ghost" href={url(lang, '/about')}>{t.readMore}</a>
-        </div>
-      </div>
+      <h2>{zh ? '一起聊聊基礎架構與自動化' : 'Let’s talk infrastructure and automation'}</h2>
+      <p class="sub">{zh ? '想進一步了解我的經歷或專案細節，歡迎透過 LinkedIn 聯繫。' : 'Want to know more about my background or the projects? Reach out on LinkedIn.'}</p>
+      <p class="clinks mono">
+        <a class="hi" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <span class="sep">·</span>
+        <a href={profile.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </p>
     </div>
   </section>
 </Base>
 
 <style>
-  .notes-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; }
-  .notes-lead { margin: .8rem 0 0; max-width: 46rem; }
-  .series-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.8rem; }
-  .sg { display: flex; gap: .9rem; align-items: flex-start; color: var(--text); padding: 1.1rem 1.2rem; transition: border-color .15s, transform .15s; }
-  .sg:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
-  .sg h3 { margin: 0 0 .25rem; font-size: 1rem; }
-  .sg h3 em { font-style: normal; font-family: var(--mono); font-size: .75rem; color: var(--accent); margin-left: .35rem; font-weight: 600; }
-  .sg p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.55; }
-  .feat-h { margin: 2.4rem 0 1rem; font-size: 1.1rem; }
-  @media (max-width: 960px) { .series-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { .series-grid { grid-template-columns: 1fr; } }
-  .hero-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem; align-items: center; padding: 3.5rem 0 4rem; }
-  .intro h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1.1; }
-  .en-name { display: block; font-size: .36em; color: var(--muted); font-weight: 600; letter-spacing: .02em; margin-top: .4rem; }
-  .tagline { font-size: 1.18rem; font-weight: 700; margin-bottom: .8rem; text-wrap: balance; }
-  .sum { color: var(--muted); max-width: 30rem; }
+  .hero { padding: 4.5rem 0 3.5rem; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 280px; gap: 4rem; align-items: center; }
+  .kicker { font-size: .82rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.35; margin-bottom: 1.2rem; }
   .cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
-  .roles { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; color: var(--muted); font-weight: 600; font-size: .9rem; }
-  .roles li { display: flex; align-items: center; gap: .5rem; }
-  .roles li::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--grad); transform: rotate(45deg); }
+  .photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
 
-  .stats-wrap { position: relative; z-index: 2; }
-  .stats {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
-  }
-  .stat { display: flex; align-items: center; gap: 1rem; padding: 1.4rem 1.5rem; }
-  .stat + .stat { border-left: 1px solid var(--border); }
-  .plus { color: var(--accent-2); }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-top: 1px solid var(--border); }
+  .m { padding: 1.6rem 1.4rem 1.8rem; }
+  .m:first-child { padding-left: 0; }
+  .m + .m { border-left: 1px solid var(--border); }
+  .m dt { display: flex; align-items: baseline; gap: .35rem; }
+  .v { font-size: 1.9rem; font-weight: 600; color: var(--text); line-height: 1.1; }
+  .u { font-size: .9rem; color: var(--muted); }
+  .m dd { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
+  .m.hi .v { color: var(--accent); }
 
-  .focus-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 3rem; align-items: start; }
-  .stack-art { margin-top: 2rem; max-width: 440px; }
-  .focus { grid-template-columns: 1fr 1fr; }
-  .fcard:hover { border-color: rgba(160, 102, 255, .6); box-shadow: 0 0 0 1px rgba(160, 102, 255, .2), 0 20px 40px rgba(127, 29, 255, .15); }
-  .fcard h3 { margin-top: 1.1rem; }
-  .fcard p { font-size: .92rem; }
+  .sub { color: var(--muted); margin-bottom: 2.4rem; }
 
-  .connect {
-    display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between;
-    padding: 2.6rem; border-radius: 24px; position: relative; overflow: hidden;
-    background: radial-gradient(500px 250px at 90% 0%, rgba(127, 29, 255, .45), transparent 70%), var(--surface);
-    border: 1px solid rgba(160, 102, 255, .35);
-  }
-  .connect h2 { margin-bottom: .4rem; }
-  .connect p { margin: 0; }
-  .connect-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .proj > * { min-width: 0; }
+  .proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; padding: 2.6rem 0; border-top: 1px solid var(--border); align-items: start; }
+  .pk { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
+  .proj h3 { font-size: 1.35rem; margin-bottom: .9rem; }
+  .proj h3 a { color: var(--text); }
+  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .7rem .9rem; font-size: .8rem; color: var(--text); white-space: nowrap; overflow-x: auto; margin: 1.2rem 0; }
+  .proof { color: var(--text); font-weight: 500; }
+  .more { font-weight: 600; }
+  .pvis { display: block; min-width: 0; }
+  .pvis:hover { text-decoration: none; }
+  /* 戰情儀表板原本是寬版，縮放成縮圖 */
+  .zoom { width: 1040px; zoom: .5; }
+  .cap { display: block; margin-top: .6rem; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
+  .scope { width: 100%; border-collapse: collapse; margin-top: .4rem; }
+  .scope th, .scope td { text-align: left; padding: .8rem 0; border-top: 1px solid var(--border); vertical-align: top; }
+  .scope tr:last-child th, .scope tr:last-child td { border-bottom: 1px solid var(--border); }
+  .scope th { font-weight: 600; color: var(--text); width: 9.5rem; padding-right: 1rem; }
+  .scope td { font-size: .84rem; color: var(--body); }
+  .certs { list-style: none; margin: .4rem 0 1rem; padding: 0; }
+  .certs li { border-top: 1px solid var(--border); }
+  .certs li:last-child { border-bottom: 1px solid var(--border); }
+  .certs a, .certs div { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; color: var(--text); }
+  .certs a:hover { text-decoration: none; }
+  .certs a:hover .cn { text-decoration: underline; text-underline-offset: 3px; }
+  .cn { font-weight: 500; }
+  .cd { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .certs a .cd { color: var(--accent); }
+  .small { font-size: .82rem; }
+
+  .nhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+  .nhead a { font-size: .88rem; }
+  .nlist { list-style: none; margin: 0; padding: 0; }
+  .nlist li { display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-top: 1px solid var(--border); }
+  .nlist li:last-child { border-bottom: 1px solid var(--border); }
+  .ns { font-size: .8rem; color: var(--muted); padding-top: .15rem; }
+  .nlist a { display: flex; flex-direction: column; gap: .25rem; color: var(--body); }
+  .nlist a:hover { text-decoration: none; }
+  .nlist a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .nlist strong { color: var(--text); font-weight: 600; }
+  .nlist span { font-size: .92rem; }
+  .sline { margin-top: 1.4rem; font-size: .82rem; color: var(--muted); }
+  .sline a { color: var(--muted); }
+  .sline a:hover { color: var(--accent); }
+  .sep { color: var(--border); }
+
+  .clinks { font-size: .95rem; display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
+  .clinks a { color: var(--text); }
+  .clinks a.hi { color: var(--accent); }
+  #contact .sub { margin-bottom: 1.2rem; }
 
   @media (max-width: 960px) {
-    .hero-grid, .focus-grid { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stat:nth-child(3) { border-left: none; }
-    .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .zoom { zoom: .62; }
+    .two { grid-template-columns: 1fr; gap: 3rem; }
   }
-  @media (max-width: 560px) {
-    .focus { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr; }
-    .stat + .stat { border-left: none; border-top: 1px solid var(--border); }
+  @media (max-width: 760px) {
+    .hero { padding: 2.5rem 0 2rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .photo { width: 200px; order: -1; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .m { padding: 1.2rem 1rem; }
+    .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
+    .m:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .zoom { zoom: .32; max-height: 1500px; overflow: hidden; }
+    .jzoom { width: 520px; zoom: .64; }
+    .nlist li { grid-template-columns: 1fr; gap: .3rem; }
+    .scope th { width: 7rem; }
   }
 </style>

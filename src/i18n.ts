@@ -21,12 +21,12 @@ export function asset(path: string): string {
 
 export const ui = {
   zh: {
-    nav: { home: '首頁', about: '技術能力', projects: '專案作品', notes: '技術筆記' },
-    switchTo: 'English',
+    nav: { home: '首頁', about: '關於', projects: '專案', notes: '筆記' },
+    switchTo: 'EN',
     footer: '以 Astro 建置，部署於 GitHub Pages。',
     viewProject: '查看專案',
     allProjects: '所有專案',
-    readMore: '查看技術能力',
+    readMore: '關於我',
     backToProjects: '← 回到專案列表',
     backToNotes: '← 回到筆記列表',
     allNotes: '所有筆記',
@@ -37,12 +37,12 @@ export const ui = {
     minRead: '分鐘閱讀',
   },
   en: {
-    nav: { home: 'Home', about: 'Skills', projects: 'Projects', notes: 'Notes' },
+    nav: { home: 'Home', about: 'About', projects: 'Projects', notes: 'Notes' },
     switchTo: '中文',
     footer: 'Built with Astro and deployed on GitHub Pages.',
     viewProject: 'View project',
     allProjects: 'All projects',
-    readMore: 'See my skills',
+    readMore: 'About me',
     backToProjects: '← Back to projects',
     backToNotes: '← Back to notes',
     allNotes: 'All notes',

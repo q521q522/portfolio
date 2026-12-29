@@ -64,10 +64,10 @@ const groups = seriesOrder.map((k) => ({ k, s: series[k], items: notes.filter((n
   .balance { text-wrap: balance; }
   .head { padding: 3rem 0 3rem; }
   .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; }
-  .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; }
+  .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; }
   .chip em { font-style: normal; font-family: var(--mono); font-size: .76rem; opacity: .8; }
   .chip:hover { color: var(--text); }
-  .chip.on { color: #fff; background: var(--accent-soft); border-color: var(--accent); }
+  .chip.on { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
   .gh { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.6rem; }
   .gh h2 { margin: 0 0 .2rem; font-size: 1.5rem; }
   .gh p { margin: 0; }
