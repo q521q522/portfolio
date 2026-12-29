@@ -18,7 +18,7 @@ const total = (await getNotes(lang)).length;
 const metrics = [
   { v: '10+', u: zh ? '年' : 'yrs', l: zh ? 'IT 系統經驗' : 'in IT systems' },
   { v: '1,000+', u: zh ? '台' : 'VMs', l: zh ? 'VM 日常維運' : 'run day to day' },
-  { v: '100+', u: zh ? '台' : '', l: zh ? '實體主機' : 'physical hosts' },
+  { v: '100+', u: zh ? '台' : '', l: zh ? '實體主機' : 'physical hosts', note: zh ? '另納管 100+ 台網路設備' : 'plus 100+ network devices' },
   { v: '80%+', u: '', l: zh ? 'VM 交付時間縮短' : 'faster VM delivery', hi: true },
 ];
 
@@ -63,7 +63,7 @@ const short: Record<string, { zh: string; en: string }> = {
         {metrics.map((m) => (
           <div class:list={['m', { hi: m.hi }]}>
             <dt><span class="v mono">{m.v}</span>{m.u && <span class="u">{m.u}</span>}</dt>
-            <dd>{m.l}</dd>
+            <dd>{m.l}{m.note && <span class="mnote">{m.note}</span>}</dd>
           </div>
         ))}
       </dl>
@@ -184,6 +184,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .u { font-size: .9rem; color: var(--muted); }
   .m dd { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
   .m.hi .v { color: var(--accent); }
+  .mnote { display: block; margin-top: .15rem; font-size: .8rem; color: var(--muted); }
 
   .sub { color: var(--muted); margin-bottom: 2.4rem; }
 

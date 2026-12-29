@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../Icon.astro';
 import { ui, url, type Lang } from '../../i18n';
-import { getNotes, series, fmtDate, readingMinutes, type Note } from '../../data/notes';
+import { getNotes, series, readingMinutes, type Note } from '../../data/notes';
 
 interface Props { lang: Lang; note: Note }
 const { lang, note } = Astro.props;
@@ -28,7 +28,6 @@ const mins = readingMinutes(note.body, lang);
       <h1>{note.data.title}</h1>
       <p class="lead">{note.data.description}</p>
       <div class="meta">
-        <span><Icon name="clock" size={15} /> <time datetime={note.data.date.toISOString().slice(0, 10)}>{fmtDate(note.data.date, lang)}</time></span>
         <span><Icon name="file" size={15} /> {mins} {t.minRead}</span>
         <ul class="tags">{note.data.tags.map((x) => <li class="tag">{x}</li>)}</ul>
       </div>

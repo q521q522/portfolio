@@ -5,13 +5,15 @@ import type { projects } from '../data/projects';
 interface Props { project: (typeof projects)[number]; lang: Lang }
 const { project: p, lang } = Astro.props;
 const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ? v : v[lang]);
+// 流程拆成一步一段：只在箭頭後換行，單一步驟不會被拆開
+const steps = p.pipeline[lang].split(' → ');
 ---
 
 <a class="card project" href={url(lang, `/projects/${p.slug}`)}>
   <span class="eyebrow">{p.category}</span>
   <h3>{p.title[lang]}</h3>
   <p class="role">{p.role[lang]}</p>
-  <div class="pipe mono">{p.pipeline[lang]}</div>
+  <div class="pipe mono">{steps.map((s, i) => <span class="st">{s}{i < steps.length - 1 && ' →'}</span>)}</div>
   <p class="summary">{p.summary[lang]}</p>
   <div class="stats">
     {p.stats.map((s) => (
@@ -27,7 +29,8 @@ const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ?
   .project:hover { text-decoration: none; border-color: var(--accent); }
   h3 { font-size: 1.3rem; margin-bottom: .3rem; }
   .role { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
-  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; font-size: .78rem; color: var(--text); white-space: nowrap; overflow-x: auto; margin-bottom: 1rem; }
+  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; font-size: .78rem; color: var(--text); display: flex; flex-wrap: wrap; gap: .15rem .5rem; line-height: 1.6; margin-bottom: 1rem; }
+  .st { white-space: nowrap; }
   .summary { color: var(--body); }
   .stats { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin: .2rem 0 1rem; }
   .stats div { display: flex; flex-direction: column; }
