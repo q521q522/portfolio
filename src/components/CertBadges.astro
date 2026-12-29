@@ -31,19 +31,20 @@ const zh = Astro.props.lang === 'zh';
 </p>
 
 <style>
-  .badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .badges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } }
   .badges li { display: flex; }
   .b {
     flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem;
     padding: 1.4rem 1rem 1.2rem; color: var(--text);
   }
   a.b:hover { text-decoration: none; border-color: var(--accent); }
-  .img { width: 104px; height: 104px; object-fit: contain; margin-bottom: .5rem; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45)); transition: transform .2s; }
+  .img { width: 104px; height: 104px; object-fit: contain; margin-bottom: .5rem; transition: transform .2s; }
   a.b:hover .img { transform: scale(1.05); }
   .seal {
     display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%;
     background: var(--c); color: #fff; font-weight: 800; font-size: 1rem;
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent), 0 8px 18px rgba(0, 0, 0, .45);
     margin: 4px 0 .7rem;
   }
   .name { font-weight: 700; font-size: .88rem; line-height: 1.4; }

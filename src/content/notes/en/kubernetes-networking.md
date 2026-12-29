@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes Networking: From docker0 to Services"
-description: Container networking step by step — veth pairs and Linux bridges, how a CNI plugin is installed, how a Pod gets its network, and the difference between ClusterIP, NodePort and LoadBalancer.
+description: "Container networking step by step: veth pairs and Linux bridges, how a CNI plugin is installed, how a Pod gets its network, and the difference between ClusterIP, NodePort and LoadBalancer."
 date: 2026-12-28
 series: k8s
 order: 2
@@ -28,7 +28,7 @@ iptables -t nat -S | grep MASQUERADE
 
 In Kubernetes, Pod networking is handled by a **CNI plugin**. With Flannel, installation goes like this:
 
-1. `kubectl apply -f kube-flannel.yml` creates a **DaemonSet** — one Flannel Pod per node.
+1. `kubectl apply -f kube-flannel.yml` creates a **DaemonSet**, one Flannel Pod per node.
 2. The Flannel Pod's init container mounts the host's `/opt/cni/bin/`.
 3. It copies the `flannel` binary to `/opt/cni/bin/flannel` on every node.
 4. From then on, the kubelet calls this plugin to set up networking for each new Pod.
@@ -36,11 +36,11 @@ In Kubernetes, Pod networking is handled by a **CNI plugin**. With Flannel, inst
 ## Layer 3: how a Pod gets its network
 
 1. Once the apiserver schedules a Pod onto a node, that node's kubelet is notified.
-2. **Step 1**: the kubelet asks the container runtime to create the container — **with no network yet**.
+2. **Step 1**: the kubelet asks the container runtime to create the container, **with no network yet**.
 3. **Step 2**: the kubelet calls the CNI plugin, which creates a veth pair, attaches it to the node's `cni0` bridge and assigns an IP.
 4. Each node gets a slice of the Pod range, e.g. Node A `10.244.1.x`, Node B `10.244.2.x`. The CNI (VXLAN for Flannel) carries traffic between nodes.
 
-> It is almost the same structure as Docker — the bridge becomes `cni0`, IPs are planned by the CNI, and nodes can reach each other.
+> It is almost the same structure as Docker: the bridge becomes `cni0`, IPs are planned by the CNI, and nodes can reach each other.
 
 ## Layer 4: Services
 
@@ -50,11 +50,11 @@ Pods get recreated and their IPs change, so you need a stable entry point: a Ser
 
 | Type | How it works | Reachable from |
 |---|---|---|
-| **ClusterIP** | A virtual IP (e.g. within `10.96.x.x`). **No interface owns it** — kube-proxy writes iptables / IPVS rules on every node that forward it to backend Pods | Inside the cluster |
+| **ClusterIP** | A virtual IP (e.g. within `10.96.x.x`). **No interface owns it**; kube-proxy writes iptables / IPVS rules on every node that forward it to backend Pods | Inside the cluster |
 | **NodePort** | On top of ClusterIP, **every node** opens the same port (30000–32767 by default); any node IP plus that port reaches the ClusterIP | Anywhere that can reach the nodes |
 | **LoadBalancer** | Adds an external load balancer in front of the NodePorts with a single VIP | External networks |
 
-On vSphere with Tanzu, the `LoadBalancer` VIP comes from NSX ALB (AVI) — which is why an expired AVI certificate leaves LoadBalancers in Pending.
+On vSphere with Tanzu, the `LoadBalancer` VIP comes from NSX ALB (AVI), which is why an expired AVI certificate leaves LoadBalancers in Pending.
 
 ## Troubleshooting map
 

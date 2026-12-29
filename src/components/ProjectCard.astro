@@ -1,43 +1,37 @@
 ---
-import FlowStrip from './FlowStrip.astro';
 import { ui, url, type Lang } from '../i18n';
 import type { projects } from '../data/projects';
 
 interface Props { project: (typeof projects)[number]; lang: Lang }
 const { project: p, lang } = Astro.props;
+const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ? v : v[lang]);
 ---
 
 <a class="card project" href={url(lang, `/projects/${p.slug}`)}>
-  <div class="visual">
-    <FlowStrip lang={lang} steps={p.flow} />
+  <span class="eyebrow">{p.category}</span>
+  <h3>{p.title[lang]}</h3>
+  <p class="role">{p.role[lang]}</p>
+  <div class="pipe mono">{p.pipeline[lang]}</div>
+  <p class="summary">{p.summary[lang]}</p>
+  <div class="stats">
+    {p.stats.map((s) => (
+      <div><span class="v">{val(s.value)}</span><span class="l">{s.label[lang]}</span></div>
+    ))}
   </div>
-  <div class="body">
-    <span class="eyebrow">{p.category}</span>
-    <h3>{p.title[lang]}</h3>
-    <p class="summary">{p.summary[lang]}</p>
-    <div class="stats">
-      {p.stats.map((s) => (
-        <div><span class="v">{s.value}</span><span class="l">{s.label[lang]}</span></div>
-      ))}
-    </div>
-    <ul class="tags">{p.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
-    <span class="more">{ui[lang].viewProject} →</span>
-  </div>
+  <ul class="tags">{p.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+  <span class="more">{ui[lang].viewProject} →</span>
 </a>
 
 <style>
-  .project { display: grid; grid-template-columns: 1fr; padding: 0; overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s; }
+  .project { display: flex; flex-direction: column; min-width: 0; color: var(--body); }
   .project:hover { text-decoration: none; border-color: var(--accent); }
-  .visual {
-    padding: 2rem 1.5rem 1.6rem;
-    background: var(--surface-2); border-bottom: 1px solid var(--border);
-  }
-  .body { padding: 1.5rem; }
-  h3 { font-size: 1.35rem; }
-  .summary { color: var(--muted); }
-  .stats { display: flex; gap: 2rem; margin: .2rem 0 1rem; }
+  h3 { font-size: 1.3rem; margin-bottom: .3rem; }
+  .role { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
+  .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; font-size: .78rem; color: var(--text); white-space: nowrap; overflow-x: auto; margin-bottom: 1rem; }
+  .summary { color: var(--body); }
+  .stats { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin: .2rem 0 1rem; }
   .stats div { display: flex; flex-direction: column; }
   .v { font-family: var(--mono); font-weight: 600; color: var(--text); font-size: 1.35rem; line-height: 1.2; }
   .l { color: var(--muted); font-size: .85rem; }
-  .more { display: inline-block; margin-top: 1.2rem; color: var(--accent); font-weight: 600; }
+  .more { display: inline-block; margin-top: auto; padding-top: 1.2rem; color: var(--accent); font-weight: 600; }
 </style>

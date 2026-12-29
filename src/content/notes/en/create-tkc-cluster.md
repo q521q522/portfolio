@@ -19,7 +19,7 @@ The full workflow for creating a Tanzu Kubernetes Cluster (TKC), in three parts:
    - *Manage content libraries*: select the library holding Kubernetes images.
 5. **Permissions**:
    - The requester's account gets **can edit**.
-   - Your own operations account gets **owner** — without it you cannot deploy a TKC into this namespace.
+   - Your own operations account gets **owner**; without it you cannot deploy a TKC into this namespace.
 
 ## 2. Produce a correct TKC YAML
 
@@ -111,7 +111,7 @@ data:
 The three most common mistakes:
 
 - The **Secret name** must be `<Cluster metadata.name>-user-trusted-ca-secret`; it is matched by name.
-- A wrong **`version`** doesn't fail immediately — the cluster simply never finishes.
+- A wrong **`version`** doesn't fail immediately; the cluster simply never finishes.
 - **`storageClass`** must match the namespace's storage policy.
 
 ### Deploy
@@ -123,12 +123,12 @@ kubectl get cluster -n ns-infra      # Provisioned after roughly 20 minutes
 
 ## 3. Relax Pod Security after deployment
 
-A new TKC is locked down by default — **without changes, even a plain Deployment cannot create Pods**. The fix depends on the TKr version:
+A new TKC is locked down by default: **without changes, even a plain Deployment cannot create Pods**. The fix depends on the TKr version:
 
 | TKr version | Approach |
 |---|---|
-| v1.26 and later | Pod Security Admission — label the namespaces |
-| v1.25 and earlier | PodSecurityPolicy — create a ClusterRole and ClusterRoleBinding |
+| v1.26 and later | Pod Security Admission: label the namespaces |
+| v1.25 and earlier | PodSecurityPolicy: create a ClusterRole and ClusterRoleBinding |
 
 For v1.26+, log in to the new TKC first:
 

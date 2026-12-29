@@ -16,7 +16,7 @@ After the Harbor host rebooted, clients in one internal subnet suddenly couldn't
 
 ## Investigation
 
-**1. Check Harbor's access log — are requests arriving?**
+**1. Check Harbor's access log: are requests arriving?**
 
 ```bash
 tail -f /var/log/harbor/portal.log
@@ -28,7 +28,7 @@ tail -f /var/log/harbor/portal.log
 sudo tcpdump -i any port 443
 ```
 
-Packets were arriving, so it wasn't the firewall — the problem was the **return path**.
+Packets were arriving, so it wasn't the firewall. The problem was the **return path**.
 
 **3. Look at the route table**
 
@@ -42,7 +42,7 @@ After the reboot Docker had given Harbor's compose network (`harbor_harbor`) a r
 
 ## Why it happens
 
-Docker's default bridge is `172.17.x.x`, and each new user-defined network takes the next range — `172.17`, `172.18`, `172.19`… Private networks (RFC 1918) often use `172.16.x.x`–`172.31.x.x` too, and any overlap produces "some subnets can't connect".
+Docker's default bridge is `172.17.x.x`, and each new user-defined network takes the next range: `172.17`, `172.18`, `172.19`… Private networks (RFC 1918) often use `172.16.x.x`–`172.31.x.x` too, and any overlap produces "some subnets can't connect".
 
 ## Fix
 
@@ -50,7 +50,7 @@ Docker's default bridge is `172.17.x.x`, and each new user-defined network takes
 
 **Better**: give Docker ranges that can't collide with your network.
 
-Option 1 — set default address pools in `/etc/docker/daemon.json` so every auto-created network draws from them:
+Option 1: set default address pools in `/etc/docker/daemon.json` so every auto-created network draws from them:
 
 ```json
 {
@@ -61,7 +61,7 @@ Option 1 — set default address pools in `/etc/docker/daemon.json` so every aut
 }
 ```
 
-Option 2 — pin only Harbor's network, in Harbor's `docker-compose.yml` or by pre-creating it:
+Option 2: pin only Harbor's network, in Harbor's `docker-compose.yml` or by pre-creating it:
 
 ```bash
 docker network create --driver=bridge \
@@ -72,7 +72,7 @@ Then `docker compose down && docker compose up -d` and confirm `ip route` no lon
 
 ## Same problem: TKC can't pull from Harbor
 
-After building a TKC, workers timed out pulling from Harbor — same root cause:
+After building a TKC, workers timed out pulling from Harbor, with the same root cause:
 
 1. `curl` to Harbor from a worker got no response.
 2. `tcpdump` on Harbor showed the packets arriving, so the Harbor host couldn't reply.

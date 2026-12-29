@@ -1,6 +1,6 @@
 ---
 title: "Before Upgrading vCenter and ESXi: Compatibility, Order and Firmware"
-description: Three things to check before a vSphere upgrade — component order, software and hardware compatibility, and server firmware.
+description: "Three things to check before a vSphere upgrade: component order, software and hardware compatibility, and server firmware."
 date: 2026-12-28
 series: vsphere
 order: 1

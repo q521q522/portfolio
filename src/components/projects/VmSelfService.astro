@@ -21,7 +21,7 @@ const before = zh
   : ['Engineers log into vCenter / SCVMM and click through each change', 'VM name, platform and action checked by hand', 'Request, approval and execution records scattered'];
 const after = zh
   ? ['Jira 表單一個入口，欄位皆為下拉選單', '主管核准後全自動執行，同一操作永遠同一支腳本', '一張申請單就是完整的稽核軌跡']
-  : ['One Jira form, every field a drop-down', 'Fully automatic after approval — same action, same versioned script', 'One ticket = the complete audit trail'];
+  : ['One Jira form, every field a drop-down', 'Fully automatic after approval: same action, same versioned script', 'One ticket = the complete audit trail'];
 
 const actions = [
   { icon: 'plus', t: zh ? '建立 VM' : 'Create VM' },
@@ -50,12 +50,20 @@ const results = [
         <span><Icon name="server" size={16} /> {zh ? '1,000+ 台 VM' : '1,000+ VMs'}</span>
         <span><Icon name="user" size={16} /> {zh ? '架構設計・流程整合・Pipeline 開發' : 'Architecture · integration · pipeline'}</span>
       </div>
+      <nav class="toc mono" aria-label={zh ? '本頁段落' : 'On this page'}>
+        <a href="#why">{zh ? '為什麼要做' : 'Why'}</a>
+        <a href="#architecture">{zh ? '系統架構' : 'Architecture'}</a>
+        <a href="#workflow">{zh ? '申請單流程' : 'Ticket workflow'}</a>
+        <a href="#pipeline">{zh ? 'Jenkins Pipeline' : 'Jenkins pipeline'}</a>
+        <a href="#integration">{zh ? '整合重點' : 'Integration notes'}</a>
+        <a href="#results">{zh ? '成果' : 'Results'}</a>
+      </nav>
       <div class="strip"><FlowStrip lang={lang} steps={p.flow} dark /></div>
     </div>
   </section>
 
   <!-- 痛點 → 解法 -->
-  <section class="section">
+  <section class="section" id="why">
     <div class="container">
       <span class="eyebrow">{zh ? '為什麼要做' : 'Why'}</span>
       <h2>{zh ? '從人工逐台操作，到一張單全自動' : 'From hand-made changes to one-ticket automation'}</h2>
@@ -74,7 +82,7 @@ const results = [
   </section>
 
   <!-- 架構 -->
-  <section class="section alt">
+  <section class="section alt" id="architecture">
     <div class="container">
       <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
       <h2>{zh ? 'Jira 是入口、Jenkins 是引擎、GitLab 是腳本來源' : 'Jira is the front door, Jenkins the engine, GitLab the source of truth'}</h2>
@@ -87,7 +95,7 @@ const results = [
   </section>
 
   <!-- 申請單流程 -->
-  <section class="section">
+  <section class="section" id="workflow">
     <div class="container">
       <div>
         <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
@@ -95,7 +103,7 @@ const results = [
         <p class="muted">
           {zh
             ? '核准後，狀態由 Pipeline 透過 REST API 自動推進：RUNNING → COMPLETED / FAILURE。每一次變更都對應一張申請單，申請人、核准人、執行紀錄與結果集中在一處，符合稽核要求。'
-            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result — exactly what auditors ask for.'}
+            : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
         </p>
       </div>
       <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
@@ -117,7 +125,7 @@ const results = [
   </section>
 
   <!-- Pipeline -->
-  <section class="section alt">
+  <section class="section alt" id="pipeline">
     <div class="container">
       <span class="eyebrow">Jenkins Pipeline</span>
       <h2>{zh ? 'Pipeline Stage 規劃' : 'Pipeline stages'}</h2>
@@ -139,7 +147,7 @@ const results = [
   </section>
 
   <!-- 整合難題 -->
-  <section class="section">
+  <section class="section" id="integration">
     <div class="container">
       <span class="eyebrow">{zh ? '整合重點' : 'Integration notes'}</span>
       <h2>{zh ? '整合時遇到的問題與解法' : 'Integration problems I solved'}</h2>
@@ -158,7 +166,7 @@ const results = [
           <p class="muted">
             {zh
               ? <>Jira 端把 <code>com.atlassian.webhooks</code> 設為 DEBUG；Jenkins 端用 Log Recorder 看收到的完整 payload。除錯完記得調回，避免紀錄中留下個資。</>
-              : <>Set <code>com.atlassian.webhooks</code> to DEBUG in Jira and add a Jenkins Log Recorder to see the full payload. Turn it back down afterwards — verbose logs hold personal data.</>}
+              : <>Set <code>com.atlassian.webhooks</code> to DEBUG in Jira and add a Jenkins Log Recorder to see the full payload. Turn it back down afterwards, because verbose logs hold personal data.</>}
           </p>
         </div>
         <div class="card tip">
@@ -190,7 +198,7 @@ const results = [
           <p class="muted">
             {zh
               ? '拉取 Git 的帳號與 Token 由 Jenkins Credentials 管理，只在需要的 stage 透過 withCredentials 取用，不寫死在 Pipeline 或腳本裡，執行紀錄中也會自動遮蔽。'
-              : 'The Git account and token live in Jenkins Credentials and are exposed only inside the stage that needs them via withCredentials — never hard-coded in the pipeline or scripts, and masked in build logs.'}
+              : 'The Git account and token live in Jenkins Credentials and are exposed only inside the stage that needs them via withCredentials. They are never hard-coded in the pipeline or scripts, and are masked in build logs.'}
           </p>
         </div>
       </div>
@@ -198,7 +206,7 @@ const results = [
   </section>
 
   <!-- 成果 -->
-  <section class="section alt">
+  <section class="section alt" id="results">
     <div class="container">
       <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
       <h2>{zh ? '成果' : 'Impact'}</h2>
@@ -279,7 +287,7 @@ const results = [
   .bl { font-weight: 600; color: var(--muted); font-size: .9rem; }
   .track { position: relative; display: flex; align-items: center; height: 30px; background: var(--surface-2); border-radius: 8px; overflow: hidden; }
   .fill { height: 100%; display: flex; align-items: center; padding-left: .8rem; color: #fff; font-size: .82rem; font-weight: 600; border-radius: 8px; }
-  .fill.manual { background: linear-gradient(90deg, #3a3a4a, #55556a); }
+  .fill.manual { background: #55565c; }
   .fill.auto { background: var(--accent); }
   .save { margin-left: .8rem; color: var(--accent); font-weight: 700; font-size: .88rem; }
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
@@ -289,4 +297,7 @@ const results = [
     .ba-arrow { transform: rotate(90deg); justify-self: center; }
 
   }
+  .toc { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 1.4rem; font-size: .82rem; }
+  .toc a { color: var(--accent); }
+  .section[id] { scroll-margin-top: 80px; }
 </style>

@@ -157,6 +157,7 @@ const short: Record<string, { zh: string; en: string }> = {
     <div class="container">
       <h2>{zh ? '一起聊聊基礎架構與自動化' : 'Let’s talk infrastructure and automation'}</h2>
       <p class="sub">{zh ? '想進一步了解我的經歷或專案細節，歡迎透過 LinkedIn 聯繫。' : 'Want to know more about my background or the projects? Reach out on LinkedIn.'}</p>
+      <p class="cv">{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>
       <p class="clinks mono">
         <a class="hi" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
         <span class="sep">·</span>
@@ -194,7 +195,7 @@ const short: Record<string, { zh: string; en: string }> = {
   .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .7rem .9rem; font-size: .8rem; color: var(--text); white-space: nowrap; overflow-x: auto; margin: 1.2rem 0; }
   .proof { color: var(--text); font-weight: 500; }
   .more { font-weight: 600; }
-  .pvis { display: block; min-width: 0; }
+  .pvis { display: block; min-width: 0; overflow: hidden; }
   .pvis:hover { text-decoration: none; }
   /* 戰情儀表板原本是寬版，縮放成縮圖 */
   .zoom { width: 1040px; zoom: .5; }
@@ -236,8 +237,12 @@ const short: Record<string, { zh: string; en: string }> = {
   .clinks { font-size: .95rem; display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
   .clinks a { color: var(--text); }
   .clinks a.hi { color: var(--accent); }
-  #contact .sub { margin-bottom: 1.2rem; }
+  #contact .sub { margin-bottom: .3rem; }
+  .cv { color: var(--muted); margin-bottom: 1.2rem; }
 
+  /* 兩欄時欄寬隨視窗變窄，縮圖比例跟著調小，避免撐出橫向捲軸 */
+  @media (max-width: 1180px) { .zoom { zoom: .42; } }
+  @media (max-width: 1080px) { .zoom { zoom: .38; } }
   @media (max-width: 960px) {
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
     .zoom { zoom: .62; }

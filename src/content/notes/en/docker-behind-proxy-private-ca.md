@@ -7,7 +7,7 @@ order: 2
 tags: [Docker, Dockerfile, Proxy, Certificate]
 ---
 
-In an air-gapped environment (outbound only through a proxy) the first step with Docker usually isn't writing a Dockerfile — it's sorting out the **proxy** and **certificates**.
+In an air-gapped environment (outbound only through a proxy) the first step with Docker usually isn't writing a Dockerfile; it's sorting out the **proxy** and **certificates**.
 
 ## Route the Docker daemon through a proxy
 
@@ -49,7 +49,7 @@ $env:HTTPS_PROXY = "http://proxy.example.com:3128"
 
 ## Fixing `x509: certificate signed by unknown authority`
 
-A registry with a certificate from an internal CA triggers this because Docker doesn't know the CA. Make Docker trust it — **don't** skip verification with `insecure-registries`.
+A registry with a certificate from an internal CA triggers this because Docker doesn't know the CA. Make Docker trust it, and **don't** skip verification with `insecure-registries`.
 
 Trust it for one registry only:
 

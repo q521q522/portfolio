@@ -8,9 +8,10 @@ export const languages: Record<Lang, { label: string; htmlLang: string }> = {
 /** 產生含 base path 與語言前綴的站內連結。path 例如 '/'、'/about'、'/projects/vm-self-service' */
 export function url(lang: Lang, path = '/'): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const clean = path === '/' ? '' : path.replace(/\/$/, '');
+  const [p, hash] = path.split('#');
+  const clean = p === '/' ? '' : p.replace(/\/$/, '');
   const prefix = lang === 'en' ? '/en' : '';
-  return `${base}${prefix}${clean}/`;
+  return `${base}${prefix}${clean}/` + (hash ? `#${hash}` : '');
 }
 
 /** 靜態資源路徑（public/ 底下） */

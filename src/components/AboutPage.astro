@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import CertBadges from './CertBadges.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
-import { ui, asset, type Lang } from '../i18n';
+import { ui, url, asset, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -20,8 +20,9 @@ const zh = lang === 'zh';
         <span class="eyebrow">{zh ? '關於我' : 'About me'}</span>
         <h1>{zh ? <>{profile.name.zh}<span class="en-name">{profile.name.en}</span></> : <span class="grad-text">{profile.name.en}</span>}</h1>
         <p class="role">{profile.title[lang]}</p>
-        <p class="lead">{profile.summary[lang]}</p>
-        <a class="btn" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <p class="lead">{zh
+          ? '我喜歡處理「重複、容易出錯、出事才發現」的維運工作：先拆成標準步驟，再交給自動化，最後用監控確認每一步都照預期進行。比起一次次救火，我更在意讓同樣的問題不再發生。'
+          : 'The operations work I enjoy most is the repetitive, error-prone kind that only gets noticed when it breaks. I turn it into standard steps, hand it to automation, then use monitoring to confirm each step went as planned. I would rather stop a problem from coming back than keep fighting the same fire.'}</p>
       </div>
     </div>
   </section>
@@ -33,12 +34,10 @@ const zh = lang === 'zh';
       <div class="grid principles">
         {profile.principles.map((p, i) => (
           <div class="card pr">
-            <div class="pr-head">
-              <span class="icon-badge"><Icon name={p.icon as any} /></span>
-              <span class="step">0{i + 1}</span>
-            </div>
+            <span class="step">0{i + 1}</span>
             <h3>{p.title[lang]}</h3>
             <p class="muted">{p.desc[lang]}</p>
+            <a class="plink" href={url(lang, p.link.href)}>{p.link[lang]} →</a>
           </div>
         ))}
       </div>
@@ -47,7 +46,6 @@ const zh = lang === 'zh';
 
   <section class="section alt">
     <div class="container">
-      <span class="eyebrow">{zh ? '技術棧' : 'Toolbox'}</span>
       <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
       <div class="skills">
         {profile.skills.map((s) => (
@@ -62,7 +60,6 @@ const zh = lang === 'zh';
 
   <section class="section">
     <div class="container">
-      <span class="eyebrow">{zh ? '專業證照' : 'Certifications'}</span>
       <h2>{zh ? '證照與學歷' : 'Certifications & education'}</h2>
       <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
 
@@ -77,8 +74,8 @@ const zh = lang === 'zh';
       <div class="card more">
         <span class="icon-badge lg"><Icon name="user" size={26} /></span>
         <div>
-          <h3>{zh ? '完整經歷' : 'Full work history'}</h3>
-          <p>{zh ? '任職經歷請見 LinkedIn。' : 'My work history is on LinkedIn.'}</p>
+          <h3>{zh ? '完整經歷與履歷' : 'Work history and résumé'}</h3>
+          <p>{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>
         </div>
         <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
       </div>
@@ -96,9 +93,10 @@ const zh = lang === 'zh';
   .head .lead { margin-bottom: 1.6rem; }
 
   .principles { grid-template-columns: repeat(4, 1fr); margin-top: 1.8rem; }
-  .pr-head { display: flex; justify-content: space-between; align-items: center; }
-  .step { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
-  .pr h3 { margin: 1rem 0 .4rem; }
+  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
+  .pr { display: flex; flex-direction: column; }
+  .pr h3 { margin: .6rem 0 .4rem; }
+  .plink { margin-top: auto; padding-top: 1rem; font-size: .86rem; font-weight: 600; }
   .pr p { font-size: .92rem; margin: 0; }
 
   .edu, .more { display: flex; gap: 1.2rem; align-items: center; margin-top: 1.5rem; }

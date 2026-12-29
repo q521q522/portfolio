@@ -13,7 +13,7 @@ An air-gapped environment can't pull from Docker Hub, so it needs a private regi
 
 - A Linux host with Docker and Docker Compose.
 - The **offline installer** from Harbor's GitHub Releases, copied in and extracted.
-- Decide Harbor's **hostname** — IP or FQDN. It affects certificates and pull addresses (see the warning below).
+- Decide Harbor's **hostname**: IP or FQDN. It affects certificates and pull addresses (see the warning below).
 
 ## Steps and gotchas
 
@@ -28,7 +28,7 @@ An air-gapped environment can't pull from Docker Hub, so it needs a private regi
    sudo ./install.sh --with-trivy   # with Trivy scanning
    ```
 
-4. **Test login** — without HTTPS, specify IP and port:
+4. **Test login**: without HTTPS, specify IP and port:
 
    ```bash
    docker login 192.0.2.50:80
@@ -46,7 +46,7 @@ An air-gapped environment can't pull from Docker Hub, so it needs a private regi
    sudo systemctl restart docker
    ```
 
-> **HTTP is for testing only.** Use HTTPS in production, with both IP and FQDN in the certificate SAN. A certificate with only the FQDN can make pulls fail — see *Debug Log: Rebuilding a Tanzu Environment*.
+> **HTTP is for testing only.** Use HTTPS in production, with both IP and FQDN in the certificate SAN. A certificate with only the FQDN can make pulls fail. See *Debug Log: Rebuilding a Tanzu Environment*.
 
 ## Trivy needs outbound access for its database
 
@@ -61,7 +61,7 @@ Trivy downloads its vulnerability database from GitHub, so scans fail in an air-
 | `https://ghcr.io/` | Vulnerability DB (OCI image) |
 | `https://pkg-containers.githubusercontent.com/` | Actual download location behind ghcr.io |
 
-Once open, test from the Harbor host — if it lists releases, you're through:
+Once open, test from the Harbor host. If it lists releases, you're through:
 
 ```bash
 curl https://api.github.com/repos/aquasecurity/trivy-db/releases

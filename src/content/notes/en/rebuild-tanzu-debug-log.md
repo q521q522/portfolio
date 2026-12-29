@@ -1,6 +1,6 @@
 ---
 title: "Debug Log: Rebuilding a Tanzu Environment"
-description: A chain of problems common when rebuilding Tanzu — a broken storage policy, AVI unable to find a port group, a Harbor certificate without IP SANs, and an expired AVI certificate leaving LoadBalancers pending.
+description: "A chain of problems common when rebuilding Tanzu: a broken storage policy, AVI unable to find a port group, a Harbor certificate without IP SANs, and an expired AVI certificate leaving LoadBalancers pending."
 date: 2026-12-28
 series: tanzu
 order: 6
