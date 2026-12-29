@@ -40,12 +40,12 @@ const sec = { routing: '#routing', coverage: '#coverage', lifecycle: '#lifecycle
 const chip = (y: number, label: string, kind: 'L' | 'M') => ({ y, label, kind });
 const win = [chip(86, 'Filebeat', 'L'), chip(112, 'Winlogbeat', 'L'), chip(138, 'Windows Exporter', 'M'), chip(164, 'MSSQL Exporter', 'M')];
 const linux = [chip(244, 'Filebeat', 'L'), chip(270, 'Node Exporter', 'M'), chip(296, 'Process Exporter', 'M')];
-// 編號標記：位置在對應節點的右上角
+// 編號標記：一律放在對應節點框的左上外側，不壓到框內文字
 const marks = [
-  { n: '2', x: 604, y: 46, href: sec.routing, t: zh ? '日誌分流' : 'Log routing' },
-  { n: '1', x: 212, y: 36, href: sec.coverage, t: zh ? '收集範圍' : 'Coverage' },
-  { n: '3', x: 794, y: 46, href: sec.lifecycle, t: zh ? '資料生命週期' : 'Data lifecycle' },
-  { n: '4', x: 942, y: 238, href: sec.dashboards, t: zh ? '儀表板' : 'Dashboards' },
+  { n: '2', x: 456, y: 56, href: sec.routing, t: zh ? '日誌分流' : 'Log routing' },
+  { n: '1', x: 16, y: 36, href: sec.coverage, t: zh ? '收集範圍' : 'Coverage' },
+  { n: '3', x: 626, y: 56, href: sec.lifecycle, t: zh ? '資料生命週期' : 'Data lifecycle' },
+  { n: '4', x: 796, y: 236, href: sec.dashboards, t: zh ? '儀表板' : 'Dashboards' },
 ];
 // 疊層卡片：後面兩層表示叢集
 const stack = (x: number, y: number, w: number, h: number) => [
@@ -59,7 +59,7 @@ const pipes = [
 ---
 
 <div class="marc">
-<svg viewBox="0 0 1090 570" role="img" aria-labelledby="mon-arch-title" class="diagram">
+<svg viewBox="0 0 1090 545" role="img" aria-labelledby="mon-arch-title" class="diagram">
   <title id="mon-arch-title">{zh ? '監控與日誌平台架構圖' : 'Monitoring and logging platform architecture'}</title>
   <defs>
     <marker id="ma-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-l" /></marker>
@@ -152,12 +152,6 @@ const pipes = [
     </a>
   ))}
 
-  <!-- 圖例 -->
-  <path d="M470,556 H500" class="ln L" /><text x="506" y="560" class="lbl">{T.legendL}</text>
-  <path d="M630,556 H660" class="ln M" /><text x="666" y="560" class="lbl">{T.legendM}</text>
-  <path d="M790,556 H820" class="ln I" /><text x="826" y="560" class="lbl">{T.legendI}</text>
-  <text x="20" y="510" class="lbl">{T.cluster}</text>
-  <circle cx="28" cy="550" r="9" class="mkd" /><text x="28" y="554" class="mkt" text-anchor="middle">1</text><text x="44" y="554" class="lbl">{T.legendN}</text>
 </svg>
 
 <!-- 手機版：由上往下 -->
@@ -190,7 +184,12 @@ const pipes = [
     <a class="mb g" href={sec.dashboards}><span class="mn"><SecNum n="4" /></span><b>Grafana</b><span>{T.grafS}</span></a>
     <span class="pin">→ {T.mail} · {T.im}</span>
   </div>
-  <p class="mleg"><span class="l1">{T.legendL}</span><span class="l2">{T.legendM}</span><span>{T.cluster}</span></p>
+</div>
+
+<!-- 圖例：桌機與直式版共用，排成圖底部的一排（左：讀圖方式；右：線條） -->
+<div class="mlegend">
+  <span class="lg"><span class="ky"><i class="stki" aria-hidden="true"></i>{T.cluster}</span><span class="ky"><SecNum n="1" size="sm" />{T.legendN}</span></span>
+  <span class="lg"><span class="ky"><i class="ln1" aria-hidden="true"></i>{T.legendL}</span><span class="ky"><i class="ln2" aria-hidden="true"></i>{T.legendM}</span><span class="ky"><i class="ln3" aria-hidden="true"></i>{T.legendI}</span></span>
 </div>
 </div>
 
@@ -223,9 +222,8 @@ const pipes = [
   .head-i { fill: var(--muted); }
   .pill { fill: var(--surface-2); stroke: var(--border); }
   .pt { fill: var(--text); font-size: 12.4px; font-weight: 600; }
-  .mk circle, .mkd { fill: var(--text); }
-  .mk text, .mkt { fill: var(--bg); font-size: 13px; font-weight: 700; }
-  .mkt { font-size: 12.4px; }
+  .mk circle { fill: var(--text); }
+  .mk text { fill: var(--bg); font-size: 13px; font-weight: 700; }
   .mk:hover circle, .mk:focus-visible circle { fill: var(--accent); }
   .lk:hover .box.key, .lk:hover .box.grafana, .lk:hover .src { stroke-width: 2.6; }
   .lk:focus-visible, .mk:focus-visible { outline: 2px solid var(--accent); }
@@ -263,7 +261,12 @@ const pipes = [
   .gwrap { display: grid; gap: .3rem; justify-items: center; text-align: center; }
   .gwrap .mb { width: min(100%, 15rem); }
   .pin { font-size: .78rem; color: var(--muted); }
-  .mleg { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .2rem 0 0; font-size: .76rem; color: var(--muted); }
-  .mleg .l1::before { content: ''; display: inline-block; width: 1.2rem; vertical-align: middle; margin-right: .3rem; border-top: 2px solid var(--log); }
-  .mleg .l2::before { content: ''; display: inline-block; width: 1.2rem; vertical-align: middle; margin-right: .3rem; border-top: 2px dashed var(--metric); }
+  .mlegend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.6rem; margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--border); font-size: .78rem; color: var(--muted); }
+  .lg { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+  .ky { display: inline-flex; align-items: center; gap: .4rem; }
+  .ky i { display: inline-block; flex: none; }
+  .ln1, .ln2, .ln3 { width: 1.4rem; border-top: 2px solid var(--log); }
+  .ln2 { border-top: 2px dashed var(--metric); }
+  .ln3 { border-top-color: var(--muted); }
+  .stki { width: 14px; height: 10px; margin: 3px 3px 0 0; border: 1.3px solid var(--log); border-radius: 3px; background: var(--surface); box-shadow: 3px -3px 0 -1.3px var(--surface), 3px -3px 0 0 var(--log-line); }
 </style>
