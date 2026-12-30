@@ -4,7 +4,6 @@ import SecNum from './SecNum.astro';
 interface Props { items: { id: string; label: string; n?: string }[]; label: string }
 const { items, label } = Astro.props;
 ---
-import SecNum from './SecNum.astro';
 
 <nav class="ptoc" aria-label={label} data-ptoc>
   <div class="container ptoc-in">
