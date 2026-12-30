@@ -53,7 +53,7 @@ const stack = ['RHEL', 'Kafka', 'Logstash', 'Elasticsearch', 'Grafana', 'Prometh
 const summary = [
   { k: zh ? '痛點' : 'Problem', t: p.problem[lang] },
   { k: zh ? '做法' : 'Approach', t: p.summary[lang] },
-  { k: zh ? '成果' : 'Outcome', t: p.proof[lang], stats: p.stats.map((m) => ({ v: typeof m.value === 'string' ? m.value : m.value[lang], l: m.label[lang] })) },
+  { k: zh ? '成果' : 'Outcome', t: p.proof[lang], stats: [...p.stats.map((m) => ({ v: typeof m.value === 'string' ? m.value : m.value[lang], l: m.label[lang] })), { v: '24/7', l: zh ? '異常主動告警' : 'proactive alerting' }] },
 ];
 const toc = [
   { id: 'dashboards', label: zh ? '儀表板' : 'Dashboards' },
@@ -63,15 +63,8 @@ const toc = [
   { id: 'routing', label: zh ? '日誌分流' : 'Log routing', n: '2' },
   { id: 'lifecycle', label: zh ? '資料生命週期' : 'Data lifecycle', n: '3' },
   { id: 'stack', label: zh ? '告警與整合' : 'Alerts & integrations' },
-  { id: 'results', label: zh ? '成果' : 'Results' },
 ];
 
-const results = [
-  { icon: 'server', v: '1,000+', l: zh ? '台設備納入健康監控' : 'devices under health checks' },
-  { icon: 'activity', v: '100+', l: zh ? '台網路設備' : 'network devices' },
-  { icon: 'search', v: '10+', l: zh ? '個線上服務持續探測' : 'online services probed' },
-  { icon: 'message', v: '24/7', l: zh ? '異常主動告警' : 'proactive alerting' },
-] as const;
 ---
 
 <Base lang={lang} path="/projects/monitoring-platform" title={p.title[lang]} description={p.summary[lang]}>
@@ -105,9 +98,8 @@ const results = [
       <span class="eyebrow">{zh ? '設計目標' : 'Goals'}</span>
       <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
       <div class="grid grid-4" style="margin-top:1.5rem">
-        {goals.map((g, i) => (
+        {goals.map((g) => (
           <div class="card goal">
-            <span class="step">0{i + 1}</span>
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -196,25 +188,10 @@ const results = [
       <ul class="stack">
         {stack.map((n) => <li><span>{n}</span></li>)}
       </ul>
-    </div>
-  </section>
-
-  <!-- 成果 -->
-  <section class="section alt" id="results">
-    <div class="container">
-      <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
-      <h2>{zh ? '規模' : 'Scale'}</h2>
-      <div class="grid grid-4" style="margin-top:1.5rem">
-        {results.map((r) => (
-          <div class="card res">
-            <div class="metric-value">{r.v}</div>
-            <div class="metric-label">{r.l}</div>
-          </div>
-        ))}
-      </div>
       <p class="note">{zh ? '※ 本頁架構圖與畫面皆為重新繪製的示意圖，數字以概數呈現。' : '※ All diagrams and screens on this page are redrawn illustrations; figures are rounded.'}</p>
     </div>
   </section>
+
   <ProjectFooterNav lang={lang} slug="monitoring-platform" />
 </Base>
 
@@ -225,8 +202,7 @@ const results = [
   .meta span { display: inline-flex; align-items: center; gap: .4rem; }
   .narrow { max-width: 46rem; }
 
-  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
-  .goal h3 { margin: .6rem 0 .4rem; font-size: 1.08rem; }
+  .goal h3 { margin: 0 0 .4rem; font-size: 1.08rem; }
   .grid-3 .goal h3 { margin-top: 0; }
   .goal p { margin: 0; font-size: .92rem; }
   .snips { margin-top: 1.5rem; }
@@ -240,7 +216,6 @@ const results = [
   .stack li { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .75rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: .88rem; }
   .stack em { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: .8rem; }
 
-  .res .metric-value { font-size: 2rem; }
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }
 
 </style>

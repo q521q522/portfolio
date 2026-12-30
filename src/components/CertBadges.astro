@@ -3,6 +3,8 @@ import { profile } from '../data/profile';
 import { asset, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
+// 名稱結尾的括號（例如「（中級）」）不拆到兩行
+const split = (n: string) => { const m = n.match(/^(.*?)([（(][^）)]*[）)])$/); return m ? [m[1], m[2]] : [n, '']; };
 ---
 
 <ul class="badges">
@@ -12,9 +14,9 @@ const zh = Astro.props.lang === 'zh';
         {c.image
           ? <img class="img" src={asset(c.image)} alt={zh ? (c.nameZh ? `${c.nameZh}徽章` : `${c.name} 徽章`) : `${c.name} badge`} width="120" height="120" loading="lazy" />
           : <span class="seal" style={`--c:${c.color}`}>{c.code}</span>}
-        <span class="name">{zh && c.nameZh ? c.nameZh : c.name}</span>
+        {(() => { const [a, b] = split(zh && c.nameZh ? c.nameZh : c.name); return <span class="name">{a}{b && <span class="nw">{b}</span>}</span>; })()}
         <span class="meta">{c.issuer} · {c.date}</span>
-        {c.verify && <span class="verify">{zh ? '在 Credly 驗證 ↗' : 'Verify on Credly ↗'}</span>}
+        <span class:list={['verify', { ph: !c.verify }]} aria-hidden={c.verify ? undefined : 'true'}>{zh ? '在 Credly 驗證 ↗' : 'Verify on Credly ↗'}</span>
       </>
     );
     return (
@@ -47,8 +49,10 @@ const zh = Astro.props.lang === 'zh';
     background: var(--c); color: #fff; font-weight: 800; font-size: 1rem;
     margin: 4px 0 .7rem;
   }
-  .name { font-weight: 700; font-size: .88rem; line-height: 1.4; }
+  .name { flex: 1; font-weight: 700; font-size: .88rem; line-height: 1.4; }
+  .nw { white-space: nowrap; }
   .meta { color: var(--muted); font-size: .78rem; }
-  .verify { margin-top: auto; padding-top: .5rem; color: var(--accent); font-size: .78rem; font-weight: 600; }
+  .verify { padding-top: .5rem; color: var(--accent); font-size: .78rem; font-weight: 600; }
+  .verify.ph { visibility: hidden; }
   .all { margin-top: 1.2rem; font-size: .9rem; }
 </style>
