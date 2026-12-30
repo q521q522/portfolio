@@ -56,13 +56,13 @@ const summary = [
   { k: zh ? '成果' : 'Outcome', t: p.proof[lang], stats: p.stats.map((m) => ({ v: typeof m.value === 'string' ? m.value : m.value[lang], l: m.label[lang] })) },
 ];
 const toc = [
+  { id: 'dashboards', label: zh ? '儀表板' : 'Dashboards' },
   { id: 'goals', label: zh ? '設計目標' : 'Goals' },
   { id: 'architecture', label: zh ? '系統架構' : 'Architecture' },
   { id: 'coverage', label: zh ? '收集範圍' : 'Coverage', n: '1' },
   { id: 'routing', label: zh ? '日誌分流' : 'Log routing', n: '2' },
   { id: 'lifecycle', label: zh ? '資料生命週期' : 'Data lifecycle', n: '3' },
-  { id: 'dashboards', label: zh ? '儀表板' : 'Dashboards', n: '4' },
-  { id: 'stack', label: zh ? '整合與技術棧' : 'Integrations' },
+  { id: 'stack', label: zh ? '告警與整合' : 'Alerts & integrations' },
   { id: 'results', label: zh ? '成果' : 'Results' },
 ];
 
@@ -89,8 +89,18 @@ const results = [
 
   <PageToc items={toc} label={zh ? '本頁段落' : 'On this page'} />
 
+  <!-- 儀表板：成果先行，放在最前面（不編號） -->
+  <section class="section" id="dashboards">
+    <div class="container">
+      <span class="eyebrow">{zh ? '儀表板' : 'Dashboards'}</span>
+      <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
+      <DashboardTabs lang={lang} items={dashboards} label={zh ? '選擇儀表板' : 'Choose a dashboard'} />
+      <p class="bridge"><a href="#architecture">{zh ? '這些畫面背後的資料怎麼收、怎麼分流 → 系統架構' : 'How the data behind these screens is collected and routed → Architecture'}</a></p>
+    </div>
+  </section>
+
   <!-- 設計目標 -->
-  <section class="section" id="goals">
+  <section class="section alt" id="goals">
     <div class="container">
       <span class="eyebrow">{zh ? '設計目標' : 'Goals'}</span>
       <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
@@ -107,7 +117,7 @@ const results = [
   </section>
 
   <!-- 架構 -->
-  <section class="section alt" id="architecture">
+  <section class="section" id="architecture">
     <div class="container">
       <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
       <h2>{zh ? '兩條管線：日誌主動推送、指標定期抓取' : 'Two pipelines: logs are pushed, metrics are scraped'}</h2>
@@ -121,7 +131,7 @@ const results = [
   </section>
 
   <!-- 收集範圍 -->
-  <section class="section" id="coverage">
+  <section class="section alt" id="coverage">
     <div class="container">
       <span class="eyebrow"><SecNum n="1" />{zh ? '收集範圍' : 'Coverage'}</span>
       <h2>{zh ? '收什麼、從哪裡收' : 'What is collected, and from where'}</h2>
@@ -130,7 +140,7 @@ const results = [
   </section>
 
   <!-- 日誌分流 -->
-  <section class="section alt" id="routing">
+  <section class="section" id="routing">
     <div class="container">
       <span class="eyebrow"><SecNum n="2" />{zh ? '日誌分流' : 'Log routing'}</span>
       <h2>{zh ? '一種來源，一條專屬路徑' : 'One source, one dedicated lane'}</h2>
@@ -153,7 +163,7 @@ const results = [
   </section>
 
   <!-- 生命週期 -->
-  <section class="section" id="lifecycle">
+  <section class="section alt" id="lifecycle">
     <div class="container">
       <span class="eyebrow"><SecNum n="3" />{zh ? '資料生命週期' : 'Data lifecycle'}</span>
       <h2>{zh ? '保存與清理全自動' : 'Retention runs itself'}</h2>
@@ -172,26 +182,17 @@ const results = [
     </div>
   </section>
 
-  <!-- 儀表板 -->
-  <section class="section alt" id="dashboards">
+  <!-- 告警與整合 -->
+  <section class="section" id="stack">
     <div class="container">
-      <span class="eyebrow"><SecNum n="4" />{zh ? '儀表板' : 'Dashboards'}</span>
-      <h2>{zh ? '四個儀表板，四種視角' : 'Four dashboards, four viewpoints'}</h2>
-      <DashboardTabs lang={lang} items={dashboards} label={zh ? '選擇儀表板' : 'Choose a dashboard'} />
+      <span class="eyebrow">{zh ? '告警與整合' : 'Alerts & integrations'}</span>
+      <h2>{zh ? '接上既有的帳號與通知管道' : 'Plugged into existing identity and messaging'}</h2>
+      <div style="margin-top:1.5rem"><AlertFlow lang={lang} /></div>
       <div class="snips">
         <CodeSnippet file="alert rules" lang="bash" code={alertCfg}
           title={zh ? '告警範例：Grafana 告警規則的 PromQL' : 'Example: PromQL behind the Grafana alerts'}
           desc={zh ? '憑證快到期、服務探測失敗、主機失聯、關鍵程序消失，以及磁碟預估 24 小時內用完。' : 'Certificates near expiry, failing probes, silent hosts, missing key processes, and disks predicted to fill within 24 hours.'} />
       </div>
-    </div>
-  </section>
-
-  <!-- 整合 -->
-  <section class="section" id="stack">
-    <div class="container">
-      <span class="eyebrow">{zh ? '整合與技術棧' : 'Integrations & stack'}</span>
-      <h2>{zh ? '接上既有的帳號與通知管道' : 'Plugged into existing identity and messaging'}</h2>
-      <div style="margin-top:1.5rem"><AlertFlow lang={lang} /></div>
       <ul class="stack">
         {stack.map((n) => <li><span>{n}</span></li>)}
       </ul>
@@ -230,6 +231,7 @@ const results = [
   .goal p { margin: 0; font-size: .92rem; }
   .snips { margin-top: 1.5rem; }
   .snips .note { margin-top: .8rem; }
+  .bridge { margin: 1.4rem 0 0; font-size: .95rem; }
 
 
 
