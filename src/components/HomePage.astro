@@ -14,7 +14,9 @@ const featured = await featuredNotes(lang);
 const stats = await seriesStats(lang);
 const total = (await getNotes(lang)).length;
 
-const badges = profile.certifications.filter((c) => c.verify && c.image);
+// 首頁右側徽章：有圖的證照都放；有 Credly 驗證網址的才是連結（iPAS 沒有線上驗證頁）
+const badges = profile.certifications.filter((c) => c.image);
+const blabel = (code: string) => (code === 'Ansible' ? 'Adv. Ansible' : code === 'iPAS' ? 'iPAS AI' : code);
 // 數字列：每個數字只出現一次
 const metrics = [
   { v: '10+', u: zh ? '年' : 'yrs', l: zh ? 'IT 系統經驗' : 'in IT systems' },
@@ -41,10 +43,16 @@ const metrics = [
           <a class="btn ghost" href={url(lang, '/notes')}>{zh ? '看技術筆記' : 'Read the notes'}</a>
         </div>
       </div>
-      <!-- 右側：可在 Credly 驗證的證照徽章（順序同 profile.certifications） -->
+      <!-- 右側：證照徽章（順序同 profile.certifications） -->
       <aside class="hside" aria-label={zh ? '證照' : 'Certifications'}>
         <p class="hsl">{zh ? '證照' : 'Certifications'}</p>
-        <ul class="hbadges">{badges.map((c) => <li><a href={c.verify} target="_blank" rel="noopener"><img src={asset(c.image!)} alt={c.name} width="72" height="72" loading="eager" /><span>{c.code === 'Ansible' ? 'Adv. Ansible' : c.code}</span></a></li>)}</ul>
+        <ul class="hbadges">{badges.map((c) => {
+          const name = zh && c.nameZh ? c.nameZh : c.name;
+          const inner = <><img src={asset(c.image!)} alt={name} width="72" height="72" loading="eager" /><span>{blabel(c.code)}</span></>;
+          return <li>{c.verify
+            ? <a href={c.verify} target="_blank" rel="noopener">{inner}</a>
+            : <div class="nl" title={name}>{inner}</div>}</li>;
+        })}</ul>
         <a class="small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 驗證 ↗' : 'Verify on Credly ↗'}</a>
       </aside>
     </div>
@@ -191,7 +199,7 @@ const metrics = [
   .hside { border-left: 1px solid var(--border); padding-left: 2.4rem; }
   .hsl { font-size: .82rem; font-weight: 650; color: var(--muted); letter-spacing: .04em; margin: 0 0 .8rem; }
   .hbadges { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem .6rem; }
-  .hbadges a { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--text); font-size: .8rem; font-weight: 600; text-align: center; }
+  .hbadges a, .hbadges .nl { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--text); font-size: .8rem; font-weight: 600; text-align: center; }
   .hbadges a:hover { text-decoration: none; color: var(--accent); }
   .hbadges img { width: 72px; height: 72px; object-fit: contain; }
   .m:first-child { padding-left: 0; }
@@ -273,7 +281,7 @@ const metrics = [
   @media (max-width: 960px) {
     .hgrid { grid-template-columns: 1fr; gap: 1.8rem; }
     .hside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 1.3rem; }
-    .hbadges { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .hbadges { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 
     .two { grid-template-columns: 1fr; gap: 3rem; }
@@ -282,12 +290,17 @@ const metrics = [
     .hero { padding: 2rem 0 2rem; }
     .hero h1 { font-size: 1.8rem; }
     .hbadges img { width: 52px; height: 52px; }
-    .hbadges a { font-size: .75rem; }
+    .hbadges a, .hbadges .nl { font-size: .75rem; }
     .zoom { width: 270px; }
     .zoom :global(.war.cmp .ov) { grid-template-columns: minmax(0, 1fr); }
     .zoom :global(.war.cmp .donut) { flex-direction: column; }
     .zoom :global(.rng) { display: none; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
     .scope th { width: 7rem; }
+  }
+  /* 6 張徽章在 375px 一列放得下 */
+  @media (max-width: 479px) {
+    .hbadges { gap: 1rem .3rem; }
+    .hbadges img { width: 44px; height: 44px; }
   }
 </style>
