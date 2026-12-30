@@ -89,7 +89,13 @@ export const profile = {
   ] as { code: string; name: string; nameZh?: string; date: string; issuer: string; color: string; image?: string; verify?: string }[],
   // 技術能力分三層（主力／熟悉／使用過）：名稱需與 skills.items 一致。
   // 由本人分配；還沒填（空物件）時，關於頁沿用下方 strengths 的「擅長」標示。
-  skillLevels: {} as Record<string, 'core' | 'familiar' | 'used'>,
+  // 依據：主力＝原本標為「擅長」的項目；熟悉＝有專屬技術筆記或在代表專案中使用；其餘為使用過
+  skillLevels: {
+    'RHEL': 'core', 'VMware ESXi / vCenter': 'core', 'Kubernetes': 'core', 'VMware Tanzu': 'core', 'Ansible': 'core', 'Jenkins': 'core', 'Git': 'core', 'Jira': 'core', 'PowerCLI': 'core', 'Shell Script': 'core',
+    'Prometheus': 'core', 'Grafana': 'core', 'Elasticsearch': 'core', 'Logstash': 'core', 'Kibana': 'core', 'Filebeat': 'core', 'Kafka': 'core',
+    'Hyper-V': 'familiar', 'Windows Server': 'familiar', 'Harbor': 'familiar', 'Helm': 'familiar', 'Docker': 'familiar', 'NSX ALB (AVI)': 'familiar', 'Nginx': 'familiar',
+    'Ubuntu': 'used', 'Active Directory': 'used', 'Python': 'used', 'MS SQL Server': 'used', 'MariaDB': 'used',
+  } as Record<string, 'core' | 'familiar' | 'used'>,
   // 技術能力中標為「擅長」的項目（名稱需與 skills.items 一致）；各分類內排在前面
   strengths: ['RHEL', 'VMware ESXi / vCenter', 'Kubernetes', 'VMware Tanzu', 'Ansible', 'Jenkins', 'Git', 'Jira', 'PowerCLI', 'Shell Script', 'Prometheus', 'Grafana', 'Elasticsearch', 'Logstash', 'Kibana', 'Filebeat', 'Kafka'],
   credly: 'https://www.credly.com/users/yu-sian-liao.023f35f2/badges',
