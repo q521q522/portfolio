@@ -158,11 +158,14 @@ const metrics = [
 </Base>
 
 <script>
-  // 縮圖放大到剛好填滿欄寬；基準寬度跟 CSS 的 .zoom width 一致（手機改成單欄）
+  // 縮圖：欄寬比基準寬度窄就等比縮小；欄寬更寬時直接用欄寬排版、不放大，大小才會跟下方 VM 縮圖接近
+  // 基準寬度跟 CSS 的 .zoom width 一致（手機改成單欄）
   const fit = () => document.querySelectorAll<HTMLElement>('.zoom').forEach((z) => {
     const w = z.parentElement?.clientWidth;
-    const base = matchMedia('(max-width: 767px)').matches ? 270 : 520;
-    if (w) z.style.zoom = String(w / base);
+    if (!w) return;
+    const b = Math.max(matchMedia('(max-width: 767px)').matches ? 270 : 520, w);
+    z.style.width = `${b}px`;
+    z.style.zoom = String(w / b);
   });
   fit();
   addEventListener('resize', fit);
@@ -270,8 +273,10 @@ const metrics = [
     .hbadges img { width: 52px; height: 52px; }
     .hbadges a, .hbadges .nl { font-size: .75rem; }
     .zoom { width: 270px; }
-    .zoom :global(.war.cmp .ov) { grid-template-columns: minmax(0, 1fr); }
-    .zoom :global(.war.cmp .donut) { flex-direction: column; }
+    .zoom :global(.war.cmp .kpis) { gap: .3rem; padding: .5rem .55rem; }
+    .zoom :global(.war.cmp .kpis b) { font-size: .95rem; }
+    .zoom :global(.war.cmp .cgrid) { grid-template-columns: minmax(0, 1fr); }
+    .zoom :global(.war.cmp .cep) { display: none; }
     .zoom :global(.rng) { display: none; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
   }
