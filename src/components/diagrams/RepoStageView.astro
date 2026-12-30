@@ -40,7 +40,7 @@ const runs = [
   </div>
 
   <div class="win sv">
-    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Jenkins › example-vm-automation-task › Stage View</span></div>
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Jenkins › <span class="cp">example-vm-automation-task › </span>Stage View</span></div>
     <div class="inner">
       <div class="grid" style={`grid-template-columns: 52px repeat(${stages.length}, 1fr)`}>
         <span></span>
@@ -67,6 +67,8 @@ const runs = [
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
   .dots i:first-child { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
   .crumb { color: #a3a3b5; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  /* 手機：中間的專案路徑省略；保留 GitLab / Jenkins，才看得出是哪個畫面 */
+  @media (max-width: 639px) { .cp { display: none; } }
   .inner { padding: .9rem; }
   .meta { display: flex; gap: 1rem; color: #a3a3b5; font-weight: 600; margin-bottom: .6rem; }
   .cm { display: flex; align-items: center; gap: .5rem; border: 1px solid #23242c; border-radius: 6px; padding: .45rem .6rem; margin-bottom: .7rem; color: #c8c9d3; }

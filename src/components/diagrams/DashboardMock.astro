@@ -196,7 +196,7 @@ const units = [
 <div class="dash" aria-label={title} data-lang={lang} data-tips={tips ? '' : undefined}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
-    <span class="crumb">Dashboards › {title}</span>
+    <span class="crumb"><span class="cp">Dashboards › </span>{title}</span>
 
     <span class="rng">{range} · Refresh 30s</span>
     {tips && <span class="live">{zh ? '可互動' : 'Interactive'}</span>}
@@ -495,6 +495,8 @@ const units = [
   .dots i:first-child { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
   .crumb { color: #a3a3b5; font-weight: 600; }
   .rng { margin-left: auto; color: #8b8c99; font-size: 11px; border: 1px solid #2b2c36; border-radius: 6px; padding: .15rem .5rem; }
+  /* 手機：標題列只留最後一段標題與「可互動」，不再擠成多行 */
+  @media (max-width: 639px) { .cp, .rng { display: none; } .live { margin-left: auto; } }
   .body { padding: .8rem; display: grid; gap: .7rem; }
   .live { flex: none; font-size: 11px; font-weight: 600; color: #93c5fd; border: 1px solid rgba(96, 165, 250, .45); border-radius: 999px; padding: .05rem .5rem; }
   .live::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .35rem; border-radius: 50%; background: #60a5fa; vertical-align: 1px; }

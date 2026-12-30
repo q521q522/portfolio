@@ -31,8 +31,9 @@ const goals = [
   { icon: 'refresh', t: zh ? '好維運、好擴充' : 'Easy to run and extend', d: zh ? '新增日誌來源只要加一組 Topic 與 Pipeline；資料保存與清理全自動。' : 'A new log source is one topic plus one pipeline; retention and clean-up run themselves.' },
 ] as const;
 
-const K = zh ? { see: '看什麼', bad: '異常時', hover: '滑鼠移上去', pick: '選定主機' } : { see: 'What it shows', bad: 'When something fails', hover: 'On hover', pick: 'Pick a host' };
-const dashboards: { v: 'war' | 'branch' | 'service' | 'host'; t: string; short: string; d: [string, string][] }[] = [
+// hover 的標題分滑鼠與觸控兩種，DashboardTabs 用 @media (hover: none) 切換
+const K = zh ? { see: '看什麼', bad: '異常時', hover: { m: '滑鼠移上去', t: '點一下看細節' }, pick: '選定主機' } : { see: 'What it shows', bad: 'When something fails', hover: { m: 'On hover', t: 'Tap for details' }, pick: 'Pick a host' };
+const dashboards: { v: 'war' | 'branch' | 'service' | 'host'; t: string; short: string; d: [string | { m: string; t: string }, string][] }[] = [
   { v: 'war', t: zh ? '總覽戰情儀表板' : 'War-room dashboard', short: zh ? '總覽戰情' : 'War room', d: zh
     ? [[K.see, '所有設備依分類與子系統呈現健康狀態，以燈號顯示各子系統的設備；外部服務端點顯示延遲走勢，下方即時列出網路與虛擬化平台的異常事件。'], [K.bad, '燈號、所屬分類與總數一起轉成紅色，事件列表同時列出這筆異常。'], [K.hover, '燈號顯示設備名稱、狀態、上線或異常時間與 IP。']]
     : [[K.see, 'Every device by category and subsystem, with a light for each device; external endpoints show latency trends, with live network and virtualisation alerts underneath.'], [K.bad, 'The light, its category and the totals turn red, and the event list records it.'], [K.hover, 'A light shows the device name, status, up or down time and IP.']] },

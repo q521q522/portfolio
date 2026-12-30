@@ -6,7 +6,7 @@ import DashboardMock from '../diagrams/DashboardMock.astro';
 import MockNote from './MockNote.astro';
 import type { Lang } from '../../i18n';
 type V = 'war' | 'branch' | 'service' | 'host';
-interface Props { lang: Lang; items: { v: V; t: string; short: string; d: [string, string][] }[]; label: string }
+interface Props { lang: Lang; items: { v: V; t: string; short: string; d: [string | { m: string; t: string }, string][] }[]; label: string }
 const { lang, items, label } = Astro.props;
 ---
 
@@ -22,7 +22,7 @@ const { lang, items, label } = Astro.props;
     <div class="tp" role="tabpanel" id={`dash-${d.v}`} aria-labelledby={`dtab-${d.v}`} tabindex="0" hidden={i !== 0}>
       <div class="dtxt">
         <h3>{d.t}</h3>
-        <dl class="dk">{d.d.map(([k, v], j) => <div><dt><StepMark n={'ABC'[j]} size="sm" />{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl class="dk">{d.d.map(([k, v], j) => <div><dt><StepMark n={'ABC'[j]} size="sm" />{typeof k === 'string' ? k : <><span class="km">{k.m}</span><span class="kt">{k.t}</span></>}</dt><dd>{v}</dd></div>)}</dl>
       </div>
       <div class="dmock"><DashboardMock lang={lang} variant={d.v} marks /></div>
       <MockNote lang={lang} />
@@ -47,6 +47,9 @@ const { lang, items, label } = Astro.props;
   .dtxt h3 { margin: 0; font-size: 1.1rem; }
   .dk { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
   .dk div { border-left: 2px solid var(--border); padding-left: .8rem; }
+  /* 觸控裝置（不能 hover）改顯示「點一下看細節」；依輸入方式判斷，不看螢幕寬度 */
+  .kt { display: none; }
+  @media (hover: none) { .km { display: none; } .kt { display: inline; } }
   .dk dt { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; color: var(--text); line-height: 1.3; margin: 0; }
   .dk dd { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
   @media (max-width: 960px) {

@@ -13,7 +13,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
 <div class="jf" aria-label={zh ? 'Jira 申請表單示意圖' : 'Illustrative Jira request form'}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
-    <span class="crumb">{zh ? 'VM 自助服務 › 建立申請單' : 'VM self-service › Create request'}</span>
+    <span class="crumb"><span class="cp">{zh ? 'VM 自助服務 › ' : 'VM self-service › '}</span>{zh ? '建立申請單' : 'Create request'}</span>
   </div>
   <div class="body">
     <div class="row">
@@ -64,6 +64,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
   .dots i:first-child { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
   .crumb { color: #a3a3b5; font-weight: 600; }
+  @media (max-width: 639px) { .cp { display: none; } }
   .body { padding: 1rem 1.1rem 1.1rem; display: grid; gap: .55rem; }
   .row { display: grid; grid-template-columns: 96px auto 1fr; gap: .6rem; align-items: center; }
   .row.top { align-items: start; }
