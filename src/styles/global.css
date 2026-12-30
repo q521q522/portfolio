@@ -107,12 +107,12 @@ p { margin: 0 0 1em; }
 :root { --num-solid-bg: var(--text); --num-solid-fg: var(--bg); --num-line: var(--accent); --num-fill: var(--surface); }
 /* 編號兩種樣式（元件 SecNum / StepMark）：實心＝段落編號，外框＝步驟或說明標記。
    顏色在根元素就解析好，所以放進深色示意圖裡也是同一組顏色。 */
-.num { display: inline-grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-family: var(--font); font-size: .75rem; font-weight: 700; font-style: normal; line-height: 1; letter-spacing: 0; }
-.num.sm { width: 1.15rem; height: 1.15rem; }
-.num.lg { width: 1.6rem; height: 1.6rem; font-size: .85rem; }
-.num.solid { background: var(--num-solid-bg); color: var(--num-solid-fg); }
-.num.outline { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
-.eyebrow .num { margin-right: .45rem; vertical-align: 1px; }
+.nbadge { display: inline-grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-family: var(--font); font-size: .75rem; font-weight: 700; font-style: normal; line-height: 1; letter-spacing: 0; }
+.nbadge.sm { width: 1.15rem; height: 1.15rem; }
+.nbadge.lg { width: 1.6rem; height: 1.6rem; font-size: .85rem; }
+.nbadge.solid { background: var(--num-solid-bg); color: var(--num-solid-fg); }
+.nbadge.outline { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
+.eyebrow .nbadge { margin-right: .45rem; vertical-align: 1px; }
 
 /* 錨點跳轉：避開黏性頁首與目錄列 */
 .section[id], [id].anchor { scroll-margin-top: calc(var(--hdr, 64px) + var(--toc-h, 0px) + 12px); }
