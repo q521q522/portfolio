@@ -84,7 +84,7 @@ const metrics = [
             <p>{p.problem[lang]}</p>
             <p>{p.summary[lang]}</p>
             <div class="pipe mono">{p.pipeline[lang].split(/\s*→\s*/).map((s, j, a) => <><span class="st">{s}{j < a.length - 1 ? ' →' : ''}</span>{j < a.length - 1 ? ' ' : ''}</>)}</div>
-            <p class="proof">{p.proof[lang]}</p>
+            <dl class="pst">{p.stats.map((m) => <div><dt class="mono">{typeof m.value === 'string' ? m.value : m.value[lang]}</dt><dd>{m.label[lang]}</dd></div>)}</dl>
             <a class="more" href={url(lang, `/projects/${p.slug}`)}>{zh ? '看完整專案 →' : 'Read the case study →'}</a>
           </div>
           <div class="pvis">
@@ -103,34 +103,18 @@ const metrics = [
     </div>
   </section>
 
+  <!-- 技術範圍：證照已在首頁上方，這裡只放技術範圍（四欄），完整分級在關於頁 -->
   <section class="section" id="skills">
-    <div class="container two">
-      <div>
+    <div class="container">
+      <div class="skh">
         <h2>{zh ? '技術範圍' : 'Technical scope'}</h2>
-        <table class="scope">
-          <tbody>
-            {profile.focus.map((f) => (
-              <tr><th scope="row">{f.title[lang]}</th><td>{f.tools.join(' · ')}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <a class="more" href={url(lang, '/about') + '#skills'}>{zh ? '完整技術能力 →' : 'Full skills list →'}</a>
       </div>
-      <div id="certs">
-        <h2>{zh ? '證照' : 'Certifications'}</h2>
-        <ul class="certs">
-          {profile.certifications.map((c) => {
-            const name = zh && c.nameZh ? c.nameZh : c.name;
-            return (
-              <li>
-                {c.verify
-                  ? <a href={c.verify} target="_blank" rel="noopener"><span class="cn">{name}</span><span class="cd">{c.date} ↗</span></a>
-                  : <div><span class="cn">{name}</span><span class="cd">{c.date}</span></div>}
-              </li>
-            );
-          })}
-        </ul>
-        <a class="small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 查看全部徽章 ↗' : 'All badges on Credly ↗'}</a>
-      </div>
+      <dl class="scope">
+        {profile.focus.map((f) => (
+          <div><dt>{f.title[lang]}</dt><dd>{f.tools.join(' · ')}</dd></div>
+        ))}
+      </dl>
     </div>
   </section>
 
@@ -219,7 +203,10 @@ const metrics = [
   .proj h3 a { color: var(--text); }
   .pipe { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .7rem .9rem; font-size: .8rem; color: var(--text); line-height: 1.7; margin: 1.2rem 0; }
   .pipe .st { white-space: nowrap; }
-  .proof { color: var(--text); font-weight: 500; }
+  .pst { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; margin: 1.2rem 0 .2rem; }
+  .pst div { display: flex; flex-direction: column; }
+  .pst dt { font-weight: 600; color: var(--text); font-size: 1.35rem; line-height: 1.2; }
+  .pst dd { margin: 0; color: var(--muted); font-size: .85rem; }
   .more { font-weight: 600; }
   .pvis { min-width: 0; overflow: hidden; }
   .pimg { display: block; }
@@ -229,21 +216,12 @@ const metrics = [
   .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
   .cap a { font-family: var(--font); font-size: .88rem; font-weight: 600; }
 
-  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: start; }
-  .scope { width: 100%; border-collapse: collapse; margin-top: .4rem; }
-  .scope th, .scope td { text-align: left; padding: .8rem 0; border-top: 1px solid var(--border); vertical-align: top; }
-  .scope tr:last-child th, .scope tr:last-child td { border-bottom: 1px solid var(--border); }
-  .scope th { font-weight: 600; color: var(--text); width: 9.5rem; padding-right: 1rem; }
-  .scope td { font-size: .84rem; color: var(--body); }
-  .certs { list-style: none; margin: .4rem 0 1rem; padding: 0; }
-  .certs li { border-top: 1px solid var(--border); }
-  .certs li:last-child { border-bottom: 1px solid var(--border); }
-  .certs a, .certs div { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; color: var(--text); }
-  .certs a:hover { text-decoration: none; }
-  .certs a:hover .cn { text-decoration: underline; text-underline-offset: 3px; }
-  .cn { font-weight: 500; }
-  .cd { color: var(--muted); font-size: .8rem; white-space: nowrap; }
-  .certs a .cd { color: var(--accent); }
+  .skh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.5rem; }
+  .skh h2 { margin: 0; }
+  .scope { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; margin: 1.4rem 0 0; }
+  .scope div { border-top: 1px solid var(--border); padding: .9rem 0 0; }
+  .scope dt { font-weight: 600; color: var(--text); margin-bottom: .35rem; }
+  .scope dd { margin: 0; font-size: .86rem; color: var(--body); line-height: 1.6; }
   .small { font-size: .82rem; }
 
   .nhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
@@ -284,7 +262,7 @@ const metrics = [
     .hbadges { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 
-    .two { grid-template-columns: 1fr; gap: 3rem; }
+    .scope { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; }
   }
   @media (max-width: 767px) {
     .hero { padding: 2rem 0 2rem; }
@@ -296,7 +274,6 @@ const metrics = [
     .zoom :global(.war.cmp .donut) { flex-direction: column; }
     .zoom :global(.rng) { display: none; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
-    .scope th { width: 7rem; }
   }
   /* 6 張徽章在 375px 一列放得下 */
   @media (max-width: 479px) {

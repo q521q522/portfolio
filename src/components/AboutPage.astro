@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import CertBadges from './CertBadges.astro';
-import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 import { ui, url, asset, type Lang } from '../i18n';
 
@@ -55,7 +54,7 @@ const lv = (i: string) => levels[i] ?? 'used';
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section alt" id="skills">
     <div class="container">
       <div class="skh">
         <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
@@ -82,7 +81,6 @@ const lv = (i: string) => levels[i] ?? 'used';
       <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
 
       <div class="card edu">
-        <span class="icon-badge lg"><Icon name="graduation" size={26} /></span>
         <div>
           <h3>{profile.education.school[lang]}</h3>
           <p>{profile.education.degree[lang]} · {profile.education.period}</p>
@@ -90,7 +88,6 @@ const lv = (i: string) => levels[i] ?? 'used';
       </div>
 
       <div class="card more">
-        <span class="icon-badge lg"><Icon name="user" size={26} /></span>
         <div>
           <h3>{zh ? '完整經歷與履歷' : 'Work history and résumé'}</h3>
           <p>{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>

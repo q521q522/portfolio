@@ -14,7 +14,7 @@ const { lang, items, label } = Astro.props;
   <div class="tl" role="tablist" aria-label={label}>
     {items.map((d, i) => (
       <button type="button" role="tab" id={`dtab-${d.v}`} aria-controls={`dash-${d.v}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-        <span class="tn">0{i + 1}</span>{d.short}
+        {d.short}
       </button>
     ))}
   </div>

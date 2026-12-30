@@ -70,12 +70,6 @@ const tips: Tip[] = zh
       { t: 'Customisation scripts unreliable? Use VMware Tools', s: 'Scripts attached to Linux customisation ran only some of the time, with nothing logged when they failed.', f: 'Wait for VMware Tools after boot, then run the set-up with `vmware_vm_shell`, logging every step on the VM. It works every time and is easier to trace.' },
     ];
 
-const results = [
-  { icon: 'zap', v: '80%+', l: zh ? '交付與異動作業時間縮短' : 'less time per request' },
-  { icon: 'file', v: '100+', l: zh ? '張申請單由平台自動完成' : 'requests completed automatically' },
-  { icon: 'clock', v: zh ? '秒級' : 'Seconds', l: zh ? '快照／電源操作執行時間' : 'per snapshot / power run' },
-  { icon: 'branch', v: '100+', l: zh ? '次腳本版控提交' : 'commits to the script repo' },
-] as const;
 // 申請單狀態：表格與狀態圖共用（c：顏色語意）
 const stRows: { st: { n: string; c: string }[]; d: string; auto?: boolean }[] = [
   { st: [{ n: 'OPEN', c: '' }], d: zh ? '送出申請單' : 'Request submitted' },
@@ -244,16 +238,15 @@ const toc = [
       <h2>{zh ? '一個入口腳本，Playbook 不綁任何主機' : 'One entry script, playbooks that hold no hosts'}</h2>
       <p class="muted narrow">
         {zh
-          ? 'Jenkins 把申請單欄位交給平台對應的入口腳本，入口腳本選好環境與 Playbook、產生這次的 inventory，再交給 Ansible 執行。VMware 端用 community.vmware 模組直接呼叫 vCenter；Hyper-V 端由 Ansible 透過 WinRM 連到 SCVMM，以 PowerShell 處理檢查點與電源，多台逐一執行，任何一台失敗就中止並回報。'
-          : 'Jenkins hands the ticket fields to the entry script for that platform. The script picks the environment and playbook, generates this run\'s inventory and hands over to Ansible. On VMware the community.vmware modules talk to vCenter directly; on Hyper-V, Ansible connects to SCVMM over WinRM and uses PowerShell for checkpoints and power state, one VM at a time, stopping with a report if any VM fails.'}
+          ? 'VMware 端用 community.vmware 模組直接呼叫 vCenter；Hyper-V 端由 Ansible 透過 WinRM 連到 SCVMM，以 PowerShell 處理檢查點與電源。多台逐一執行，任何一台失敗就中止並回報。'
+          : 'On VMware the community.vmware modules talk to vCenter directly; on Hyper-V, Ansible connects to SCVMM over WinRM and uses PowerShell for checkpoints and power state. VMs run one at a time, stopping with a report if any VM fails.'}
       </p>
       <div class="exec-flow" style="margin-top:1.5rem">
         <Pipeline size="md" text={zh ? 'Jenkins 參數 → 入口腳本（選環境與操作） → 產生 inventory → Ansible Playbook → vCenter · SCVMM → 結果回寫 Jira' : 'Jenkins parameters → entry script (environment + action) → generated inventory → Ansible playbook → vCenter · SCVMM → result back to Jira'} />
       </div>
       <div class="grid grid-4" style="margin-top:1.5rem">
-        {design.map((g, i) => (
+        {design.map((g) => (
           <div class="card dz">
-            <span class="step">0{i + 1}</span>
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -331,16 +324,8 @@ const toc = [
   <section class="section alt" id="results">
     <div class="container">
       <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
-      <h2>{zh ? '成果' : 'Impact'}</h2>
-      <div class="grid grid-4" style="margin-top:1.5rem">
-        {results.map((r) => (
-          <div class="card res">
-            <div class="metric-value">{r.v}</div>
-            <div class="metric-label">{r.l}</div>
-          </div>
-        ))}
-      </div>
-
+      <h2>{zh ? '導入前後' : 'Before and after'}</h2>
+      <div class="rgrid">
       <div class="card bars">
         <div class="bar-row">
           <span class="bl">{zh ? '導入前' : 'Before'}</span>
@@ -348,8 +333,13 @@ const toc = [
         </div>
         <div class="bar-row">
           <span class="bl">{zh ? '導入後' : 'After'}</span>
-          <span class="track"><span class="fill auto" style="width:10%"></span><span class="save">{zh ? '節省 80% 以上時間' : '80%+ time saved'}</span></span>
+          <span class="track"><span class="fill auto" style="width:20%"></span><span class="save">{zh ? '節省 80% 以上時間' : '80%+ time saved'}</span></span>
         </div>
+      </div>
+      <div class="card res">
+        <div class="metric-value">100+</div>
+        <div class="metric-label">{zh ? '次腳本版控提交' : 'commits to the script repo'}</div>
+      </div>
       </div>
 
       <p class="note">{zh ? '※ 本頁架構圖與畫面皆為重新繪製的示意圖，數字以概數呈現。' : '※ All diagrams and screens on this page are redrawn illustrations; figures are rounded.'}</p>
@@ -470,8 +460,7 @@ const toc = [
   .sf code, .tcode { font-family: var(--mono); font-size: max(.82em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: .05rem .35rem; border-radius: 6px; }
   .tcode { display: block; margin-top: .8rem; padding: .45rem .6rem; font-size: .78rem; overflow-wrap: anywhere; }
   @media (max-width: 760px) { .tsteps { grid-template-columns: 1fr; } }
-  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
-  .dz h3 { margin: .6rem 0 .4rem; font-size: 1.05rem; }
+  .dz h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
   .dz p { margin: 0; font-size: .92rem; }
   .snips { margin-top: 1.2rem; }
   .snips .note { margin-top: .8rem; }
@@ -480,7 +469,10 @@ const toc = [
 
   .res .metric-value { font-size: 2rem; }
 
-  .bars { margin-top: 1.2rem; display: grid; gap: .8rem; }
+  .rgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
+  .rgrid .res { display: flex; flex-direction: column; justify-content: center; }
+  @media (max-width: 760px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
+  .bars { display: grid; gap: .8rem; align-content: center; }
   .bar-row { display: grid; grid-template-columns: 90px 1fr; gap: 1rem; align-items: center; }
   .bl { font-weight: 600; color: var(--muted); font-size: .9rem; }
   .track { position: relative; display: flex; align-items: center; height: 30px; background: var(--surface-2); border-radius: 8px; overflow: hidden; }

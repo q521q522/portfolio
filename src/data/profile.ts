@@ -136,7 +136,7 @@ export const profile = {
         zh: '從申請、核准到執行都留下紀錄；帳密集中管理、不寫死在腳本裡。',
         en: 'Request, approval and execution are all on record; credentials are managed centrally, never hard-coded in scripts.',
       },
-      link: { href: '/projects/vm-self-service#workflow', zh: '專案：VM 自助服務的申請單流程', en: 'Project: the VM self-service ticket workflow' },
+      link: { href: '/projects/vm-self-service#workflow', zh: '專案：VM 申請單流程', en: 'Project: the VM ticket workflow' },
     },
   ],
 

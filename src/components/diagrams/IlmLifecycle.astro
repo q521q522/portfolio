@@ -1,6 +1,5 @@
 ---
 // 資料生命週期：Index Template 自動套用 → Hot 寫入 → Rollover → 到期刪除
-import Icon from '../Icon.astro';
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang }
 const zh = Astro.props.lang === 'zh';
@@ -15,7 +14,6 @@ const steps = [
 <ol class="ilm">
   {steps.map((s, i) => (
     <li>
-      <span class="ic"><Icon name={s.icon} size={20} /></span>
       <span class="n">0{i + 1}</span>
       <strong>{s.t}</strong>
       <span class="s">{s.s}</span>
@@ -30,9 +28,9 @@ const steps = [
     content: ''; position: absolute; top: 50%; right: -1rem; width: 1rem; border-top: 2px solid var(--log); opacity: .7;
   }
   .ilm li:last-child { border-style: dashed; }
-  .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--log-soft); color: var(--log); }
-  .n { position: absolute; top: 1rem; right: 1.1rem; font-weight: 800; color: var(--border); font-size: 1.4rem; }
-  strong { margin-top: .4rem; }
+  /* 步驟編號：全站有順序的步驟都用同一種小字 mono（同 VmBuildFlow） */
+  .n { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+  strong { margin-top: .2rem; }
   .s { color: var(--muted); font-size: .86rem; }
   @media (max-width: 860px) {
     .ilm { grid-template-columns: 1fr 1fr; }
