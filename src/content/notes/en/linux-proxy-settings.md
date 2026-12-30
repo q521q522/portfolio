@@ -65,7 +65,7 @@ The list gets long, so keep it for temporary use.
 | pip | `pip config set global.proxy http://proxy.example.com:3128` |
 | systemd services | They never read your shell settings; add `Environment=` with `systemctl edit <service>` |
 
-The Docker daemon is a classic systemd case; see [Docker in an offline environment](/portfolio/en/notes/docker-behind-proxy-private-ca/).
+The Docker daemon is a classic systemd case; see [Docker in an offline environment](/en/notes/docker-behind-proxy-private-ca/).
 
 ### sudo drops environment variables
 

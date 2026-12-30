@@ -15,7 +15,7 @@ git push → GitLab webhook → Jenkins (/project/<job>) → read Jenkinsfile �
 
 ## 1. Jenkins: install the GitLab plugin
 
-Under **Manage Jenkins → Plugins**, install **GitLab** (dependencies come with it). Offline, see [Managing Jenkins plugins offline](/portfolio/en/notes/jenkins-offline-plugins/).
+Under **Manage Jenkins → Plugins**, install **GitLab** (dependencies come with it). Offline, see [Managing Jenkins plugins offline](/en/notes/jenkins-offline-plugins/).
 
 ## 2. Jenkins: create the pipeline job
 

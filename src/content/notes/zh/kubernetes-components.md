@@ -9,7 +9,7 @@ tags: [Kubernetes, Architecture, kubelet, etcd]
 
 排錯時最常問的問題是「這個設定在哪裡改？」。先把元件和檔案位置對起來，後面不管是除錯還是做 CIS 檢核都會快很多。
 
-![Kubernetes 元件與設定檔](/portfolio/images/notes/k8s-components.svg)
+![Kubernetes 元件與設定檔](/images/notes/k8s-components.svg)
 
 ## Control Plane
 

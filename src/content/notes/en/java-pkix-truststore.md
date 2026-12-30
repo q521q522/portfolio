@@ -97,7 +97,7 @@ The certificate was issued to `jenkins.example.com`, but the connection uses an 
 
 - **Always connect with the FQDN on the certificate**, for example `-url https://jenkins.example.com:8443/`.
 - Until DNS is in place, add a line to `/etc/hosts`.
-- If you must connect by IP, reissue the certificate with the IP in the SAN (`IP:192.0.2.10`); see [Enabling HTTPS on Jenkins](/portfolio/en/notes/jenkins-https-keystore/).
+- If you must connect by IP, reissue the certificate with the IP in the SAN (`IP:192.0.2.10`); see [Enabling HTTPS on Jenkins](/en/notes/jenkins-https-keystore/).
 
 ## 5. Verify
 

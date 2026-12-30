@@ -76,7 +76,7 @@ openssl s_client -connect jenkins.example.com:8443 -servername jenkins.example.c
 ```
 
 - 到 **Manage Jenkins → System → Jenkins URL** 改成 `https://jenkins.example.com:8443/`，不然通知信與 Webhook 裡的連結還是舊網址。
-- 其他會呼叫 Jenkins 的系統（Jira、agent、GitLab）都要信任這張憑證，見〈[PKIX path building failed](/portfolio/notes/java-pkix-truststore/)〉。
+- 其他會呼叫 Jenkins 的系統（Jira、agent、GitLab）都要信任這張憑證，見〈[PKIX path building failed](/notes/java-pkix-truststore/)〉。
 
 ## 回退
 

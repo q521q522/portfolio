@@ -74,7 +74,7 @@ java -XshowSettings:properties -version 2>&1 | grep java.home
 ls /usr/lib/jvm/
 ```
 
-需要 `JAVA_HOME` 時，用上面找到的路徑寫進 `/etc/profile.d/java.sh`。換 Java 版本後，記得之前匯入的憑證要重新處理，見〈[PKIX path building failed](/portfolio/notes/java-pkix-truststore/)〉。
+需要 `JAVA_HOME` 時，用上面找到的路徑寫進 `/etc/profile.d/java.sh`。換 Java 版本後，記得之前匯入的憑證要重新處理，見〈[PKIX path building failed](/notes/java-pkix-truststore/)〉。
 
 ## 磁碟
 
@@ -84,7 +84,7 @@ du -xh --max-depth=1 /opt | sort -rh | head -20   # 找出最大的子目錄
 du -sh /opt/* | sort -rh                     # 目錄與檔案都列
 ```
 
-擴充磁碟見〈[LVM 擴充磁碟](/portfolio/notes/linux-lvm-extend-disk/)〉。
+擴充磁碟見〈[LVM 擴充磁碟](/notes/linux-lvm-extend-disk/)〉。
 
 ### 掛載 NFS
 

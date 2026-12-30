@@ -9,7 +9,7 @@ tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 
 這個系列整理在離線環境建置、重建 vSphere with Tanzu 的技術筆記。動手之前，先把幾個元件的關係弄清楚，後面遇到錯誤時才知道該往哪裡查。
 
-![vSphere with Tanzu 架構總覽](/portfolio/images/notes/tanzu-overview.svg)
+![vSphere with Tanzu 架構總覽](/images/notes/tanzu-overview.svg)
 
 ## 四個主角
 

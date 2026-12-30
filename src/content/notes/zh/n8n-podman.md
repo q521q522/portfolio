@@ -93,7 +93,7 @@ location /n8n/ {
 }
 ```
 
-`proxy_pass` 結尾的 `/` 會把 `/n8n/` 前綴去掉再轉給 n8n，斜線的規則見〈[Nginx 反向代理 Grafana 子路徑](/portfolio/notes/nginx-reverse-proxy-grafana/)〉。不同版本對子路徑的處理可能不同，部署後用瀏覽器的開發者工具確認 JS、CSS 都有正確載入。
+`proxy_pass` 結尾的 `/` 會把 `/n8n/` 前綴去掉再轉給 n8n，斜線的規則見〈[Nginx 反向代理 Grafana 子路徑](/notes/nginx-reverse-proxy-grafana/)〉。不同版本對子路徑的處理可能不同，部署後用瀏覽器的開發者工具確認 JS、CSS 都有正確載入。
 
 ## 交給 systemd：Quadlet
 

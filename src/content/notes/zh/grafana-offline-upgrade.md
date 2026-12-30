@@ -108,4 +108,4 @@ cert_file = /opt/grafana/certs/grafana.crt
 cert_key = /opt/grafana/certs/grafana.key
 ```
 
-Grafana 不是用 root 執行時，沒有權限綁定 1024 以下的埠，要另外給權限，例如在 systemd unit 加上 `AmbientCapabilities=CAP_NET_BIND_SERVICE`。更常見的做法是前面放一台 Nginx，見〈[Nginx 反向代理 Grafana 子路徑](/portfolio/notes/nginx-reverse-proxy-grafana/)〉。
+Grafana 不是用 root 執行時，沒有權限綁定 1024 以下的埠，要另外給權限，例如在 systemd unit 加上 `AmbientCapabilities=CAP_NET_BIND_SERVICE`。更常見的做法是前面放一台 Nginx，見〈[Nginx 反向代理 Grafana 子路徑](/notes/nginx-reverse-proxy-grafana/)〉。

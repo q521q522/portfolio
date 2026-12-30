@@ -11,7 +11,7 @@ Kubernetes 的網路看起來很複雜，但拆開來其實是一層一層疊上
 
 ## 第一層：單機上的容器網路
 
-![Docker bridge 網路](/portfolio/images/notes/k8s-docker-bridge.svg)
+![Docker bridge 網路](/images/notes/k8s-docker-bridge.svg)
 
 - 每個容器都有自己的網路命名空間，裡面看到的網卡是 `eth0`。
 - `eth0` 是一組 **veth pair** 的其中一端，另一端（`vethXXXX`）接在主機的 **Linux bridge** 上。可以把 veth pair 想成一條虛擬網路線。
@@ -46,7 +46,7 @@ iptables -t nat -S | grep MASQUERADE
 
 Pod 會重建，IP 也會跟著變，所以需要一個穩定的入口，這就是 Service。
 
-![Service 的三種類型](/portfolio/images/notes/k8s-service-types.svg)
+![Service 的三種類型](/images/notes/k8s-service-types.svg)
 
 | 類型 | 怎麼運作 | 從哪裡連得到 |
 |---|---|---|

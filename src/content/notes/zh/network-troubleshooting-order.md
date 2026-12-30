@@ -88,7 +88,7 @@ curl http://localhost:9100/metrics          # 測本機的 exporter
 sudo firewall-cmd --list-all
 ```
 
-設定方式見〈[限制 SSH 來源與金鑰登入](/portfolio/notes/firewalld-ssh-access/)〉。主機防火牆都開了還是不通，就要請網路同事看中間的設備。
+設定方式見〈[限制 SSH 來源與金鑰登入](/notes/firewalld-ssh-access/)〉。主機防火牆都開了還是不通，就要請網路同事看中間的設備。
 
 ## 6. 最後一招：看封包
 

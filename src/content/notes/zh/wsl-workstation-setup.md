@@ -71,7 +71,7 @@ Acquire::https::Proxy "http://proxy.example.com:3128";
 proxy=http://proxy.example.com:3128
 ```
 
-各設定檔的差異見〈[Linux 的 Proxy 設定](/portfolio/notes/linux-proxy-settings/)〉。
+各設定檔的差異見〈[Linux 的 Proxy 設定](/notes/linux-proxy-settings/)〉。
 
 ## 5. 在 /mnt/c 執行 Ansible，ansible.cfg 被忽略
 

@@ -9,7 +9,7 @@ tags: [vSphere, Tanzu, Kubernetes, NSX ALB, Harbor]
 
 This series covers building and rebuilding vSphere with Tanzu on an air-gapped network. Understanding how the pieces fit together first makes it much easier to know where to look when something breaks.
 
-![vSphere with Tanzu overview](/portfolio/images/notes/tanzu-overview.svg)
+![vSphere with Tanzu overview](/images/notes/tanzu-overview.svg)
 
 ## The four main pieces
 

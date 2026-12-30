@@ -97,7 +97,7 @@ No subject alternative names matching IP address 192.0.2.10 found
 
 - **連線一律用憑證上的 FQDN**，例如 `-url https://jenkins.example.com:8443/`。
 - DNS 還沒建好時，暫時在 `/etc/hosts` 加一行對應。
-- 一定要用 IP 連線的話，重新簽發憑證，把 IP 放進 SAN（`IP:192.0.2.10`），見〈[Jenkins 啟用 HTTPS](/portfolio/notes/jenkins-https-keystore/)〉。
+- 一定要用 IP 連線的話，重新簽發憑證，把 IP 放進 SAN（`IP:192.0.2.10`），見〈[Jenkins 啟用 HTTPS](/notes/jenkins-https-keystore/)〉。
 
 ## 5. 驗證
 

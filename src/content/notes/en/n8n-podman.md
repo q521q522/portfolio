@@ -93,7 +93,7 @@ location /n8n/ {
 }
 ```
 
-The trailing `/` in `proxy_pass` strips the `/n8n/` prefix before forwarding; the slash rules are in [Nginx in front of Grafana on a sub-path](/portfolio/en/notes/nginx-reverse-proxy-grafana/). Versions differ in how they handle sub-paths, so after deploying, use the browser developer tools to confirm the JS and CSS load.
+The trailing `/` in `proxy_pass` strips the `/n8n/` prefix before forwarding; the slash rules are in [Nginx in front of Grafana on a sub-path](/en/notes/nginx-reverse-proxy-grafana/). Versions differ in how they handle sub-paths, so after deploying, use the browser developer tools to confirm the JS and CSS load.
 
 ## Hand it to systemd: Quadlet
 

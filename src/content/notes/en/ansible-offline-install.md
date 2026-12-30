@@ -12,7 +12,7 @@ The hard part of installing Ansible offline is not the commands, it is the **dep
 ## 1. Prepare a download host
 
 - The OS and **Python version must match the offline host**, for example RHEL 9 with Python 3.12 on both. Wheels downloaded by pip are tied to the Python version and platform.
-- If the host reaches the internet through a proxy, set it first (see [Proxy settings on Linux](/portfolio/en/notes/linux-proxy-settings/)):
+- If the host reaches the internet through a proxy, set it first (see [Proxy settings on Linux](/en/notes/linux-proxy-settings/)):
 
 ```bash
 export https_proxy=http://proxy.example.com:3128

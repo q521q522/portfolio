@@ -20,7 +20,7 @@ https://ops.example.com/api/      → backend API (192.0.2.30:5000)
 /usr/local/nginx/sbin/nginx -V 2>&1 | grep -o with-http_ssl_module
 ```
 
-No output means a rebuild; see [Building Nginx offline](/portfolio/en/notes/nginx-offline-build/).
+No output means a rebuild; see [Building Nginx offline](/en/notes/nginx-offline-build/).
 
 ## 2. Nginx configuration
 
@@ -84,7 +84,7 @@ So `/api/` uses the slash form to drop the prefix, with no `rewrite` needed, and
 
 ## 4. Matching Grafana settings
 
-In `custom.ini` (see [Upgrading standalone Grafana offline](/portfolio/en/notes/grafana-offline-upgrade/)):
+In `custom.ini` (see [Upgrading standalone Grafana offline](/en/notes/grafana-offline-upgrade/)):
 
 ```ini
 [server]

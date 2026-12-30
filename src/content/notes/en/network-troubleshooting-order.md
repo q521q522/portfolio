@@ -88,7 +88,7 @@ Reading the result:
 sudo firewall-cmd --list-all
 ```
 
-For configuration, see [Restricting SSH and key-based login](/portfolio/en/notes/firewalld-ssh-access/). If the host firewalls are open and it still fails, ask the network team about the devices in between.
+For configuration, see [Restricting SSH and key-based login](/en/notes/firewalld-ssh-access/). If the host firewalls are open and it still fails, ask the network team about the devices in between.
 
 ## 6. Last resort: look at the packets
 

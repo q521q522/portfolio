@@ -74,7 +74,7 @@ java -XshowSettings:properties -version 2>&1 | grep java.home
 ls /usr/lib/jvm/
 ```
 
-If you need `JAVA_HOME`, write the path above into `/etc/profile.d/java.sh`. After switching Java, certificates you imported earlier need attention again; see [PKIX path building failed](/portfolio/en/notes/java-pkix-truststore/).
+If you need `JAVA_HOME`, write the path above into `/etc/profile.d/java.sh`. After switching Java, certificates you imported earlier need attention again; see [PKIX path building failed](/en/notes/java-pkix-truststore/).
 
 ## Disks
 
@@ -84,7 +84,7 @@ du -xh --max-depth=1 /opt | sort -rh | head -20   # largest subfolders
 du -sh /opt/* | sort -rh                     # folders and files
 ```
 
-To grow a disk, see [Extending a disk with LVM](/portfolio/en/notes/linux-lvm-extend-disk/).
+To grow a disk, see [Extending a disk with LVM](/en/notes/linux-lvm-extend-disk/).
 
 ### Mounting NFS
 

@@ -43,7 +43,7 @@ sudo chown -R grafana:grafana /var/lib/grafana/plugins
 sudo systemctl restart grafana
 ```
 
-Keep the plugin folder in line with `[paths] plugins` in the configuration (ideally in `custom.ini`; see [Upgrading standalone Grafana offline](/portfolio/en/notes/grafana-offline-upgrade/)), so plugins are not swapped out with the program folder during an upgrade.
+Keep the plugin folder in line with `[paths] plugins` in the configuration (ideally in `custom.ini`; see [Upgrading standalone Grafana offline](/en/notes/grafana-offline-upgrade/)), so plugins are not swapped out with the program folder during an upgrade.
 
 ## 3. Private or unsigned plugins
 
