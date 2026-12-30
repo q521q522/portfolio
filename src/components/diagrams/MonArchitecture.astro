@@ -45,7 +45,7 @@ const marks = [
   { n: '2', x: 456, y: 56, href: sec.routing, t: zh ? '日誌分流' : 'Log routing' },
   { n: '1', x: 16, y: 36, href: sec.coverage, t: zh ? '收集範圍' : 'Coverage' },
   { n: '3', x: 626, y: 56, href: sec.lifecycle, t: zh ? '資料生命週期' : 'Data lifecycle' },
-  { n: '4', x: 796, y: 236, href: sec.dashboards, t: zh ? '儀表板' : 'Dashboards' },
+  // Grafana 不編號：儀表板段落放在頁面最前面，節點本身仍可點到該段
 ];
 // 疊層卡片：後面兩層表示叢集
 const stack = (x: number, y: number, w: number, h: number) => [
@@ -181,7 +181,7 @@ const pipes = [
   <i class="ar both">↓</i>
   <div class="gwrap">
     <span class="pin">{T.ad} → </span>
-    <a class="mb g" href={sec.dashboards}><span class="mn"><SecNum n="4" /></span><b>Grafana</b><span>{T.grafS}</span></a>
+    <a class="mb g" href={sec.dashboards}><b>Grafana</b><span>{T.grafS}</span></a>
     <span class="pin">→ {T.mail} · {T.im}</span>
   </div>
 </div>
