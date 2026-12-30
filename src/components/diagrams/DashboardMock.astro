@@ -5,7 +5,7 @@ import StepMark from '../page/StepMark.astro';
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang; variant: 'war' | 'branch' | 'service' | 'host'; tips?: boolean; compact?: boolean; marks?: boolean }
 // tips：滑鼠移到燈號或地圖點位時顯示詳細資訊（首頁縮圖不啟用）
-// compact：首頁局部圖，只畫健康摘要與伺服器群組（手機上首頁再隱藏分類欄）
+// compact：首頁局部圖。一列 KPI、有異常的網路群組 A 燈號、服務端點延遲走勢與一筆異常事件（手機上首頁再隱藏端點欄）
 const { lang, variant, tips = true, compact = false, marks = false } = Astro.props;
 // 說明標記（外框 A／B／C）：對應說明欄的看什麼／異常時／滑鼠移上去
 const mkn = (n: number) => (marks ? n : 0);
@@ -202,8 +202,52 @@ const units = [
     {tips && <span class="live">{zh ? '可互動' : 'Interactive'}</span>}
   </div>
 
-  {variant === 'war' && (
-    <div class:list={['body war', { cmp: compact }]}>
+  {variant === 'war' && compact && (
+    <div class="body war cmp">
+      <div class="kpis">
+        <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
+        <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b>1</b></div>
+      </div>
+      <div class="cgrid">
+        {[cats[1]].map((c) => (
+          <div class="panel cp2">
+            <span class="ct">{c.n}<em class="cdn">Down {c.down}</em></span>
+            <div class="subs">
+              {c.subs.map((s) => (
+                <div class="sb">
+                  <span class="sn">{s.n}</span>
+                  <span class="shl">Health <em class:list={{ lo: s.r }}>{s.r ? '98%' : '100%'}</em></span>
+                  <div class="hc">{Array.from({ length: s.c }, (_, k) => {
+                    const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
+                    return <i class={red ? 'r' : warn ? 'w' : ''}></i>;
+                  })}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div class="panel cp2 cep">
+          <span class="ct">{zh ? '外部服務端點' : 'External endpoints'}<em class="cup">Up 10+</em></span>
+          <div class="eps">
+            {endpoints.slice(0, 4).map((e) => (
+              <div class="ep">
+                <span class="en">{e.n}</span>
+                <span class="es">{e.sp.map((v) => <i style={`height:${v * 100}%`}></i>)}</span>
+                <span class="el">{e.lat} ms</span>
+                <span class="ev2">Value <b>Up</b></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="panel feed one">
+        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
+      </div>
+    </div>
+  )}
+
+  {variant === 'war' && !compact && (
+    <div class="body war">
       <div class="wcol ov">
         <div class="kpis">
           <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
@@ -228,7 +272,7 @@ const units = [
           </div>
         </div>
       </div>
-      {(compact ? [] : [[cats[0]], [cats[1], cats[2]]]).map((grp, gi) => (
+      {[[cats[0]], [cats[1], cats[2]]].map((grp, gi) => (
         <div class="wcol">
           {grp.map((c, ci) => (<>
             <div class:list={['chd', { xb: ci > 0 }]}>
@@ -251,7 +295,7 @@ const units = [
           </>))}
         </div>
       ))}
-          {!compact && <div class="wcol">
+          <div class="wcol">
               <div class="chd">
                 <span class="ct">{zh ? '外部服務端點' : 'External endpoints'}</span>
                 <div class="ck4"><span>Healthy <b>100%</b></span><span>Total <b>10+</b></span><span>Up <b>10+</b></span><span>Down <b>0</b></span></div>
@@ -266,11 +310,8 @@ const units = [
                   </div>
                 ))}
               </div>
-            </div>}
-      {compact && <div class="panel feed one">
-        <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應' : 'Ping timeout, device not responding'}</span></div>
-      </div>}
-      {!compact && <div class="panel feed mkh">
+            </div>
+      <div class="panel feed mkh">
         {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應，已發送告警' : 'Ping timeout, device not responding, alert sent'}</span><span class="val">{zh ? '遺失 100%' : 'Loss 100%'}</span><span class="st e1">{evSt[1]}</span><span class="nt">Email · {zh ? '即時通訊' : 'Chat'}</span></div>
         <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
@@ -280,7 +321,7 @@ const units = [
             )))}
           </div>
         </div>
-      </div>}
+      </div>
     </div>
   )}
 
@@ -545,15 +586,22 @@ const units = [
   .hc i.w { background: var(--warn); }
   .shl em.lo { color: var(--warn); background: rgba(251, 191, 36, .16); }
   .war { grid-template-columns: minmax(0, .95fr) repeat(3, minmax(0, 1fr)); }
-  /* 首頁縮圖：只留重點（設備總數圓環、Down 告警卡與一筆異常事件） */
-  .war.cmp { grid-template-columns: minmax(0, 1fr); }
-  .war.cmp .ov { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: .55rem; }
-  .war.cmp .kpis { grid-template-columns: 1fr 1fr; align-content: center; gap: .7rem .6rem; padding: .9rem; }
-  .war.cmp .kpis b { font-size: 1.35rem; }
-  .war.cmp .kpis .dn { padding: .5rem .6rem; }
-  .war.cmp .kpis .dn b { font-size: 1.8rem; }
-  .war.cmp .donut { flex-direction: row; align-items: center; }
-  .war.cmp .dlg { flex: none; }
+  /* 首頁縮圖：一列 KPI，下方左右兩塊（網路群組 A 燈號、端點延遲），最後一筆異常事件 */
+  .war.cmp { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .war.cmp .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; padding: .55rem .7rem; }
+  .war.cmp .kpis b { font-size: 1.05rem; }
+  .war.cmp .kpis .dn { padding: .1rem .5rem; margin: -.15rem 0; }
+  .war.cmp .ev2 { display: none; }
+  .war.cmp .ep { padding: .35rem .4rem; }
+  .war.cmp .feed.one { padding: .45rem .65rem; }
+  .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+  .cp2 { padding: .5rem; }
+  .cp2 .ct { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+  .cp2 .ct em { font-style: normal; font-size: 9.5px; font-weight: 700; border-radius: 3px; padding: 0 .3rem; }
+  .cdn { background: var(--danger); color: #fff; }
+  .cup { color: #4ade80; border: 1px solid #1f6f43; }
+  .war.cmp .subs, .war.cmp .eps { grid-template-columns: 1fr 1fr; padding: 0; }
+  .war.cmp .hc i { width: 6px; height: 6px; }
   .war.cmp .feed.one .ev { grid-template-columns: auto auto minmax(0, 1fr); gap: .3rem .9rem; }
   .war.cmp .feed.one .du, .war.cmp .feed.one .tag { display: none; }
   .war.cmp .feed.one .msg { white-space: normal; }
