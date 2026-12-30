@@ -116,6 +116,12 @@ p { margin: 0 0 1em; }
 
 /* 錨點跳轉：避開黏性頁首與目錄列 */
 .section[id], [id].anchor { scroll-margin-top: calc(var(--hdr, 64px) + var(--toc-h, 0px) + 12px); }
+/* 手機的專案頁：往下捲時收起頁首，只留段落目錄（PageToc 的 script 切換 html.hdr-hide）。只用 transform，不影響版面 */
+@media (max-width: 639px) {
+  .site-header, .ptoc { transition: transform .22s ease; }
+  html.hdr-hide .site-header, html.hdr-hide .ptoc { transform: translateY(calc(-1 * var(--hdr, 64px))); }
+  html.hdr-hide .section[id], html.hdr-hide [id].anchor { scroll-margin-top: calc(var(--toc-h, 0px) + 12px); }
+}
 
 .mono { font-family: var(--mono); }
 .lead { font-size: 1.08rem; color: var(--body); max-width: 44rem; }

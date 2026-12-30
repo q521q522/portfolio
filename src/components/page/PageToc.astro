@@ -45,6 +45,29 @@ import SecNum from './SecNum.astro';
   setH();
   addEventListener('resize', setH);
 
+  // 手機（<640px）：往下捲收起頁首、往上捲再出現；目錄列跟著上移補位（CSS 在 global.css 的 html.hdr-hide）
+  if (bar) {
+    const mq = matchMedia('(max-width: 639px)');
+    const root = document.documentElement;
+    let lastY = scrollY;
+    const hide = (v: boolean) => root.classList.toggle('hdr-hide', v);
+    addEventListener('scroll', () => {
+      const y = scrollY, dy = y - lastY;
+      if (!mq.matches || y < (header?.offsetHeight ?? 64)) { hide(false); lastY = y; return; }
+      if (Math.abs(dy) < 8) return;
+      hide(dy > 0);
+      lastY = y;
+    }, { passive: true });
+    mq.addEventListener('change', () => { if (!mq.matches) hide(false); });
+    // 頁內錨點：先決定捲完後頁首在不在，scroll-margin 才會算對（往下跳＝收起、往上跳＝出現）
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || !mq.matches) return;
+      const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (t) hide(t.getBoundingClientRect().top > 0 && a.hash !== '#top');
+    }, true);
+  }
+
   if (bar) {
     const links = [...bar.querySelectorAll<HTMLAnchorElement>('a[data-sec]')];
     const secs = links.map((a) => document.getElementById(a.dataset.sec!)).filter(Boolean) as HTMLElement[];
@@ -65,7 +88,7 @@ import SecNum from './SecNum.astro';
     };
     // 目前段落：頂端已經過「頁首＋目錄列」下緣的最後一個段落
     const pick = () => {
-      const line = (header?.offsetHeight ?? 64) + bar.offsetHeight + 24;
+      const line = bar.getBoundingClientRect().bottom + 24;
       let id = '';
       for (const s of secs) if (s.getBoundingClientRect().top <= line) id = s.id;
       mark(id);
