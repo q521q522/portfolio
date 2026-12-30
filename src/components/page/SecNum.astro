@@ -3,4 +3,4 @@
 interface Props { n: string | number; size?: 'sm' | 'md' | 'lg' }
 const { n, size = 'md' } = Astro.props;
 ---
-<span class:list={['num', 'solid', size !== 'md' && size]} aria-hidden="true">{n}</span>
+<span class:list={['nbadge', 'solid', size !== 'md' && size]} aria-hidden="true">{n}</span>
