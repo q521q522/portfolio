@@ -76,7 +76,7 @@ openssl s_client -connect jenkins.example.com:8443 -servername jenkins.example.c
 ```
 
 - Set **Manage Jenkins → System → Jenkins URL** to `https://jenkins.example.com:8443/`, or links in emails and webhooks keep the old address.
-- Every system that calls Jenkins (Jira, agents, GitLab) must trust the certificate; see [PKIX path building failed](/portfolio/en/notes/java-pkix-truststore/).
+- Every system that calls Jenkins (Jira, agents, GitLab) must trust the certificate; see [PKIX path building failed](/en/notes/java-pkix-truststore/).
 
 ## Rollback
 

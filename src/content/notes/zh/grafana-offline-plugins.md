@@ -43,7 +43,7 @@ sudo chown -R grafana:grafana /var/lib/grafana/plugins
 sudo systemctl restart grafana
 ```
 
-Plugin 目錄要和設定檔的 `[paths] plugins` 一致（建議寫在 `custom.ini`，見〈[Grafana 離線升級](/portfolio/notes/grafana-offline-upgrade/)〉），升級 Grafana 時 Plugin 才不會跟著程式目錄被換掉。
+Plugin 目錄要和設定檔的 `[paths] plugins` 一致（建議寫在 `custom.ini`，見〈[Grafana 離線升級](/notes/grafana-offline-upgrade/)〉），升級 Grafana 時 Plugin 才不會跟著程式目錄被換掉。
 
 ## 3. 私有或未簽章的 Plugin
 

@@ -15,7 +15,7 @@ When the repository's Nginx is too old or lacks a module, building from source i
 sudo dnf install -y gcc make pcre2-devel zlib-devel openssl-devel
 ```
 
-Without an internal repository, download the rpms outside with `dnf download --resolve` and bring them in; see the [Linux operations cheat sheet](/portfolio/en/notes/linux-cheatsheet/).
+Without an internal repository, download the rpms outside with `dnf download --resolve` and bring them in; see the [Linux operations cheat sheet](/en/notes/linux-cheatsheet/).
 
 ## 2. Build and install
 

@@ -1,7 +1,7 @@
 # Portfolio
 
 個人作品集網站（中英雙語），以 [Astro](https://astro.build) 建置，推送到 `main` 後由 GitHub Actions 自動部署到 GitHub Pages：
-<https://q521q522.github.io/portfolio/>
+<https://portfolio.yusian.dev/>
 
 ## 結構
 
@@ -20,7 +20,7 @@ podman run --rm -it -v "$PWD:/app:Z" -w /app -p 4321:4321 docker.io/library/node
   sh -c "npm ci && npx astro dev --host 0.0.0.0"
 ```
 
-開啟 <http://localhost:4321/portfolio/>
+開啟 <http://localhost:4321/>
 
 ## 推送前的敏感資訊檢查
 

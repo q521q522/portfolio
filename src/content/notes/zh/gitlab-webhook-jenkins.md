@@ -15,7 +15,7 @@ git push → GitLab Webhook → Jenkins（/project/<job>）→ 讀取 Jenkinsfil
 
 ## 1. Jenkins：安裝 GitLab Plugin
 
-在 **Manage Jenkins → Plugins** 安裝 **GitLab**（會一併帶入依賴）。離線環境請參考〈[Jenkins 離線環境的 Plugin 管理](/portfolio/notes/jenkins-offline-plugins/)〉。
+在 **Manage Jenkins → Plugins** 安裝 **GitLab**（會一併帶入依賴）。離線環境請參考〈[Jenkins 離線環境的 Plugin 管理](/notes/jenkins-offline-plugins/)〉。
 
 ## 2. Jenkins：建立 Pipeline 專案
 

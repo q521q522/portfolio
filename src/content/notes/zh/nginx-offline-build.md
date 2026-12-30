@@ -15,7 +15,7 @@ tags: [Nginx, Linux, Offline, systemd]
 sudo dnf install -y gcc make pcre2-devel zlib-devel openssl-devel
 ```
 
-沒有內部套件庫時，可以在外面用 `dnf download --resolve` 下載 rpm 再帶進來，見〈[Linux 維運常用指令小抄](/portfolio/notes/linux-cheatsheet/)〉。
+沒有內部套件庫時，可以在外面用 `dnf download --resolve` 下載 rpm 再帶進來，見〈[Linux 維運常用指令小抄](/notes/linux-cheatsheet/)〉。
 
 ## 2. 編譯與安裝
 

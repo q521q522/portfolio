@@ -108,4 +108,4 @@ cert_file = /opt/grafana/certs/grafana.crt
 cert_key = /opt/grafana/certs/grafana.key
 ```
 
-When Grafana does not run as root, it cannot bind ports below 1024 without help, for example `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the systemd unit. A more common setup puts Nginx in front; see [Nginx in front of Grafana on a sub-path](/portfolio/en/notes/nginx-reverse-proxy-grafana/).
+When Grafana does not run as root, it cannot bind ports below 1024 without help, for example `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the systemd unit. A more common setup puts Nginx in front; see [Nginx in front of Grafana on a sub-path](/en/notes/nginx-reverse-proxy-grafana/).

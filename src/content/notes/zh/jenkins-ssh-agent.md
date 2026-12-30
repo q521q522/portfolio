@@ -11,7 +11,7 @@ tags: [Jenkins, SSH, Pipeline, Credentials]
 
 ## 1. 安裝 Plugin
 
-安裝 **SSH Agent**（會帶入依賴）。離線環境見〈[Jenkins 離線環境的 Plugin 管理](/portfolio/notes/jenkins-offline-plugins/)〉。
+安裝 **SSH Agent**（會帶入依賴）。離線環境見〈[Jenkins 離線環境的 Plugin 管理](/notes/jenkins-offline-plugins/)〉。
 
 ## 2. 建立專用帳號與金鑰
 
@@ -30,7 +30,7 @@ ssh-copy-id -i ./jenkins_deploy.pub deploy@192.0.2.20
 ssh -i ./jenkins_deploy deploy@192.0.2.20 hostname   # 應該不用輸入密碼
 ```
 
-金鑰登入的細節與權限問題可參考〈[限制 SSH 來源與金鑰登入](/portfolio/notes/firewalld-ssh-access/)〉。
+金鑰登入的細節與權限問題可參考〈[限制 SSH 來源與金鑰登入](/notes/firewalld-ssh-access/)〉。
 
 ## 3. 存進 Jenkins Credentials
 

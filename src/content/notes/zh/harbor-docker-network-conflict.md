@@ -38,7 +38,7 @@ ip route        # 或 route -n
 
 發現 Docker 重開機後，把 Harbor 的 compose 網路（`harbor_harbor`）配到了一段跟用戶端所在網段重疊的網段。主機要回應用戶端時，封包被導進 Docker 的 bridge，而不是從實體網卡送出去。
 
-![Docker bridge 網路與 NAT](/portfolio/images/notes/k8s-docker-bridge.svg)
+![Docker bridge 網路與 NAT](/images/notes/k8s-docker-bridge.svg)
 
 ## 為什麼會這樣
 

@@ -12,7 +12,7 @@ tags: [Ansible, Collection, Python, pip, Offline]
 ## 1. 準備一台「下載用」主機
 
 - 作業系統與 **Python 版本要和離線主機一致**，例如兩邊都是 RHEL 9 + Python 3.12。pip 下載的 wheel 會綁定 Python 版本與平台，版本不同就裝不起來。
-- 如果需要透過 proxy 連外，先設定好環境變數（細節見〈[Linux 的 Proxy 設定](/portfolio/notes/linux-proxy-settings/)〉）：
+- 如果需要透過 proxy 連外，先設定好環境變數（細節見〈[Linux 的 Proxy 設定](/notes/linux-proxy-settings/)〉）：
 
 ```bash
 export https_proxy=http://proxy.example.com:3128

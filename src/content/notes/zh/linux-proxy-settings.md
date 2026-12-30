@@ -65,7 +65,7 @@ export no_proxy="${no_proxy},$(echo 198.51.{96..103}.{1..254} | tr ' ' ',')"
 | pip | `pip config set global.proxy http://proxy.example.com:3128` |
 | systemd 服務 | 服務不會讀你的 shell 設定，用 `systemctl edit <服務>` 加 `Environment=` |
 
-Docker daemon 就是 systemd 服務的典型例子，見〈[離線環境的 Docker](/portfolio/notes/docker-behind-proxy-private-ca/)〉。
+Docker daemon 就是 systemd 服務的典型例子，見〈[離線環境的 Docker](/notes/docker-behind-proxy-private-ca/)〉。
 
 ### sudo 會清掉環境變數
 

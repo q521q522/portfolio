@@ -20,7 +20,7 @@ https://ops.example.com/api/      → 後端 API（192.0.2.30:5000）
 /usr/local/nginx/sbin/nginx -V 2>&1 | grep -o with-http_ssl_module
 ```
 
-沒有輸出就要重新編譯，見〈[Nginx 離線編譯安裝](/portfolio/notes/nginx-offline-build/)〉。
+沒有輸出就要重新編譯，見〈[Nginx 離線編譯安裝](/notes/nginx-offline-build/)〉。
 
 ## 2. Nginx 設定
 
@@ -84,7 +84,7 @@ server {
 
 ## 4. Grafana 設定要搭配
 
-在 `custom.ini`（見〈[Grafana 離線升級](/portfolio/notes/grafana-offline-upgrade/)〉）：
+在 `custom.ini`（見〈[Grafana 離線升級](/notes/grafana-offline-upgrade/)〉）：
 
 ```ini
 [server]

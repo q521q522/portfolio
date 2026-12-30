@@ -71,7 +71,7 @@ Acquire::https::Proxy "http://proxy.example.com:3128";
 proxy=http://proxy.example.com:3128
 ```
 
-For the differences between the files, see [Proxy settings on Linux](/portfolio/en/notes/linux-proxy-settings/).
+For the differences between the files, see [Proxy settings on Linux](/en/notes/linux-proxy-settings/).
 
 ## 5. ansible.cfg ignored under /mnt/c
 

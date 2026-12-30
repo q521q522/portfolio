@@ -9,7 +9,7 @@ tags: [Kubernetes, Architecture, kubelet, etcd]
 
 The most common troubleshooting question is "where do I change this?". Mapping components to files first makes both debugging and CIS audits much faster.
 
-![Kubernetes components and config files](/portfolio/images/notes/k8s-components.svg)
+![Kubernetes components and config files](/images/notes/k8s-components.svg)
 
 ## Control plane
 

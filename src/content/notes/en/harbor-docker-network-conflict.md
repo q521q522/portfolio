@@ -38,7 +38,7 @@ ip route        # or route -n
 
 After the reboot Docker had given Harbor's compose network (`harbor_harbor`) a range that overlapped the clients' subnet. Replies to those clients were routed into the Docker bridge instead of out of the physical NIC.
 
-![Docker bridge networking and NAT](/portfolio/images/notes/k8s-docker-bridge.svg)
+![Docker bridge networking and NAT](/images/notes/k8s-docker-bridge.svg)
 
 ## Why it happens
 

@@ -11,7 +11,7 @@ Kubernetes networking looks complicated, but it is built in layers. Start with D
 
 ## Layer 1: container networking on one host
 
-![Docker bridge networking](/portfolio/images/notes/k8s-docker-bridge.svg)
+![Docker bridge networking](/images/notes/k8s-docker-bridge.svg)
 
 - Each container has its own network namespace; inside, the interface is `eth0`.
 - `eth0` is one end of a **veth pair**; the other end (`vethXXXX`) is plugged into a **Linux bridge** on the host. Think of a veth pair as a virtual patch cable.
@@ -46,7 +46,7 @@ In Kubernetes, Pod networking is handled by a **CNI plugin**. With Flannel, inst
 
 Pods get recreated and their IPs change, so you need a stable entry point: a Service.
 
-![The three Service types](/portfolio/images/notes/k8s-service-types.svg)
+![The three Service types](/images/notes/k8s-service-types.svg)
 
 | Type | How it works | Reachable from |
 |---|---|---|

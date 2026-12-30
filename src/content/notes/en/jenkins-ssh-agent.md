@@ -11,7 +11,7 @@ A lot of automation ends with "run this on that host". The cleanest way in Jenki
 
 ## 1. Install the plugin
 
-Install **SSH Agent** (dependencies come with it). Offline, see [Managing Jenkins plugins offline](/portfolio/en/notes/jenkins-offline-plugins/).
+Install **SSH Agent** (dependencies come with it). Offline, see [Managing Jenkins plugins offline](/en/notes/jenkins-offline-plugins/).
 
 ## 2. Create a dedicated account and key
 
@@ -30,7 +30,7 @@ ssh-copy-id -i ./jenkins_deploy.pub deploy@192.0.2.20
 ssh -i ./jenkins_deploy deploy@192.0.2.20 hostname   # no password prompt
 ```
 
-For key login details and permission problems, see [Restricting SSH and key-based login](/portfolio/en/notes/firewalld-ssh-access/).
+For key login details and permission problems, see [Restricting SSH and key-based login](/en/notes/firewalld-ssh-access/).
 
 ## 3. Store it in Jenkins Credentials
 
