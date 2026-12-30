@@ -5,7 +5,7 @@ import JiraFormMock from './diagrams/JiraFormMock.astro';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { featuredNotes, seriesStats, getNotes, series } from '../data/notes';
-import { url, type Lang } from '../i18n';
+import { url, asset, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,11 +14,13 @@ const featured = await featuredNotes(lang);
 const stats = await seriesStats(lang);
 const total = (await getNotes(lang)).length;
 
+const badges = profile.certifications.filter((c) => c.verify && c.image);
 // 數字列：每個數字只出現一次
 const metrics = [
   { v: '10+', u: zh ? '年' : 'yrs', l: zh ? 'IT 系統經驗' : 'in IT systems' },
   { v: '1,000+', u: zh ? '台' : 'VMs', l: zh ? 'VM 日常維運' : 'run day to day' },
-  { v: '100+', u: zh ? '台' : '', l: zh ? '實體主機' : 'physical hosts', note: zh ? '另納管 100+ 台網路設備' : 'plus 100+ network devices' },
+  { v: '100+', u: zh ? '台' : '', l: zh ? '實體主機' : 'physical hosts' },
+  { v: '100+', u: zh ? '台' : '', l: zh ? '網路設備納管' : 'network devices managed' },
   { v: '80%+', u: '', l: zh ? 'VM 交付時間縮短' : 'faster VM delivery', hi: true },
 ];
 
@@ -27,7 +29,7 @@ const metrics = [
 
 <Base lang={lang} path="/" description={zh ? '廖祐賢 Eric Liao，資深基礎架構工程師，10 年以上 IT 系統經驗。專注 VMware、Kubernetes、集中監控與維運自動化。' : 'Eric Liao, senior infrastructure engineer with 10+ years in IT systems, focused on VMware, Kubernetes, centralised monitoring and operations automation.'}>
   <section class="hero">
-    <div class="container">
+    <div class="container hgrid">
       <div class="hero-in">
         <p class="kicker">{zh ? '廖祐賢 · 資深基礎架構工程師 · 台灣' : 'Eric Liao · Senior Infrastructure Engineer · Taiwan'}</p>
         <h1>{zh ? <>我把重複的維運工作，<br />做成穩定、可追蹤的<span class="nw">自動流程。</span></> : <>I turn repetitive operations work into steady, traceable automated workflows.</>}</h1>
@@ -39,6 +41,12 @@ const metrics = [
           <a class="btn ghost" href={url(lang, '/notes')}>{zh ? '看技術筆記' : 'Read the notes'}</a>
         </div>
       </div>
+      <!-- 右側：可在 Credly 驗證的證照徽章（順序同 profile.certifications） -->
+      <aside class="hside" aria-label={zh ? '證照' : 'Certifications'}>
+        <p class="hsl">{zh ? '證照' : 'Certifications'}</p>
+        <ul class="hbadges">{badges.map((c) => <li><a href={c.verify} target="_blank" rel="noopener"><img src={asset(c.image!)} alt={c.name} width="72" height="72" loading="eager" /><span>{c.code === 'Ansible' ? 'Adv. Ansible' : c.code}</span></a></li>)}</ul>
+        <a class="small" href={profile.credly} target="_blank" rel="noopener">{zh ? '在 Credly 驗證 ↗' : 'Verify on Credly ↗'}</a>
+      </aside>
     </div>
   </section>
 
@@ -48,7 +56,7 @@ const metrics = [
         {metrics.map((m) => (
           <div class:list={['m', { hi: m.hi }]}>
             <dt><span class="v mono">{m.v}</span>{m.u && <span class="u">{m.u}</span>}</dt>
-            <dd>{m.l}{m.note && <span class="mnote">{m.note}</span>}</dd>
+            <dd>{m.l}</dd>
           </div>
         ))}
       </dl>
@@ -177,8 +185,15 @@ const metrics = [
   .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.35; margin-bottom: 1.2rem; }
   .cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 
-  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-top: 1px solid var(--border); }
-  .m { padding: 1.6rem 1.4rem 1.8rem; }
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; border-top: 1px solid var(--border); }
+  .m { padding: 1.6rem 1.2rem 1.8rem; }
+  .hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .hside { border-left: 1px solid var(--border); padding-left: 2.4rem; }
+  .hsl { font-size: .82rem; font-weight: 650; color: var(--muted); letter-spacing: .04em; margin: 0 0 .8rem; }
+  .hbadges { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem .6rem; }
+  .hbadges a { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--text); font-size: .8rem; font-weight: 600; text-align: center; }
+  .hbadges a:hover { text-decoration: none; color: var(--accent); }
+  .hbadges img { width: 72px; height: 72px; object-fit: contain; }
   .m:first-child { padding-left: 0; }
   .m + .m { border-left: 1px solid var(--border); }
   .m dt { display: flex; align-items: baseline; gap: .35rem; }
@@ -186,7 +201,6 @@ const metrics = [
   .u { font-size: .9rem; color: var(--muted); }
   .m dd { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
   .m.hi .v { color: var(--accent); }
-  .mnote { display: block; margin-top: .15rem; font-size: .8rem; color: var(--muted); }
 
   .sub { color: var(--muted); margin-bottom: 2.4rem; }
 
@@ -248,7 +262,18 @@ const metrics = [
 
 
 
+  /* 數字卡：900px 以下改兩欄，最後一格（80%）橫跨整列 */
+  @media (max-width: 899px) {
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .m, .m + .m { padding: 1.2rem 1rem; border-left: 1px solid var(--border); }
+    .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
+    .m:nth-child(n+3), .m + .m:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .m.hi, .m + .m.hi { grid-column: 1 / -1; }
+  }
   @media (max-width: 960px) {
+    .hgrid { grid-template-columns: 1fr; gap: 1.8rem; }
+    .hside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 1.3rem; }
+    .hbadges { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 
     .two { grid-template-columns: 1fr; gap: 3rem; }
@@ -256,10 +281,8 @@ const metrics = [
   @media (max-width: 767px) {
     .hero { padding: 2rem 0 2rem; }
     .hero h1 { font-size: 1.8rem; }
-    .metrics { grid-template-columns: 1fr 1fr; }
-    .m { padding: 1.2rem 1rem; }
-    .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
-    .m:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .hbadges img { width: 52px; height: 52px; }
+    .hbadges a { font-size: .75rem; }
     .zoom { width: 270px; }
     .zoom :global(.war.cmp .ov) { grid-template-columns: minmax(0, 1fr); }
     .zoom :global(.war.cmp .donut) { flex-direction: column; }
