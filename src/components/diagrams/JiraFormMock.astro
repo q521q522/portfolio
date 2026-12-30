@@ -2,15 +2,16 @@
 // Jira 申請表單示意圖（依實際版面重繪）
 // 專案、平台、主機名稱皆為示意
 import type { Lang } from '../../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+// compact：首頁縮圖用，只留下拉選單欄位（申請類型、平台、Action、目標 VM），下拉選單收起
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
 const zh = lang === 'zh';
 
 const tabs = zh ? ['主要欄位', '快照／電源', '建立 VM'] : ['Main', 'Snapshot / Power', 'VM creation'];
 const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power On', 'VM Power Off', 'VM Creation'];
 ---
 
-<div class="jf" aria-label={zh ? 'Jira 申請表單示意圖' : 'Illustrative Jira request form'}>
+<div class:list={['jf', { cmp: compact }]} aria-label={zh ? 'Jira 申請表單示意圖' : 'Illustrative Jira request form'}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="crumb"><span class="cp">{zh ? 'VM 自助服務 › ' : 'VM self-service › '}</span>{zh ? '建立申請單' : 'Create request'}</span>
@@ -22,6 +23,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <span class="hint">VMware / Hyper-V</span>
     </div>
     <div class="tabs">{tabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
+    {!compact && <>
     <div class="row">
       <label>Priority</label>
       <span class="sel"><i class="pri"></i>Medium <em>▾</em></span>
@@ -30,6 +32,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <label>Summary<b>*</b></label>
       <span class="inp ph">{zh ? '例：app-01 變更前快照' : 'e.g. snapshot app-01 before change'}</span>
     </div>
+    </>}
     <div class="row">
       <label>{zh ? '平台' : 'Platform'}<b>*</b></label>
       <span class="sel">vCenter A <em>▾</em></span>
@@ -39,17 +42,19 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <label>Action<b>*</b></label>
       <div class="dd">
         <span class="sel act">Snapshot Create <em>▾</em></span>
-        <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>
+        {compact
+          ? <span class="hint">{zh ? `${actions.length} 種操作，下拉選擇` : `${actions.length} actions to pick from`}</span>
+          : <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>}
       </div>
     </div>
     <div class="row">
       <label>{zh ? '目標 VM' : 'Target VM'}<b>*</b></label>
       <span class="sel">app-01 <em>▾</em></span>
     </div>
-    <div class="row">
+    {!compact && <div class="row">
       <label>{zh ? '預計執行時間' : 'Run at'}</label>
       <span class="inp">2026/12/21 09:00 <em class="cal">▦</em></span>
-    </div>
+    </div>}
     <div class="foot">
       <span class="btn2 pr">{zh ? '送出' : 'Create'}</span>
       <span class="btn2">{zh ? '取消' : 'Cancel'}</span>
