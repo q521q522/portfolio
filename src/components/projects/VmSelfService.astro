@@ -88,7 +88,7 @@ const stRows: { st: { n: string; c: string }[]; d: string; auto?: boolean }[] = 
 const summary = [
   { k: zh ? '痛點' : 'Problem', t: p.problem[lang] },
   { k: zh ? '做法' : 'Approach', t: p.summary[lang] },
-  { k: zh ? '成果' : 'Outcome', t: p.proof[lang] },
+  { k: zh ? '成果' : 'Outcome', t: p.proof[lang], stats: p.stats.map((m) => ({ v: typeof m.value === 'string' ? m.value : m.value[lang], l: m.label[lang] })) },
 ];
 const toc = [
   { id: 'why', label: zh ? '為什麼要做' : 'Why' },
@@ -112,7 +112,6 @@ const toc = [
         <span>{zh ? '一人負責架構設計、流程整合與 Pipeline 開發' : 'Sole engineer: architecture, integration and pipeline'}</span>
       </div>
       <ProjectSummary items={summary} label={zh ? '30 秒摘要' : 'Summary'} />
-      <div class="strip"><Pipeline size="md" text={p.pipeline[lang]} /></div>
     </div>
   </section>
 
@@ -376,7 +375,6 @@ const toc = [
   .back { display: block; width: fit-content; margin-bottom: 1.5rem; font-size: .92rem; }
   .meta { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; color: var(--muted); font-size: .92rem; margin: 1.2rem 0 2.2rem; }
   .meta span { display: inline-flex; align-items: center; gap: .4rem; }
-  .strip { max-width: 760px; }
 
   .muted { color: var(--muted); }
   .narrow { max-width: 46rem; }
@@ -392,7 +390,14 @@ const toc = [
   .sts dt .sl { color: var(--muted); font-weight: 400; }
   .sts .tg { margin-left: auto; font-family: var(--font); font-style: normal; font-size: .75rem; font-weight: 600; padding: .02rem .4rem; border-radius: 4px; color: var(--success); border: 1px solid rgba(47, 125, 79, .45); background: var(--surface); }
   .sts dd { margin: 0; font-size: .88rem; color: var(--muted); }
-  .wf { max-width: 860px; width: 100%; justify-self: center; margin: 0; }
+  .wf { max-width: 720px; width: 100%; justify-self: center; margin: 0; }
+  /* 寬螢幕：狀態清單在左、狀態圖在右，縮短這一段的高度 */
+  @media (min-width: 1200px) {
+    .wfgrid { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); column-gap: 1.6rem; row-gap: .8rem; align-items: start; }
+    .sts { grid-column: 1; grid-row: 1; grid-template-columns: 1fr; gap: .45rem; }
+    .wf { grid-column: 2; grid-row: 1 / span 2; max-width: none; }
+    .wfgrid .wfhint { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
+  }
   .wfhint { margin: -.4rem 0 0; font-size: .8rem; color: var(--muted); text-align: center; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; margin-top: 3rem; }
   .pcol { display: grid; gap: 1rem; min-width: 0; }

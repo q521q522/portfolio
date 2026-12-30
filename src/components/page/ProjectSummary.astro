@@ -1,6 +1,7 @@
 ---
-// 30 秒摘要：痛點／做法／成果，內容取自頁面既有文字
-interface Props { items: { k: string; t: string }[]; label: string }
+// 30 秒摘要：痛點／做法／成果，內容取自頁面既有文字。
+// 成果卡有 stats 時改成「放大的數字＋小字說明」，方便掃讀（數字取自 projects.ts 的 stats）
+interface Props { items: { k: string; t: string; stats?: { v: string; l: string }[] }[]; label: string }
 const { items, label } = Astro.props;
 ---
 
@@ -8,7 +9,9 @@ const { items, label } = Astro.props;
   {items.map((it, i) => (
     <div class:list={['pc', `k${i}`]}>
       <h2 class="pk">{it.k}</h2>
-      <p>{it.t}</p>
+      {it.stats
+        ? <ul class="st">{it.stats.map((x) => <li><b class="mono">{x.v}</b><span>{x.l}</span></li>)}</ul>
+        : <p>{it.t}</p>}
     </div>
   ))}
 </section>
@@ -21,5 +24,9 @@ const { items, label } = Astro.props;
   .pk { font-size: .86rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); margin: 0 0 .45rem; }
   .k2 .pk { color: var(--accent); }
   p { margin: 0; color: var(--text); font-size: .95rem; line-height: 1.65; }
+  .st { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .55rem; }
+  .st li { display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap; }
+  .st b { font-size: 1.45rem; font-weight: 650; line-height: 1.15; color: var(--text); }
+  .st span { font-size: .88rem; color: var(--muted); }
   @media (max-width: 860px) { .psum { grid-template-columns: 1fr; gap: .7rem; } }
 </style>
