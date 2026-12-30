@@ -36,7 +36,7 @@ const metrics = [
           : '10+ years in IT systems. In recent years I have run VMware and Kubernetes platforms, built a centralised monitoring platform on my own, and automated VM delivery from request to hand-over, with security in mind and every step on record.'}</p>
         <div class="cta">
           <a class="btn" href="#work">{zh ? '看代表專案' : 'See key projects'}</a>
-          <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn ghost" href={url(lang, '/notes')}>{zh ? '看技術筆記' : 'Read the notes'}</a>
         </div>
       </div>
     </div>
@@ -75,7 +75,7 @@ const metrics = [
             <a class="pimg" href={url(lang, `/projects/${p.slug}`)} aria-label={p.title[lang]}>
               {p.slug === 'monitoring-platform'
                 ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} compact /></div>
-                : <div class="jzoom"><JiraFormMock lang={lang} /></div>}
+                : <div class="jzoom"><JiraFormMock lang={lang} compact /></div>}
             </a>
             <p class="cap">
               <span>{zh ? '示意畫面，名稱與數據皆為模擬' : 'Illustrative mockup: names and figures are simulated'}</span>
