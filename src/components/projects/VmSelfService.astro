@@ -91,6 +91,7 @@ const summary = [
   { k: zh ? '成果' : 'Outcome', t: p.proof[lang], stats: p.stats.map((m) => ({ v: typeof m.value === 'string' ? m.value : m.value[lang], l: m.label[lang] })) },
 ];
 const toc = [
+  { id: 'demo', label: zh ? '實際畫面' : 'In action' },
   { id: 'why', label: zh ? '為什麼要做' : 'Why' },
   { id: 'architecture', label: zh ? '系統架構' : 'Architecture' },
   { id: 'workflow', label: zh ? '申請單流程' : 'Ticket workflow' },
@@ -117,8 +118,45 @@ const toc = [
 
   <PageToc items={toc} label={zh ? '本頁段落' : 'On this page'} />
 
+  <!-- 實際畫面：成果先行，放在最前面 -->
+  <section class="section" id="demo">
+    <div class="container">
+      <span class="eyebrow">{zh ? '實際畫面' : 'In action'}</span>
+      <h2>{zh ? '一張單，從申請到完成' : 'One ticket, from request to done'}</h2>
+      <p class="muted narrow">
+        {zh
+          ? '申請人在 Jira 用下拉選單填單，主管核准後由 Jenkins 自動執行，結果回寫到同一張單上。'
+          : 'The requester fills in a Jira form of drop-downs; once a manager approves, Jenkins runs it and writes the result back to the same ticket.'}
+      </p>
+      <div class="pair">
+        <div class="pcol">
+          <h3 class="sub"><StepMark n="1" size="lg" /><span class="tw">{zh ? '送出申請：只能選，不能打' : 'Submit: pick, don’t type'}</span></h3>
+          <ul class="pts">
+            {(zh
+              ? ['所有欄位都是下拉選單，平台、操作、主機名稱都不會打錯', '依申請類型切換分頁：快照／電源與建立 VM 需要的欄位不同', '可以指定預計執行時間，例如安排在維護時段', '送出後自動進入 WAITING FOR APPROVAL，等待主管核准']
+              : ['Every field is a drop-down, so platform, action and VM name cannot be mistyped', 'Tabs switch by request type: snapshot / power and VM creation need different fields', 'An optional run time, for example inside a maintenance window', 'Submitting moves the ticket to WAITING FOR APPROVAL for the manager']
+            ).map((t) => <li>{t}</li>)}
+          </ul>
+          <JiraFormMock lang={lang} />
+        </div>
+        <div class="pcol">
+          <h3 class="sub"><StepMark n="2" size="lg" /><span class="tw">{zh ? '執行與回寫：一張單記下全程' : 'Run and report: one ticket records it all'}</span></h3>
+          <ul class="pts">
+            {(zh
+              ? ['主管核准後由 Jenkins 接手，狀態自動推進到 RUNNING、COMPLETED', '執行結果以留言回寫，包含操作、目標 VM 與耗時', '申請人、核准人與每一步的時間都在同一張單上，稽核只要查這一張', '執行失敗時狀態轉為 FAILURE，錯誤訊息同樣回寫到單上']
+              : ['Once approved, Jenkins takes over and moves the status to RUNNING and COMPLETED', 'The result comes back as a comment with the action, target VM and duration', 'Requester, approver and every timestamp sit on one ticket, so an audit needs only that ticket', 'A failed run moves the ticket to FAILURE and writes the error back the same way']
+            ).map((t) => <li>{t}</li>)}
+          </ul>
+          <TicketTimeline lang={lang} />
+        </div>
+      </div>
+      <MockNote lang={lang} />
+      <p class="bridge"><a href="#architecture">{zh ? '這張單背後怎麼串起 Jira、Jenkins 與 GitLab → 系統架構' : 'How Jira, Jenkins and GitLab are wired behind this ticket → Architecture'}</a></p>
+    </div>
+  </section>
+
   <!-- 痛點 → 解法 -->
-  <section class="section" id="why">
+  <section class="section alt" id="why">
     <div class="container">
       <span class="eyebrow">{zh ? '為什麼要做' : 'Why'}</span>
       <h2>{zh ? '從人工逐台操作，到一張單全自動' : 'From hand-made changes to one-ticket automation'}</h2>
@@ -132,7 +170,7 @@ const toc = [
   </section>
 
   <!-- 架構 -->
-  <section class="section alt" id="architecture">
+  <section class="section" id="architecture">
     <div class="container">
       <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
       <h2>{zh ? 'Jira 是入口、Jenkins 是引擎、GitLab 是腳本來源' : 'Jira is the front door, Jenkins the engine, GitLab the source of truth'}</h2>
@@ -145,7 +183,7 @@ const toc = [
   </section>
 
   <!-- 申請單流程 -->
-  <section class="section" id="workflow">
+  <section class="section alt" id="workflow">
     <div class="container">
       <div class="wfhead">
         <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
@@ -168,40 +206,16 @@ const toc = [
         <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
         <p class="wfhint">{zh ? '滑鼠移到（或點選）表格任一列，圖上會標出對應的狀態；反過來也可以。' : 'Hover or tap a row to highlight its state in the diagram, and the other way round.'}</p>
       </div>
-
-      <div class="pair">
-        <div class="pcol">
-          <h3 class="sub"><StepMark n="1" size="lg" /><span class="tw">{zh ? '送出申請：只能選，不能打' : 'Submit: pick, don’t type'}</span></h3>
-          <ul class="pts">
-            {(zh
-              ? ['所有欄位都是下拉選單，平台、操作、主機名稱都不會打錯', '依申請類型切換分頁：快照／電源與建立 VM 需要的欄位不同', '可以指定預計執行時間，例如安排在維護時段', '送出後自動進入 WAITING FOR APPROVAL，等待主管核准']
-              : ['Every field is a drop-down, so platform, action and VM name cannot be mistyped', 'Tabs switch by request type: snapshot / power and VM creation need different fields', 'An optional run time, for example inside a maintenance window', 'Submitting moves the ticket to WAITING FOR APPROVAL for the manager']
-            ).map((t) => <li>{t}</li>)}
-          </ul>
-          <JiraFormMock lang={lang} />
-        </div>
-        <div class="pcol">
-          <h3 class="sub"><StepMark n="2" size="lg" /><span class="tw">{zh ? '執行與回寫：一張單記下全程' : 'Run and report: one ticket records it all'}</span></h3>
-          <ul class="pts">
-            {(zh
-              ? ['主管核准後由 Jenkins 接手，狀態自動推進到 RUNNING、COMPLETED', '執行結果以留言回寫，包含操作、目標 VM 與耗時', '申請人、核准人與每一步的時間都在同一張單上，稽核只要查這一張', '執行失敗時狀態轉為 FAILURE，錯誤訊息同樣回寫到單上']
-              : ['Once approved, Jenkins takes over and moves the status to RUNNING and COMPLETED', 'The result comes back as a comment with the action, target VM and duration', 'Requester, approver and every timestamp sit on one ticket, so an audit needs only that ticket', 'A failed run moves the ticket to FAILURE and writes the error back the same way']
-            ).map((t) => <li>{t}</li>)}
-          </ul>
-          <TicketTimeline lang={lang} />
-          <div class="card plug">
-            <span class="plh">{zh ? 'Jenkins 端用到的兩個外掛' : 'Two Jenkins plugins do the wiring'}</span>
-            <div><b>JIRA Trigger</b><span>{zh ? '接收 Jira Webhook 觸發建置，並把申請單欄位帶進 Pipeline' : 'Receives the Jira webhook, starts the build and passes the ticket fields to the pipeline'}</span></div>
-            <div><b>JIRA Pipeline Steps</b><span>{zh ? <>在 Pipeline 裡用 <code>jiraAddComment</code> 留言、<code>jiraTransitionIssue</code> 轉換狀態</> : <>Lets the pipeline comment with <code>jiraAddComment</code> and change status with <code>jiraTransitionIssue</code></>}</span></div>
-          </div>
-        </div>
+      <div class="card plug wplug">
+        <span class="plh">{zh ? 'Jenkins 端用到的兩個外掛' : 'Two Jenkins plugins do the wiring'}</span>
+        <div><b>JIRA Trigger</b><span>{zh ? '接收 Jira Webhook 觸發建置，並把申請單欄位帶進 Pipeline' : 'Receives the Jira webhook, starts the build and passes the ticket fields to the pipeline'}</span></div>
+        <div><b>JIRA Pipeline Steps</b><span>{zh ? <>在 Pipeline 裡用 <code>jiraAddComment</code> 留言、<code>jiraTransitionIssue</code> 轉換狀態</> : <>Lets the pipeline comment with <code>jiraAddComment</code> and change status with <code>jiraTransitionIssue</code></>}</span></div>
       </div>
-      <MockNote lang={lang} />
     </div>
   </section>
 
   <!-- Pipeline -->
-  <section class="section alt" id="pipeline">
+  <section class="section" id="pipeline">
     <div class="container">
       <span class="eyebrow">{zh ? '自動化階段' : 'Pipeline stages'}</span>
       <h2>{zh ? 'Pipeline Stage 規劃' : 'Pipeline stages'}</h2>
@@ -224,7 +238,7 @@ const toc = [
   </section>
 
   <!-- 執行層 -->
-  <section class="section" id="execution">
+  <section class="section alt" id="execution">
     <div class="container">
       <span class="eyebrow">{zh ? '執行層' : 'Execution layer'}</span>
       <h2>{zh ? '一個入口腳本，Playbook 不綁任何主機' : 'One entry script, playbooks that hold no hosts'}</h2>
@@ -277,7 +291,7 @@ const toc = [
   </section>
 
   <!-- 整合難題 -->
-  <section class="section alt" id="integration">
+  <section class="section" id="integration">
     <div class="container">
       <span class="eyebrow">{zh ? '整合重點' : 'Integration notes'}</span>
       <h2>{zh ? '整合時遇到的問題與解法' : 'Integration problems I solved'}</h2>
@@ -314,7 +328,7 @@ const toc = [
   </section>
 
   <!-- 成果 -->
-  <section class="section" id="results">
+  <section class="section alt" id="results">
     <div class="container">
       <span class="eyebrow">{zh ? '成果' : 'Results'}</span>
       <h2>{zh ? '成果' : 'Impact'}</h2>
@@ -399,7 +413,9 @@ const toc = [
     .wfgrid .wfhint { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
   }
   .wfhint { margin: -.4rem 0 0; font-size: .8rem; color: var(--muted); text-align: center; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; margin-top: 3rem; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; margin-top: 1.8rem; }
+  .bridge { margin: 1.4rem 0 0; font-size: .95rem; }
+  .wplug { margin-top: 1.8rem; max-width: 46rem; }
   .pcol { display: grid; gap: 1rem; min-width: 0; }
   .pcol .sub { margin: 0; display: flex; align-items: center; gap: .55rem; }
   .pcol .pts { margin: 0; min-height: 8.6rem; }
