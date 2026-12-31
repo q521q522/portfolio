@@ -1,5 +1,6 @@
 ---
 import StepMark from '../page/StepMark.astro';
+import MotionButton from '../page/MotionButton.astro';
 // Grafana 儀表板示意圖（版面示意）
 // 所有名稱與數值皆為示意資料
 import type { Lang } from '../../i18n';
@@ -193,33 +194,34 @@ const units = [
 ];
 ---
 
-<div class="dash" aria-label={title} data-lang={lang} data-tips={tips ? '' : undefined}>
+<div class="dash" aria-label={title} data-lang={lang} data-tips={tips ? '' : undefined} data-v={variant}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="crumb"><span class="cp">Dashboards › </span>{title}</span>
 
     <span class="rng">{range} · Refresh 30s</span>
     {tips && <span class="live">{zh ? '可互動' : 'Interactive'}</span>}
+    {!compact && (variant === 'war' || variant === 'branch') && <MotionButton lang={lang} dark />}
   </div>
 
   {variant === 'war' && compact && (
     <div class="body war cmp">
       <div class="kpis">
-        <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
-        <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b>1</b></div>
+        <div><span>Healthy</span><b data-m="hl">99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
+        <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b data-m="dn">1</b></div>
       </div>
       <div class="cgrid">
         {[cats[1]].map((c) => (
           <div class="panel cp2">
-            <span class="ct">{c.n}<em class="cdn">Down {c.down}</em></span>
+            <span class="ct">{c.n}<em class="cdn" data-m="gbd">Down {c.down}</em></span>
             <div class="subs">
               {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
-                  <span class="shl">Health <em class:list={{ lo: s.r }}>{s.r ? '98%' : '100%'}</em></span>
+                  <span class="shl">Health <em class:list={{ lo: s.r }} data-m={s.k === 'net-a1' ? 'a1h' : undefined}>{s.r ? '98%' : '100%'}</em></span>
                   <div class="hc">{Array.from({ length: s.c }, (_, k) => {
                     const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
-                    return <i class={red ? 'r' : warn ? 'w' : ''}></i>;
+                    return <i class={red ? 'r' : warn ? 'w' : ''} data-m={s.k === 'net-a1' && k === 2 ? 'a103' : undefined}></i>;
                   })}</div>
                 </div>
               ))}
@@ -230,9 +232,9 @@ const units = [
           <span class="ct">{zh ? '外部服務端點' : 'External endpoints'}<em class="cup">Up 10+</em></span>
           <div class="eps">
             {endpoints.slice(0, 4).map((e) => (
-              <div class="ep">
+              <div class="ep" data-lat={e.lat}>
                 <span class="en">{e.n}</span>
-                <span class="es">{e.sp.map((v) => <i style={`height:${v * 100}%`}></i>)}</span>
+                <span class="es">{e.sp.map((v) => <i data-v={v} style={`transform:scaleY(${v})`}></i>)}</span>
                 <span class="el">{e.lat} ms</span>
                 <span class="ev2">Value <b>Up</b></span>
               </div>
@@ -250,11 +252,11 @@ const units = [
     <div class="body war">
       <div class="wcol ov">
         <div class="kpis">
-          <div><span>Healthy</span><b>99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
-          <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b>1</b></div>
+          <div><span>Healthy</span><b data-m="hl">99.9%</b></div><div><span>Total</span><b>1,000+</b></div>
+          <div><span>Up</span><b>1,000+</b></div><div class="dn"><span>Down</span><b data-m="dn">1</b></div>
         </div>
         <div class="panel donut">
-          <ul class="dlg">{cats.map((c, i) => <li class:list={{ al: c.down }}><i class={c.down ? 'ba' : `b${i}`}></i>{c.n}{c.down ? <em>{zh ? `異常 ${c.down}` : `${c.down} down`}</em> : null}</li>)}</ul>
+          <ul class="dlg">{cats.map((c, i) => <li class:list={{ al: c.down }}><i class={c.down ? 'ba' : `b${i}`}></i>{c.n}{c.down ? <em data-m="lgd">{zh ? `異常 ${c.down}` : `${c.down} down`}</em> : null}</li>)}</ul>
           <div class="dwrap">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               {(() => {
@@ -268,7 +270,7 @@ const units = [
                 });
               })()}
             </svg>
-            <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>1,000+</strong><span class="okt bad">● {zh ? '共 1 台異常' : '1 device down'}</span></div>
+            <div class="dc"><span class="lb">{zh ? '設備總數' : 'Devices'}</span><strong>1,000+</strong><span class="okt bad" data-m="dtx">● {zh ? '共 1 台異常' : '1 device down'}</span></div>
           </div>
         </div>
       </div>
@@ -277,17 +279,17 @@ const units = [
           {grp.map((c, ci) => (<>
             <div class:list={['chd', { xb: ci > 0 }]}>
               <span class="ct">{c.n}</span>
-              <div class="ck4"><span>Healthy <b>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b>{c.down ?? 0}</b></span></div>
+              <div class="ck4"><span>Healthy <b data-m={c.down ? 'ghl' : undefined}>{c.down ? '99.9%' : '100%'}</b></span><span>Total <b>{c.tot}</b></span><span>Up <b>{c.tot}</b></span><span class:list={{ dn: c.down }}>Down <b data-m={c.down ? 'gdn' : undefined}>{c.down ?? 0}</b></span></div>
             </div>
             <div class:list={["panel subs", { one: c.subs.length <= 4 && grp.length === 1, grp: grp.length > 1 && ci === 0, xb: ci > 0, mkh: true }]}>
               {ci === 0 && mkn(gi === 0 ? 1 : 3) > 0 && <span class="mkr"><StepMark n={gi === 0 ? 'A' : 'C'} /></span>}
               {c.subs.map((s) => (
                 <div class="sb">
                   <span class="sn">{s.n}</span>
-                  <span class="shl">Health <em class:list={{ lo: s.r }}>{s.r ? '98%' : '100%'}</em></span>
+                  <span class="shl">Health <em class:list={{ lo: s.r }} data-m={s.k === 'net-a1' ? 'a1h' : undefined}>{s.r ? '98%' : '100%'}</em></span>
                   <div class="hc">{Array.from({ length: s.c }, (_, k) => {
                     const red = k < (s.r ?? 0), warn = !red && k < (s.r ?? 0) + (s.w ?? 0);
-                    return <i class={red ? 'r' : warn ? 'w' : ''} data-h={tips ? `${s.k}-${String(k + 1).padStart(2, '0')}` : undefined} tabindex={tips ? (red ? 0 : -1) : undefined} role={tips ? 'img' : undefined} aria-label={tips ? `${s.k}-${String(k + 1).padStart(2, '0')} ${red ? (zh ? '異常' : 'Down') : warn ? (zh ? '警告' : 'Warning') : (zh ? '正常' : 'Up')}` : undefined}></i>;
+                    return <i class={red ? 'r' : warn ? 'w' : ''} data-m={s.k === 'net-a1' && k === 2 ? 'a103' : undefined} data-h={tips ? `${s.k}-${String(k + 1).padStart(2, '0')}` : undefined} tabindex={tips ? (red ? 0 : -1) : undefined} role={tips ? 'img' : undefined} aria-label={tips ? `${s.k}-${String(k + 1).padStart(2, '0')} ${red ? (zh ? '異常' : 'Down') : warn ? (zh ? '警告' : 'Warning') : (zh ? '正常' : 'Up')}` : undefined}></i>;
                   })}</div>
                 </div>
               ))}
@@ -302,9 +304,9 @@ const units = [
               </div>
               <div class="panel eps">
                 {endpoints.map((e) => (
-                  <div class="ep">
+                  <div class="ep" data-lat={e.lat}>
                     <span class="en">{e.n}</span>
-                    <span class="es">{e.sp.map((v) => <i style={`height:${v * 100}%`}></i>)}</span>
+                    <span class="es">{e.sp.map((v) => <i data-v={v} style={`transform:scaleY(${v})`}></i>)}</span>
                     <span class="el">{e.lat} ms</span>
                     <span class="ev2">Value <b>Up</b></span>
                   </div>
@@ -315,10 +317,10 @@ const units = [
         {mkn(2) > 0 && <span class="mkr"><StepMark n="B" /></span>}
         <div class="ev down"><span class="tm">10:08:43</span><span class="du">00h 01m</span><span class="tag">Network</span><span class="hn">net-a2-01</span><span class="msg">{zh ? 'Ping 逾時，設備無回應，已發送告警' : 'Ping timeout, device not responding, alert sent'}</span><span class="val">{zh ? '遺失 100%' : 'Loss 100%'}</span><span class="st e1">{evSt[1]}</span><span class="nt">Email · {zh ? '即時通訊' : 'Chat'}</span></div>
         <div class="tick" aria-label={zh ? '近期事件' : 'Recent events'}>
-          <div class="track">
-            {[0, 1].map((copy) => events.map((e) => (
-              <div class="ev" aria-hidden={copy ? 'true' : undefined}><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">{e.g}</span><span class="hn">{e.h}</span><span class="msg">{e.m}</span><span class="val">{e.v}</span><span class={`st e${e.s}`}>{evSt[e.s]}</span><span class="nt">{e.s === 3 ? (zh ? '恢復通知' : 'Recovery sent') : 'Email'}</span></div>
-            )))}
+          <div class="track" data-m="track">
+            {events.map((e) => (
+              <div class="ev"><span class="tm">{e.t}</span><span class="du">{e.d}</span><span class="tag">{e.g}</span><span class="hn">{e.h}</span><span class="msg">{e.m}</span><span class="val">{e.v}</span><span class={`st e${e.s}`}>{evSt[e.s]}</span><span class="nt">{e.s === 3 ? (zh ? '恢復通知' : 'Recovery sent') : 'Email'}</span></div>
+            ))}
           </div>
         </div>
       </div>
@@ -337,6 +339,7 @@ const units = [
           <span class="ptitle">{zh ? '站點設備狀態' : 'Site device status'}</span>
           <svg class="twmap" viewBox="0 0 210 385" aria-hidden="true">
             <path class="land" d={mapPath} />
+            {sites.map(([x, y], i) => downSites[i] !== undefined && <circle class="rip" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4.6" />)}
             {sites.map(([x, y], i) => {
               const dn = downSites[i];
               return <circle class:list={['site', { down: dn !== undefined }]} cx={x.toFixed(1)} cy={y.toFixed(1)} r={dn !== undefined ? '4.6' : '3.8'} data-site={tips ? i : undefined} data-down={tips && dn !== undefined ? dn : undefined} data-demo={tips && i === 2 ? '' : undefined} />;
@@ -582,7 +585,7 @@ const units = [
   .shl { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #8b8c99; margin: .15rem 0 .3rem; }
   .shl em { font-style: normal; color: var(--ok-t); background: rgba(34, 197, 94, .16); border-radius: 3px; padding: 0 .3rem; font-size: 8.5px; font-weight: 700; }
   .hc { display: flex; flex-wrap: wrap; gap: 2px; }
-  .hc i { width: 7px; height: 7px; border-radius: 1.5px; background: #22c55e; }
+  .hc i { width: 7px; height: 7px; border-radius: 1.5px; background: #22c55e; transition: background-color .3s ease; }
   .hc i.w { background: var(--warn); }
   .shl em.lo { color: var(--warn); background: rgba(251, 191, 36, .16); }
   .war { grid-template-columns: minmax(0, .95fr) repeat(3, minmax(0, 1fr)); }
@@ -609,7 +612,8 @@ const units = [
   .ep { background: #1c1e26; border: 1px solid #2a2c36; border-radius: 6px; padding: .35rem .3rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .3rem; align-items: center; min-width: 0; }
   .en { grid-column: 1 / -1; font-weight: 700; font-size: 10px; color: #e5e6ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .es { display: flex; align-items: flex-end; gap: 1px; height: 14px; }
-  .es i { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; }
+  /* 走勢圖：每根長條固定滿高，用 scaleY 表示數值（動畫只改 transform） */
+  .es i { flex: 1; height: 100%; background: var(--accent); border-radius: 1px 1px 0 0; transform-origin: 50% 100%; transition: transform .3s ease; }
   .el { color: #e5e6ee; font-size: 9.5px; font-weight: 700; white-space: nowrap; }
   .ev2 { grid-column: 1 / -1; justify-self: start; font-size: 9px; color: #8b8c99; border: 1px solid #1f6f43; border-radius: 4px; padding: 0 .3rem; }
   .ev2 b { color: #4ade80; }
@@ -622,13 +626,9 @@ const units = [
   .ev .st.e2 { color: var(--warn); }
   .ev .st.e3 { color: #4ade80; }
   .ev .nt { color: #8b8c99; font-size: 10px; white-space: nowrap; }
-  /* 跑馬燈：近期事件往上輪播，滑鼠移上去暫停；減少動態效果時不播放 */
+  /* 跑馬燈：最新事件在最上方。異常演示循環（src/scripts/motion.ts）新增事件時，整列往下推、新的一筆淡入 */
   .tick { height: 48px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .tick .ev { height: 24px; }
-  .track { animation: dtick 21s linear infinite; }
-  .feed:hover .track, .feed:focus-within .track { animation-play-state: paused; }
-  @keyframes dtick { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
   .tm { color: #8b8c99; }
   .du { color: #8b8c99; }
   .tag { color: #a3a3b5; border: 1px solid #3a3d4a; border-radius: 4px; text-align: center; font-size: 10px; }
@@ -838,6 +838,11 @@ const units = [
   .ev.down .tag { color: var(--danger); border-color: var(--danger); }
   .ev.down .hn, .ev.down .msg, .ev.down .val { color: var(--danger); }
   .twmap .site.down { fill: var(--danger); filter: drop-shadow(0 0 3px rgba(242, 73, 92, .9)); }
+  /* 斷線漣漪：只在動畫播放時出現（data-mo 由 motion.ts 設定）；減少動態效果時不顯示 */
+  .twmap .rip { fill: none; stroke: var(--danger); stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+  .dash[data-mo='run'] .rip, .dash[data-mo='pause'] .rip { animation: rip 2s ease-out infinite; }
+  .dash[data-mo='pause'] .rip { animation-play-state: paused; }
+  @keyframes rip { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
   .maplg > span { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
   .maplg > span + span { margin-left: .4rem; }
   .maplg em { white-space: nowrap; }
@@ -905,7 +910,7 @@ const units = [
     .ev { grid-template-columns: 64px 1fr; }
     .tick { height: auto; -webkit-mask-image: none; mask-image: none; }
     .tick .ev { height: auto; }
-    .track { animation: none; display: grid; gap: .3rem; }
+    .track { display: grid; gap: .3rem; }
     .track > .ev:nth-child(n+3) { display: none; }
     .ev .du { display: none; }
     .ev .tag { display: none; }
@@ -944,6 +949,7 @@ const units = [
 </style>
 
 <script>
+  import { loop, once, counters, grow, numText } from '../../scripts/motion';
   // 示意資料：由元素上的代號推算，不對應任何真實設備
   const L = {
     zh: { st: '狀態', since: '上線時間', downAt: '異常發生', ip: 'IP 位址', up: '正常', warn: '警告', down: '斷線', site: '站點',
@@ -986,7 +992,7 @@ const units = [
       const [cls, st] = red ? ['bad', t.down] : warn ? ['wn', t.warn] : ['ok', t.up];
       return `<span class="tt">${esc(name)}.example.com</span><dl>`
         + `<dt>${t.st}</dt><dd class="${cls}">${st}</dd>`
-        + `<dt>${red ? t.downAt : t.since}</dt><dd${red ? ' class="bad"' : ''}>${red ? downTime[name] : since(x)}</dd><dt>${t.ip}</dt><dd>${ip}</dd></dl>`;
+        + `<dt>${red ? t.downAt : t.since}</dt><dd${red ? ' class="bad"' : ''}>${red ? (el.getAttribute('data-dt') ?? downTime[name]) : since(x)}</dd><dt>${t.ip}</dt><dd>${ip}</dd></dl>`;
     }
     const n = Number(el.getAttribute('data-site'));
     const dd = el.hasAttribute('data-down') ? Number(el.getAttribute('data-down')) : -1;
@@ -1104,4 +1110,137 @@ const units = [
     if (!cur) return;
     if (demo) demoAt(cur); else if (cur === document.activeElement) atEl(cur); else hide();
   }, { passive: true });
+
+  /* ---------- 動畫（透過 src/scripts/motion.ts 控制） ---------- */
+
+  const M = {
+    zh: { warn: '回應延遲偏高（警告）', down: 'Ping 逾時，設備無回應', up: '已恢復', open: '未確認', done: '已恢復', loss: '遺失 100%', both: 'Email · 即時通訊', rec: '恢復通知',
+      st: { '': '正常', w: '警告', r: '異常' }, dtx: (n: number) => `● 共 ${n} 台異常`, lgd: (n: number) => `異常 ${n}` },
+    en: { warn: 'Response time high (warning)', down: 'Ping timeout, device not responding', up: 'Recovered', open: 'Open', done: 'Resolved', loss: 'Loss 100%', both: 'Email · Chat', rec: 'Recovery sent',
+      st: { '': 'Up', w: 'Warning', r: 'Down' }, dtx: (n: number) => `● ${n} ${n > 1 ? 'devices' : 'device'} down`, lgd: (n: number) => `${n} down` },
+  };
+  const hms = (sec: number) => [Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60].map(pad).join(':');
+
+  // 1-1／1-2 總覽戰情：net-a2-01 固定斷線；net-a1-03 每 24 秒演示一次 正常 → 警告 → 斷線 → 恢復，
+  // 同一個計時器每 3 秒讓服務端點的延遲在 ±10% 內跳動、走勢圖往左移一格
+  document.querySelectorAll<HTMLElement>('.dash[data-v="war"]').forEach((d) => {
+    const t = M[d.dataset.lang === 'en' ? 'en' : 'zh'];
+    const all = (m: string) => d.querySelectorAll<HTMLElement>(`[data-m="${m}"]`);
+    const light = d.querySelector<HTMLElement>('[data-m="a103"]');
+    const track = d.querySelector<HTMLElement>('[data-m="track"]');
+    const tpl = track?.querySelector('.ev')?.cloneNode(true) as HTMLElement | undefined;
+    const feed0 = track?.innerHTML ?? '';
+    const eps = [...d.querySelectorAll<HTMLElement>('.ep[data-lat]')].map((ep) => {
+      const el = ep.querySelector<HTMLElement>('.el')!;
+      const bars = [...ep.querySelectorAll<HTMLElement>('.es i')];
+      const v0 = bars.map((b) => Number(b.dataset.v));
+      return { el, bars, base: Number(ep.dataset.lat), text0: el.textContent ?? '', v0, v: [...v0] };
+    });
+    let tick = 0;
+
+    const setLight = (k: '' | 'w' | 'r', at?: string) => {
+      if (!light) return;
+      light.classList.toggle('w', k === 'w');
+      light.classList.toggle('r', k === 'r');
+      if (light.hasAttribute('aria-label')) light.setAttribute('aria-label', `net-a1-03 ${t.st[k]}`);
+      if (k === 'r' && at) light.setAttribute('data-dt', `2026-12-29 ${at.slice(0, 5)}`); else light.removeAttribute('data-dt');
+    };
+    // Down 與 Healthy：最上方 KPI、網路群組 A、設備群組 A1、甜甜圈一起變
+    const setDown = (n: number) => {
+      all('dn').forEach((b) => { b.textContent = String(n); });
+      all('gdn').forEach((b) => { b.textContent = String(n); });
+      all('gbd').forEach((b) => { b.textContent = `Down ${n}`; });
+      all('hl').forEach((b) => { b.textContent = n > 1 ? '99.8%' : '99.9%'; });
+      all('ghl').forEach((b) => { b.textContent = n > 1 ? '99.8%' : '99.9%'; });
+      all('dtx').forEach((b) => { b.textContent = t.dtx(n); });
+      all('lgd').forEach((b) => { b.textContent = t.lgd(n); });
+      all('a1h').forEach((b) => { b.textContent = n > 1 ? '98%' : '100%'; b.classList.toggle('lo', n > 1); });
+    };
+    // 跑馬燈：在最上方插入一筆，整列往下推、新的一筆淡入；只留最新 6 筆
+    const push = (kind: 'w' | 'r' | 'u', at: string) => {
+      if (!track || !tpl) return;
+      const row = tpl.cloneNode(true) as HTMLElement;
+      const f = (c: string, v: string) => { const e = row.querySelector(`.${c}`); if (e) e.textContent = v; };
+      f('tm', at); f('du', kind === 'u' ? '-' : '00h 00m'); f('tag', 'Network'); f('hn', 'net-a1-03');
+      f('msg', kind === 'w' ? t.warn : kind === 'r' ? t.down : t.up);
+      f('val', kind === 'w' ? '186 ms / 150 ms' : kind === 'r' ? t.loss : 'Up');
+      f('st', kind === 'u' ? t.done : t.open);
+      f('nt', kind === 'w' ? 'Email' : kind === 'r' ? t.both : t.rec);
+      row.querySelector('.st')?.classList.remove('e1', 'e2', 'e3');
+      row.querySelector('.st')?.classList.add(kind === 'w' ? 'e2' : kind === 'r' ? 'e1' : 'e3');
+      row.classList.toggle('down', kind === 'r');
+      track.prepend(row);
+      const gap = parseFloat(getComputedStyle(track).rowGap) || 0;
+      const h = row.getBoundingClientRect().height + gap;
+      track.style.transition = 'none';
+      track.style.transform = `translateY(${-h}px)`;
+      row.style.opacity = '0';
+      void track.offsetWidth;
+      track.style.transition = 'transform .45s ease';
+      track.style.transform = '';
+      row.style.transition = 'opacity .45s ease';
+      row.style.opacity = '1';
+      while (track.children.length > 6) track.lastElementChild?.remove();
+    };
+    const jitter = () => eps.forEach((e) => {
+      const lat = Math.round(e.base * (0.9 + Math.random() * 0.2) * 10) / 10;
+      e.el.textContent = `${lat.toFixed(1)} ms`;
+      e.v.shift();
+      e.v.push(Math.round((0.25 + ((lat / e.base - 0.9) / 0.2) * 0.6) * 100) / 100);
+      e.bars.forEach((b, i) => { b.style.transform = `scaleY(${e.v[i]})`; });
+    });
+    // 模擬時鐘：接在固定斷線事件（10:08:43）之後，每 3 秒前進 3 秒
+    const now = () => hms(10 * 3600 + 9 * 60 + tick * 3);
+    const step = (fn?: (at: string) => void) => () => { const at = now(); jitter(); fn?.(at); tick++; };
+
+    loop({
+      root: d,
+      area: d.closest('.pvis') ?? d,
+      button: (d.closest('.pvis') ?? d).querySelector<HTMLButtonElement>('[data-mbtn]'),
+      period: 24000,
+      steps: [
+        [0, step()],
+        [3000, step()],
+        [6000, step((at) => { setLight('w'); push('w', at); })],
+        [9000, step()],
+        [12000, step((at) => { setLight('r', at); setDown(2); push('r', at); })],
+        [15000, step()],
+        [18000, step((at) => { setLight(''); setDown(1); push('u', at); })],
+        [21000, step()],
+      ],
+      // 不能播放動畫時回到原本畫面：只有 net-a2-01 斷線
+      reset: () => {
+        tick = 0;
+        setLight(''); setDown(1);
+        if (track) { track.innerHTML = feed0; track.style.transition = ''; track.style.transform = ''; }
+        eps.forEach((e) => { e.el.textContent = e.text0; e.v = [...e.v0]; e.bars.forEach((b, i) => { b.style.transform = `scaleY(${e.v0[i]})`; }); });
+      },
+    });
+  });
+
+  // 1-3 網路及線路：斷線漣漪是純 CSS 循環（只切換 data-mo）；線路負載長條捲到畫面時長出來一次
+  document.querySelectorAll<HTMLElement>('.dash[data-v="branch"]').forEach((d) => {
+    loop({ root: d, button: d.querySelector<HTMLButtonElement>('[data-mbtn]') });
+    const nets = d.querySelector('.nets');
+    const g = grow([...d.querySelectorAll('.ltab .ub i')], 600);
+    if (nets) once({ root: nets, pre: g.pre, play: () => g.run(), dur: 650, final: g.final });
+  });
+
+  // 1-4 線上服務、主機資訊：表格數字與使用率長條從 0 跑到目前的值，只播一次
+  const tables: [string, string, string][] = [
+    ['service', '.tr2 .lat, .tr2 .num', '.shr i'],
+    ['host', '.htr .num, .htr .ub em, .ptr .ub em', '.htr .ub i, .ptr .ub i'],
+  ];
+  tables.forEach(([v, nums, bars]) => document.querySelectorAll<HTMLElement>(`.dash[data-v="${v}"]`).forEach((d) => {
+    const n = counters([...d.querySelectorAll(nums)].map(numText).filter((x): x is Text => !!x));
+    const g = grow([...d.querySelectorAll(bars)], 800);
+    const body = d.querySelector('.body') ?? d;
+    once({
+      root: body,
+      pre: () => { n.pre(); g.pre(); },
+      play: (c) => { n.run(c, 800); g.run(); },
+      dur: 850,
+      final: () => { n.final(); g.final(); },
+    });
+  }));
 </script>

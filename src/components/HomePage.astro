@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import DashboardMock from './diagrams/DashboardMock.astro';
 import JiraFormMock from './diagrams/JiraFormMock.astro';
+import MotionButton from './page/MotionButton.astro';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { featuredNotes, seriesStats, getNotes, series } from '../data/notes';
@@ -63,7 +64,7 @@ const metrics = [
       <dl class="metrics">
         {metrics.map((m) => (
           <div class:list={['m', { hi: m.hi }]}>
-            <dt><span class="v mono">{m.v}</span>{m.u && <span class="u">{m.u}</span>}</dt>
+            <dt><span class="v mono" data-count aria-hidden="true">{m.v}</span><span class="visually-hidden">{m.v}</span>{m.u && <span class="u">{m.u}</span>}</dt>
             <dd>{m.l}</dd>
           </div>
         ))}
@@ -83,7 +84,7 @@ const metrics = [
             <h3><a href={url(lang, `/projects/${p.slug}`)}>{p.title[lang]}</a></h3>
             <p>{p.problem[lang]}</p>
             <p>{p.summary[lang]}</p>
-            <div class="pipe mono">{p.pipeline[lang].split(/\s*→\s*/).map((s, j, a) => <><span class="st">{s}{j < a.length - 1 ? ' →' : ''}</span>{j < a.length - 1 ? ' ' : ''}</>)}</div>
+            <div class="pipe mono" data-seq>{p.pipeline[lang].split(/\s*→\s*/).map((s, j, a) => <><span class="st">{s}{j < a.length - 1 && <span class="ar"> →</span>}</span>{j < a.length - 1 ? ' ' : ''}</>)}</div>
             <dl class="pst">{p.stats.map((m) => <div><dt class="mono">{typeof m.value === 'string' ? m.value : m.value[lang]}</dt><dd>{m.label[lang]}</dd></div>)}</dl>
             <a class="more" href={url(lang, `/projects/${p.slug}`)}>{zh ? '看完整專案 →' : 'Read the case study →'}</a>
           </div>
@@ -93,6 +94,7 @@ const metrics = [
                 ? <div class="zoom"><DashboardMock lang={lang} variant="war" tips={false} compact /></div>
                 : <div class="jzoom"><JiraFormMock lang={lang} compact /></div>}
             </a>
+            {p.slug === 'monitoring-platform' && <MotionButton lang={lang} dark />}
             <p class="cap">
               <span>{zh ? '示意畫面，名稱與數據皆為模擬' : 'Illustrative mockup: names and figures are simulated'}</span>
               {p.slug === 'monitoring-platform' && <a href={url(lang, `/projects/${p.slug}#dash-war`)}>{zh ? '看完整儀表板 →' : 'See all dashboards →'}</a>}
@@ -211,7 +213,10 @@ const metrics = [
   .pst dt { font-weight: 600; color: var(--text); font-size: 1.35rem; line-height: 1.2; }
   .pst dd { margin: 0; color: var(--muted); font-size: .85rem; }
   .more { font-weight: 600; }
-  .pvis { min-width: 0; overflow: hidden; }
+  .pvis { position: relative; min-width: 0; overflow: hidden; }
+  /* 異常演示的暫停鈕：放在連結外面（按鈕不能包在連結裡），疊在縮圖標題列右側 */
+  .pvis :global(.mbtn) { position: absolute; top: 5px; right: 8px; z-index: 2; }
+  .zoom :global(.bar) { padding-right: 2.6rem; }
   .pimg { display: block; }
   .pimg:hover { text-decoration: none; }
   /* 戰情儀表板以 1040px 的桌機版面繪製，再縮放到欄寬（比例由下方 script 依欄寬計算，CSS 值為備援） */

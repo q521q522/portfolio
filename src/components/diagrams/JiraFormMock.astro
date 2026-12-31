@@ -2,24 +2,28 @@
 // Jira 申請表單示意圖（依實際版面重繪）
 // 專案、平台、主機名稱皆為示意
 import type { Lang } from '../../i18n';
+import MotionButton from '../page/MotionButton.astro';
 // compact：首頁縮圖用，只留下拉選單欄位（申請類型、平台、Action、目標 VM），下拉選單收起
 interface Props { lang: Lang; compact?: boolean }
 const { lang, compact = false } = Astro.props;
 const zh = lang === 'zh';
 
 const tabs = zh ? ['主要欄位', '快照／電源', '建立 VM'] : ['Main', 'Snapshot / Power', 'VM creation'];
+// 自動填表演示：沒選之前顯示的提示字
+const ph = zh ? '請選擇' : 'Select';
 const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power On', 'VM Power Off', 'VM Creation'];
 ---
 
-<div class:list={['jf', { cmp: compact }]} aria-label={zh ? 'Jira 申請表單示意圖' : 'Illustrative Jira request form'}>
+<div class:list={['jf', { cmp: compact }]} aria-label={zh ? 'Jira 申請表單示意圖' : 'Illustrative Jira request form'} data-jf={compact ? 'once' : 'loop'}>
   <div class="bar">
     <span class="dots"><i></i><i></i><i></i></span>
     <span class="crumb"><span class="cp">{zh ? 'VM 自助服務 › ' : 'VM self-service › '}</span>{zh ? '建立申請單' : 'Create request'}</span>
+    {!compact && <MotionButton lang={lang} dark />}
   </div>
   <div class="body">
     <div class="row">
       <label>{zh ? '申請類型' : 'Request type'}<b>*</b></label>
-      <span class="sel">VMware <em>▾</em></span>
+      <span class="sel" data-ph={ph}><span class="v">VMware</span> <em>▾</em></span>
       <span class="hint">VMware / Hyper-V</span>
     </div>
     <div class="tabs">{tabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}</div>
@@ -35,13 +39,13 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
     </>}
     <div class="row">
       <label>{zh ? '平台' : 'Platform'}<b>*</b></label>
-      <span class="sel">vCenter A <em>▾</em></span>
+      <span class="sel" data-ph={ph}><span class="v">vCenter A</span> <em>▾</em></span>
       <span class="hint">{zh ? '請選擇正確的平台位置' : 'Pick the correct platform'}</span>
     </div>
     <div class="row top">
       <label>Action<b>*</b></label>
       <div class="dd">
-        <span class="sel act">Snapshot Create <em>▾</em></span>
+        <span class="sel act" data-ph={ph}><span class="v">Snapshot Create</span> <em>▾</em></span>
         {compact
           ? <span class="hint">{zh ? `${actions.length} 種操作，下拉選擇` : `${actions.length} actions to pick from`}</span>
           : <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>}
@@ -49,7 +53,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
     </div>
     <div class="row">
       <label>{zh ? '目標 VM' : 'Target VM'}<b>*</b></label>
-      <span class="sel">app-01 <em>▾</em></span>
+      <span class="sel" data-ph={ph}><span class="v">app-01</span> <em>▾</em></span>
     </div>
     {!compact && <div class="row">
       <label>{zh ? '預計執行時間' : 'Run at'}</label>
@@ -60,10 +64,11 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       <span class="btn2">{zh ? '取消' : 'Cancel'}</span>
     </div>
   </div>
+  <span class="toast" aria-hidden="true"><i></i>{zh ? '已送出' : 'Submitted'} · WAITING FOR APPROVAL</span>
 </div>
 
 <style>
-  .jf { border-radius: var(--mock-radius); overflow: hidden; background: #111217; border: 1px solid #23242c; box-shadow: var(--mock-shadow); font-size: 12px; color: #d8d9e0; }
+  .jf { position: relative; border-radius: var(--mock-radius); overflow: hidden; background: #111217; border: 1px solid #23242c; box-shadow: var(--mock-shadow); font-size: 12px; color: #d8d9e0; }
   .bar { display: flex; align-items: center; gap: .9rem; padding: .55rem .9rem; background: #181a20; border-bottom: 1px solid #23242c; }
   .dots { display: flex; gap: 5px; }
   .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b45; }
@@ -92,10 +97,94 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
   .dd li.cur { background: #3b3f52; color: #fff; }
   .foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .4rem; padding-top: .7rem; border-top: 1px solid #23242c; }
   .btn2 { padding: .3rem .8rem; border-radius: 4px; color: #c9cad3; font-weight: 700; }
-  .btn2.pr { background: #f6f5f1; color: #17181b; }
+  .btn2.pr { background: #f6f5f1; color: #17181b; transition: transform .15s ease, opacity .15s ease; }
+  /* 自動填表演示（src/scripts/motion.ts）：尚未選擇、送出按下、送出後的提示 */
+  .bar :global(.mbtn) { margin-left: auto; }
+  .sel { transition: border-color .2s, box-shadow .2s; }
+  .sel.emp { color: #6b6c78; }
+  .btn2.pr.press { transform: scale(.94); opacity: .8; }
+  .toast { position: absolute; right: 1.1rem; bottom: 3.3rem; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border-radius: 4px; background: #1c1e26; border: 1px solid #343645; color: #e5e6ee; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+  .toast i { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+  .toast.show { opacity: 1; transform: none; }
   @media (max-width: 520px) {
     .row { grid-template-columns: 78px 1fr; }
     .hint { grid-column: 2; }
     .inp { grid-column: 2; }
   }
 </style>
+
+<script>
+  // 3-3 自動填表演示：申請類型 → 平台 → Action → 目標 VM → 按下送出 → 角落提示 → 停 3 秒 → 重來
+  // 專案頁循環（約 14 秒一輪）；首頁縮圖只播一次，停在送出後的畫面。下拉選單直接換成選好的值並淡入，不展開清單
+  import { loop, once } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.jf[data-jf]').forEach((f) => {
+    const sels = [...f.querySelectorAll<HTMLElement>('.sel[data-ph]')].map((el) => {
+      const v = el.querySelector<HTMLElement>('.v')!;
+      return { el, v, val: v.textContent ?? '', act: el.classList.contains('act') };
+    });
+    const cur = f.querySelector<HTMLElement>('.dd li.cur');
+    const btn = f.querySelector<HTMLElement>('.btn2.pr');
+    const toast = f.querySelector<HTMLElement>('.toast');
+    const focusOn = (i: number) => sels.forEach((s, j) => s.el.classList.toggle('act', j === i));
+    const empty = () => {
+      sels.forEach((s) => { s.el.classList.add('emp'); s.v.style.transition = 'none'; s.v.style.opacity = ''; s.v.textContent = s.el.dataset.ph ?? ''; });
+      focusOn(-1);
+      cur?.classList.remove('cur');
+      toast?.classList.remove('show');
+      btn?.classList.remove('press');
+    };
+    const fill = (i: number) => {
+      const s = sels[i];
+      if (!s) return;
+      s.v.style.transition = 'none';
+      s.v.style.opacity = '0';
+      s.v.textContent = s.val;
+      s.el.classList.remove('emp');
+      void s.v.offsetWidth;
+      s.v.style.transition = 'opacity .35s ease';
+      s.v.style.opacity = '1';
+      focusOn(i);
+      if (i === 2) cur?.classList.add('cur');
+    };
+    const press = (on: boolean) => btn?.classList.toggle('press', on);
+    const submitted = () => { press(false); focusOn(-1); toast?.classList.add('show'); };
+    // 原本的畫面：填好的表單（減少動態效果時顯示）
+    const filled = () => {
+      sels.forEach((s) => { s.el.classList.remove('emp'); s.v.textContent = s.val; s.v.style.transition = ''; s.v.style.opacity = ''; s.el.classList.toggle('act', s.act); });
+      cur?.classList.add('cur');
+      press(false);
+      toast?.classList.remove('show');
+    };
+
+    if (f.dataset.jf === 'loop') {
+      loop({
+        root: f,
+        button: f.querySelector<HTMLButtonElement>('[data-mbtn]'),
+        period: 14000,
+        steps: [
+          [0, empty],
+          [1500, () => fill(0)],
+          [3500, () => fill(1)],
+          [5500, () => fill(2)],
+          [7500, () => fill(3)],
+          [9000, () => press(true)],
+          [9250, submitted],
+          [12250, () => toast?.classList.remove('show')],
+        ],
+        reset: filled,
+      });
+    } else {
+      once({
+        root: f,
+        pre: empty,
+        play: (c) => {
+          [0, 1, 2, 3].forEach((i) => c.at(300 + i * 600, () => fill(i)));
+          c.at(2700, () => press(true));
+          c.at(2950, submitted);
+        },
+        dur: 3200,
+        final: () => { filled(); focusOn(-1); toast?.classList.add('show'); },
+      });
+    }
+  });
+</script>

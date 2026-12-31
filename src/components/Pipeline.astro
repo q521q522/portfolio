@@ -1,11 +1,12 @@
 ---
 // 一行等寬文字的流程：放在淺色底區塊裡，只在箭頭後換行，單一步驟不會被拆開
-interface Props { text: string; size?: 'sm' | 'md' }
-const { text, size = 'sm' } = Astro.props;
+// seq：捲到畫面時每一步依序亮起（只播一次，src/scripts/motion.ts）；首頁與專案列表使用
+interface Props { text: string; size?: 'sm' | 'md'; seq?: boolean }
+const { text, size = 'sm', seq = false } = Astro.props;
 const steps = text.split(' → ');
 ---
 
-<div class:list={['pipe', 'mono', size]}>{steps.map((s, i) => <span class="st">{s}{i < steps.length - 1 && ' →'}</span>)}</div>
+<div class:list={['pipe', 'mono', size]} data-seq={seq ? '' : undefined}>{steps.map((s, i) => <span class="st">{s}{i < steps.length - 1 && <span class="ar"> →</span>}</span>)}</div>
 
 <style>
   .pipe { display: flex; flex-wrap: wrap; gap: .15rem .5rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; color: var(--text); line-height: 1.6; }

@@ -47,10 +47,10 @@ const runs = [
         {stages.map((s) => <span class="sh">{s}</span>)}
         <span class="lbl">{zh ? '平均' : 'Avg'}</span>
         {avg.map((a) => <span class="avg">{a}<i></i></span>)}
-        {runs.map((r) => (
+        {runs.map((r, ri) => (
           <>
-            <span class="bn"><b>{r.b}</b><em>✓</em></span>
-            {r.t.map((t, i) => <span class:list={['cell', { long: r.long && i === 3 }]}>{t}</span>)}
+            <span class="bn"><b>{r.b}</b><em data-run={ri === 0 ? '' : undefined}>✓</em></span>
+            {r.t.map((t, i) => <span class:list={['cell', { long: r.long && i === 3 }]} data-run={ri === 0 ? '' : undefined}>{t}</span>)}
           </>
         ))}
       </div>
@@ -86,9 +86,37 @@ const runs = [
   .avg i { position: absolute; left: 15%; right: 15%; bottom: 2px; height: 3px; border-radius: 2px; background: #3b82f6; opacity: .7; }
   .bn { display: flex; flex-direction: column; justify-content: center; font-family: var(--mono, monospace); font-size: 10.5px; color: #a3a3b5; }
   .bn em { font-style: normal; color: #4ade80; }
-  .cell { text-align: center; padding: .55rem 0; background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .22); border-radius: 4px; color: #bbf7d0; font-variant-numeric: tabular-nums; }
+  .cell { position: relative; transition: background-color .25s ease, border-color .25s ease, color .25s ease; text-align: center; padding: .55rem 0; background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .22); border-radius: 4px; color: #bbf7d0; font-variant-numeric: tabular-nums; }
   .cell.long { background: rgba(74, 222, 128, .22); font-weight: 700; color: #fff; }
+  /* 3-2 最新一次（#n）依序跑完：等待 → 執行中 → 填上時間（src/scripts/motion.ts） */
+  .cell.pend { background: #181a20; border-color: #23242c; color: transparent; }
+  .cell.run { background: rgba(59, 130, 246, .16); border-color: rgba(96, 165, 250, .5); color: transparent; }
+  .cell.run::after { content: '···'; position: absolute; inset: 0; display: grid; place-items: center; color: #93c5fd; font-weight: 700; letter-spacing: .1em; }
+  .bn em { transition: opacity .25s ease; }
+  .bn em.pend { opacity: 0; }
   .cap { margin: .7rem 0 0; color: #8b8c99; font-size: 11px; }
   @media (max-width: 900px) { .rs { grid-template-columns: 1fr; } }
   @media (max-width: 480px) { .sh { font-size: 9.5px; } .cell { font-size: 10.5px; } }
 </style>
+
+<script>
+  // 3-2 捲到畫面時，最上面那一列（#n）的 Start → Post 依序跑完（每格約 0.6 秒，共約 3 秒），只播一次；其他列維持靜態
+  import { once } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.rs .sv').forEach((sv) => {
+    const cells = [...sv.querySelectorAll<HTMLElement>('.cell[data-run]')];
+    const ok = sv.querySelector<HTMLElement>('em[data-run]');
+    once({
+      root: sv,
+      pre: () => { cells.forEach((c) => { c.classList.remove('run'); c.classList.add('pend'); }); ok?.classList.add('pend'); },
+      play: (c) => {
+        cells.forEach((el, i) => {
+          c.at(i * 600, () => { el.classList.remove('pend'); el.classList.add('run'); });
+          c.at(i * 600 + 450, () => el.classList.remove('run'));
+        });
+        c.at(cells.length * 600, () => ok?.classList.remove('pend'));
+      },
+      dur: cells.length * 600 + 200,
+      final: () => { cells.forEach((el) => el.classList.remove('pend', 'run')); ok?.classList.remove('pend'); },
+    });
+  });
+</script>
