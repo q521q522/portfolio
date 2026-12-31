@@ -91,6 +91,7 @@ const ogAlt = lang === 'zh'
         </a>
         <span class="copy">© {new Date().getFullYear()} {profile.name.en} · {t.footer}</span>
         <span class="links">
+          <button type="button" class="mall" data-mall aria-pressed="false" hidden><span class="sw" aria-hidden="true"></span>{lang === 'zh' ? '暫停全站動畫' : 'Pause all animations'}</button>
           <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           <a href={profile.github} target="_blank" rel="noopener">GitHub</a>
         </span>
@@ -98,6 +99,16 @@ const ogAlt = lang === 'zh'
     </footer>
   </body>
 </html>
+
+<script>
+  // 全站動畫：頁尾開關（存在 localStorage）與段落進場；其他動畫在各元件裡透過同一個模組控制
+  import { bindGlobalToggle, reveal, pipeSeq, countUp } from '../scripts/motion';
+  const b = document.querySelector<HTMLButtonElement>('[data-mall]');
+  if (b) bindGlobalToggle(b);
+  reveal([...document.querySelectorAll('main .section > .container')]);
+  document.querySelectorAll<HTMLElement>('.pipe[data-seq]').forEach(pipeSeq);
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => countUp(el));
+</script>
 
 <style>
   .site-header {
@@ -123,6 +134,16 @@ const ogAlt = lang === 'zh'
   .links { display: flex; gap: 1.2rem; }
   .links a { color: var(--muted); }
   .links a:hover { color: var(--text); }
+  .links { align-items: center; flex-wrap: wrap; }
+  .mall { display: inline-flex; align-items: center; gap: .45rem; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+  .mall:hover { color: var(--text); }
+  .mall:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .mall[hidden] { display: none; }
+  /* 小開關：按下（已暫停）時填滿重點色 */
+  .sw { position: relative; width: 24px; height: 14px; border-radius: 7px; border: 1px solid var(--muted); flex: none; transition: background-color .2s, border-color .2s; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: transform .2s, background-color .2s; }
+  .mall[aria-pressed='true'] .sw { background: var(--accent); border-color: var(--accent); }
+  .mall[aria-pressed='true'] .sw::after { background: var(--surface); transform: translateX(10px); }
 
   @media (max-width: 560px) {
     .bar { gap: .3rem 1rem; }

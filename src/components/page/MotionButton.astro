@@ -1,0 +1,14 @@
+---
+// 循環動畫的暫停／播放按鈕：由 src/scripts/motion.ts 控制（沒有 JS 或不能播放動畫時維持隱藏）
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang; dark?: boolean }
+const { lang, dark = false } = Astro.props;
+const zh = lang === 'zh';
+const pause = zh ? '暫停動畫' : 'Pause animation';
+const play = zh ? '播放動畫' : 'Play animation';
+---
+
+<button type="button" class:list={['mbtn', { dk: dark }]} data-mbtn data-pause={pause} data-play={play} aria-label={pause} aria-pressed="false" title={pause} hidden>
+  <svg class="iz" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="1.2" width="2.3" height="7.6" rx=".6" /><rect x="6.1" y="1.2" width="2.3" height="7.6" rx=".6" /></svg>
+  <svg class="ip" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.4 1.3 L8.8 5 L2.4 8.7 Z" /></svg>
+</button>

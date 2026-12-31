@@ -196,3 +196,23 @@ code { font-family: var(--mono); font-size: .92em; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+/* 動畫（src/scripts/motion.ts）：段落進場只在 JS 判定可以播放時才加上，沒有 JS 時內容照常顯示 */
+.mo-rv { opacity: 0; transform: translateY(8px); }
+.mo-rv.mo-in { opacity: 1; transform: none; transition: opacity .3s ease, transform .3s ease; }
+@media print { .mo-rv { opacity: 1; transform: none; } }
+/* 循環動畫的暫停／播放按鈕（MotionButton.astro）；dk＝放在深色示意畫面上 */
+.mbtn { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+.mbtn:hover { color: var(--text); border-color: var(--muted); }
+.mbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mbtn[hidden] { display: none; }
+.mbtn svg { width: 10px; height: 10px; fill: currentColor; }
+.mbtn .ip, .mbtn[aria-pressed='true'] .iz { display: none; }
+.mbtn[aria-pressed='true'] .ip { display: block; }
+.mbtn.dk { border-color: #2b2c36; background: #181a20; color: #8b8c99; }
+.mbtn.dk:hover { color: #e5e6ee; border-color: #3a3d4a; }
+/* 等寬流程文字（首頁、專案列表）：捲到畫面時依序亮起；最後狀態＝步驟主文字色、箭頭重點色 */
+.pipe[data-seq] .ar { color: var(--accent); }
+.pipe[data-seq] .st { transition: color .2s ease; }
+.pipe[data-seq] .ar { transition: color .2s ease; }
+.pipe.mo-pre .st:not(.lit), .pipe.mo-pre .st:not(.lit) .ar { color: var(--muted); }

@@ -13,7 +13,7 @@ const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ?
   <span class="eyebrow">{p.area[lang]}</span>
   <h3>{p.title[lang]}</h3>
   <p class="role">{p.role[lang]}</p>
-  <div class="pw"><Pipeline text={p.pipeline[lang]} /></div>
+  <div class="pw"><Pipeline text={p.pipeline[lang]} seq /></div>
   <p class="summary">{p.summary[lang]}</p>
   <div class="stats">
     {p.stats.map((s) => (
