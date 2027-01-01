@@ -26,14 +26,12 @@
   --metric-soft: rgba(63, 95, 138, .07);
   --metric-line: rgba(63, 95, 138, .6);
   --ok: var(--success);
-  --warn: #935E09; /* 小字也要有 4.5:1 的對比（淺色底上） */
+  --warn: #A86A0C;
   --bad: var(--danger);
   --grad: #B4431B;
-  /* 圓角只有兩種：區塊 8px、小元件（標籤、按鈕、目錄）6px */
   --radius: 8px;
-  --radius-sm: 6px;
   /* 深色示意視窗：同一組圓角與陰影，讓它們從米白底上浮起 */
-  --mock-radius: 8px;
+  --mock-radius: 10px;
   --mock-shadow: 0 1px 2px rgba(23, 24, 27, .06), 0 14px 32px -16px rgba(23, 24, 27, .45);
   --shadow: none;
   --font: "Inter Variable", "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -107,12 +105,12 @@ p { margin: 0 0 1em; }
 
 /* 段落編號（對應架構圖上的 ①–④） */
 :root { --num-solid-bg: var(--text); --num-solid-fg: var(--bg); --num-line: var(--accent); --num-fill: var(--surface); }
-/* 編號（元件 SecNum / StepMark）：全站只用一種外觀＝外框圓；solid 與 outline 兩個 class 保留給元件使用，長得一樣。
+/* 編號兩種樣式（元件 SecNum / StepMark）：實心＝段落編號，外框＝步驟或說明標記。
    顏色在根元素就解析好，所以放進深色示意圖裡也是同一組顏色。 */
 .nbadge { display: inline-grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-family: var(--font); font-size: .75rem; font-weight: 700; font-style: normal; line-height: 1; letter-spacing: 0; }
 .nbadge.sm { width: 1.15rem; height: 1.15rem; }
 .nbadge.lg { width: 1.6rem; height: 1.6rem; font-size: .85rem; }
-.nbadge.solid { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
+.nbadge.solid { background: var(--num-solid-bg); color: var(--num-solid-fg); }
 .nbadge.outline { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
 .eyebrow .nbadge { margin-right: .45rem; vertical-align: 1px; }
 
@@ -147,7 +145,7 @@ p { margin: 0 0 1em; }
 .tag {
   font-size: .78rem;
   padding: .12rem .5rem;
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   background: transparent;
   border: 1px solid var(--border);
   color: var(--muted);
@@ -159,7 +157,7 @@ p { margin: 0 0 1em; }
   align-items: center;
   gap: .5rem;
   padding: .65rem 1.2rem;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   font-weight: 600;
   font-size: .95rem;
   border: 1px solid var(--text);

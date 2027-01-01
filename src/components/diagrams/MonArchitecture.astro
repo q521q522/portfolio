@@ -231,10 +231,8 @@ const pipes = [
   .head-i { fill: var(--muted); }
   .pill { fill: var(--surface-2); stroke: var(--border); }
   .pt { fill: var(--text); font-size: 12.4px; font-weight: 600; }
-  /* 編號：和全站的 SecNum 同一種外框圓 */
-  .mk circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
-  .mk text { fill: var(--accent); font-size: 13px; font-weight: 700; }
-  .mk:hover text, .mk:focus-visible text { fill: var(--surface); }
+  .mk circle { fill: var(--text); }
+  .mk text { fill: var(--bg); font-size: 13px; font-weight: 700; }
   .mk:hover circle, .mk:focus-visible circle { fill: var(--accent); }
   .lk:hover .box.key, .lk:hover .box.grafana, .lk:hover .src { stroke-width: 2.6; }
   .lk:focus-visible, .mk:focus-visible { outline: 2px solid var(--accent); }
@@ -249,7 +247,7 @@ const pipes = [
   .msrc { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
   .msrc div { display: grid; gap: .25rem; align-content: start; padding: .55rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
   .msrc b { color: var(--text); font-size: .86rem; }
-  .c { font-size: .78rem; font-weight: 600; color: var(--text); padding: .1rem .4rem; border-radius: var(--radius-sm); line-height: 1.4; }
+  .c { font-size: .78rem; font-weight: 600; color: var(--text); padding: .1rem .4rem; border-radius: 5px; line-height: 1.4; }
   .c.L { background: var(--log-soft); border: 1px solid var(--log-line); }
   .c.M { background: var(--metric-soft); border: 1px dashed var(--metric-line); }
   .lanes { display: grid; grid-template-columns: 1.25fr 1fr; gap: .6rem; padding-top: .4rem; border-top: 2px solid var(--log); }
