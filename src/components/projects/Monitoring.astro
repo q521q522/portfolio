@@ -99,7 +99,7 @@ const toc = [
       <h2>{zh ? '看得到、收得齊、會主動講話' : 'See everything, collect everything, speak up first'}</h2>
       <div class="grid grid-4" style="margin-top:1.5rem">
         {goals.map((g) => (
-          <div class="card goal">
+          <div class="cell goal">
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -118,7 +118,7 @@ const toc = [
           ? '日誌由 Beats 推送到 Kafka，Logstash 依來源分流後寫入 Elasticsearch；指標由 Prometheus 定期向各 Exporter 抓取。兩條管線最後都匯入 Grafana，統一呈現與告警。'
           : 'Beats push logs into Kafka; Logstash routes them by source into Elasticsearch. Prometheus scrapes the exporters. Both pipelines land in Grafana for one view and one alerting layer.'}
       </p>
-      <figure class="figure card arch"><MonArchitecture lang={lang} /></figure>
+      <figure class="figure card arch wide"><MonArchitecture lang={lang} /></figure>
     </div>
   </section>
 
@@ -213,7 +213,7 @@ const toc = [
 
 
   .stack { list-style: none; padding: 0; margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-  .stack li { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .75rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: .88rem; }
+  .stack li { display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .6rem; border-radius: var(--radius-sm); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: .84rem; }
   .stack em { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: .8rem; }
 
   .note { color: var(--muted); font-size: .86rem; margin-top: 2rem; }

@@ -44,7 +44,7 @@ const metrics = [
           <a class="btn ghost" href={url(lang, '/notes')}>{zh ? '看技術筆記' : 'Read the notes'}</a>
         </div>
       </div>
-      <!-- 右側：證照徽章（順序同 profile.certifications） -->
+      <!-- 證照：標題下方一整列（順序同 profile.certifications） -->
       <aside class="hside" aria-label={zh ? '證照' : 'Certifications'}>
         <p class="hsl">{zh ? '證照' : 'Certifications'}</p>
         <ul class="hbadges">{badges.map((c) => {
@@ -74,7 +74,7 @@ const metrics = [
 
   <section class="section" id="work">
     <div class="container">
-      <h2>{zh ? '代表專案' : 'Key projects'}</h2>
+      <h2 class="rail">{zh ? '代表專案' : 'Key projects'}</h2>
       <p class="sub">{zh ? '兩個都是我從規劃、建置到上線一人負責的系統。' : 'I planned, built and launched both of these systems on my own.'}</p>
 
       {projects.map((p, i) => (
@@ -108,7 +108,7 @@ const metrics = [
   <!-- 技術範圍：證照已在首頁上方，這裡只放技術範圍（四欄），完整分級在關於頁 -->
   <section class="section" id="skills">
     <div class="container">
-      <div class="skh">
+      <div class="skh rail">
         <h2>{zh ? '技術範圍' : 'Technical scope'}</h2>
         <a class="more" href={url(lang, '/about') + '#skills'}>{zh ? '完整技術能力 →' : 'Full skills list →'}</a>
       </div>
@@ -122,7 +122,7 @@ const metrics = [
 
   <section class="section" id="notes">
     <div class="container">
-      <div class="nhead">
+      <div class="nhead rail">
         <h2>{zh ? '技術筆記' : 'Technical notes'}</h2>
         <a href={url(lang, '/notes')}>{zh ? `全部 ${total} 篇 →` : `All ${total} notes →`}</a>
       </div>
@@ -146,7 +146,7 @@ const metrics = [
   </section>
 
   <section class="section" id="contact">
-    <div class="container">
+    <div class="container mgrid">
       <h2>{zh ? '一起聊聊基礎架構與自動化' : 'Let’s talk infrastructure and automation'}</h2>
       <p class="sub">{zh ? '想進一步了解我的經歷或專案細節，歡迎透過 LinkedIn 聯繫。' : 'Want to know more about my background or the projects? Reach out on LinkedIn.'}</p>
       <p class="cv">{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>
@@ -174,23 +174,25 @@ const metrics = [
 </script>
 
 <style>
-  .hero { padding: 4.5rem 0 3.5rem; }
-  .hero h1 { max-width: 720px; }
-  .hero .lead { max-width: 600px; }
+  .hero { padding: 5rem 0 3rem; }
+  .hero .lead { max-width: 640px; font-size: 1.12rem; }
   .nw { white-space: nowrap; }
   .kicker { font-size: .82rem; color: var(--muted); margin-bottom: 1.2rem; }
-  .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); line-height: 1.35; margin-bottom: 1.2rem; }
+  .hero h1 { font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.2; margin-bottom: 1.4rem; }
   .cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 
   .metrics { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; border-top: 1px solid var(--border); }
   .m { padding: 1.6rem 1.2rem 1.8rem; }
-  .hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
-  .hside { border-left: 1px solid var(--border); padding-left: 2.4rem; }
-  .hsl { font-size: .82rem; font-weight: 650; color: var(--muted); letter-spacing: .04em; margin: 0 0 .8rem; }
-  .hbadges { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem .6rem; }
-  .hbadges a, .hbadges .nl { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--text); font-size: .8rem; font-weight: 600; text-align: center; }
+  /* 證照列：灰階小徽章排成一列，滑鼠移上去或鍵盤 focus 才顯示原色 */
+  .hside { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.2rem; margin-top: 3.2rem; padding-top: 1.3rem; border-top: 1px solid var(--border); }
+  .hsl { font-size: .82rem; font-weight: 650; color: var(--muted); letter-spacing: .04em; margin: 0; }
+  .hbadges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem 1.8rem; }
+  .hbadges a, .hbadges .nl { display: flex; align-items: center; gap: .55rem; color: var(--text); font-size: .82rem; font-weight: 600; }
   .hbadges a:hover { text-decoration: none; color: var(--accent); }
-  .hbadges img { width: 72px; height: 72px; object-fit: contain; }
+  .hside .small { margin-left: auto; }
+  /* 證照圖示：單色、小一點，不跟標題搶視線；滑鼠移上去或鍵盤 focus 才顯示原色 */
+  .hbadges img { width: 40px; height: 40px; object-fit: contain; filter: grayscale(1); opacity: .85; transition: filter .2s, opacity .2s; }
+  .hbadges a:hover img, .hbadges a:focus-visible img { filter: none; opacity: 1; }
   .m:first-child { padding-left: 0; }
   .m + .m { border-left: 1px solid var(--border); }
   .m dt { display: flex; align-items: baseline; gap: .35rem; }
@@ -200,9 +202,15 @@ const metrics = [
   .m.hi .v { color: var(--accent); }
 
   .sub { color: var(--muted); margin-bottom: 2.4rem; }
+  /* 左欄裡的段落標題縮小一級，右欄內容從第一行開始 */
+  @media (min-width: 1200px) {
+    h2.rail, .rail h2 { font-size: 1.25rem; }
+    .skh.rail, .nhead.rail { display: grid; gap: .6rem; justify-content: start; margin: 0; }
+    .nlist, .scope { margin-top: 0; }
+  }
 
   .proj > * { min-width: 0; }
-  .proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; padding: 2.6rem 0; border-top: 1px solid var(--border); align-items: start; }
+  .proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 3rem; padding: 2.6rem 0; border-top: 1px solid var(--border); align-items: start; }
   .pk { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
   .proj h3 { font-size: 1.35rem; margin-bottom: .9rem; }
   .proj h3 a { color: var(--text); }
@@ -256,18 +264,16 @@ const metrics = [
 
 
 
-  /* 數字卡：900px 以下改兩欄，最後一格（80%）橫跨整列 */
+  /* 數字：900px 以下改成規格表，一列一個數字（左數字、右說明），不會有落單的格子 */
   @media (max-width: 899px) {
-    .metrics { grid-template-columns: 1fr 1fr; }
-    .m, .m + .m { padding: 1.2rem 1rem; border-left: 1px solid var(--border); }
-    .m:nth-child(odd), .m + .m:nth-child(odd) { padding-left: 0; border-left: none; }
-    .m:nth-child(n+3), .m + .m:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .m.hi, .m + .m.hi { grid-column: 1 / -1; }
+    .metrics { grid-template-columns: 1fr; }
+    .m, .m + .m { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-left: 0; }
+    .m + .m { border-top: 1px solid var(--border); }
+    .m dd { margin: 0; text-align: right; }
+    .v { font-size: 1.5rem; }
   }
   @media (max-width: 960px) {
-    .hgrid { grid-template-columns: 1fr; gap: 1.8rem; }
-    .hside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 1.3rem; }
-    .hbadges { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .hside { margin-top: 2.4rem; }
     .proj { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 
     .scope { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; }
@@ -275,8 +281,11 @@ const metrics = [
   @media (max-width: 767px) {
     .hero { padding: 2rem 0 2rem; }
     .hero h1 { font-size: 1.8rem; }
-    .hbadges img { width: 52px; height: 52px; }
-    .hbadges a, .hbadges .nl { font-size: .75rem; }
+    .hside { display: block; }
+    .hsl { margin-bottom: .8rem; }
+    .hbadges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem .6rem; margin-bottom: .9rem; }
+    .hbadges img { width: 36px; height: 36px; }
+    .hbadges a, .hbadges .nl { font-size: .78rem; gap: .45rem; }
     .zoom { width: 270px; }
     .zoom :global(.war.cmp .kpis) { gap: .3rem; padding: .5rem .55rem; }
     .zoom :global(.war.cmp .kpis b) { font-size: .95rem; }
@@ -285,9 +294,6 @@ const metrics = [
     .zoom :global(.rng) { display: none; }
     .nlist li { grid-template-columns: 1fr; gap: .3rem; }
   }
-  /* 6 張徽章在 375px 一列放得下 */
-  @media (max-width: 479px) {
-    .hbadges { gap: 1rem .3rem; }
-    .hbadges img { width: 44px; height: 44px; }
-  }
+  /* 320px：兩欄 */
+  @media (max-width: 359px) { .hbadges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

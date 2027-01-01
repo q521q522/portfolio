@@ -26,16 +26,18 @@
   --metric-soft: rgba(63, 95, 138, .07);
   --metric-line: rgba(63, 95, 138, .6);
   --ok: var(--success);
-  --warn: #A86A0C;
+  --warn: #935E09; /* 小字也要有 4.5:1 的對比（淺色底上） */
   --bad: var(--danger);
   --grad: #B4431B;
+  /* 圓角只有兩種：區塊 8px、小元件（標籤、按鈕、目錄）6px */
   --radius: 8px;
+  --radius-sm: 6px;
   /* 深色示意視窗：同一組圓角與陰影，讓它們從米白底上浮起 */
-  --mock-radius: 10px;
+  --mock-radius: 8px;
   --mock-shadow: 0 1px 2px rgba(23, 24, 27, .06), 0 14px 32px -16px rgba(23, 24, 27, .45);
   --shadow: none;
-  --font: "Inter Variable", "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --mono: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans TC", monospace;
+  --font: "Inter Variable", "Inter", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", monospace;
   color-scheme: light;
 }
 
@@ -80,15 +82,38 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 h1, h2, h3, h4 { text-wrap: balance; color: var(--text); line-height: 1.25; margin: 0 0 .6em; letter-spacing: -.015em; font-weight: 700; }
-h1 { font-size: clamp(2rem, 4.2vw, 3rem); }
-h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+/* 技術手冊風格：大標題放大、字重收一點（650），中文系統字的粗體與 Inter 看起來一致 */
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 650; }
+h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 650; letter-spacing: -.02em; }
 h3 { font-size: 1.1rem; font-weight: 650; }
 p { margin: 0 0 1em; }
 
-.container { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+.container { width: min(1280px, 100% - 2.5rem); margin-inline: auto; }
 
-.section { padding: 4rem 0; position: relative; border-top: 1px solid var(--border); }
-.section.alt { background: var(--surface-2); }
+/* 段落之間只用一條細線分隔，不再深淺交替（.alt 保留 class 名稱，但不換底色） */
+.section { padding: 4.5rem 0; position: relative; border-top: 1px solid var(--border); }
+
+/* 左欄（技術手冊的側欄標題）：1200px 以上，段落的小標（.eyebrow）或 .rail 放在左欄並黏住，其餘內容放右欄。
+   沒有小標的段落可加 .mgrid，讓內容對齊同一條右欄。 */
+:root { --rail: 10.5rem; --rail-gap: 3rem; }
+@media (min-width: 1200px) {
+  .section > .container:is(:has(> .eyebrow), :has(> .rail), .mgrid) { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--rail-gap); align-items: start; }
+  .section > .container:is(:has(> .eyebrow), :has(> .rail), .mgrid) > * { grid-column: 2; }
+  .section > .container > :is(.eyebrow, .rail) { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(var(--hdr, 64px) + var(--toc-h, 0px) + 1.6rem); margin: 0; }
+  .section > .container > .eyebrow { padding-top: .55rem; border-top: 2px solid var(--text); font-size: .9rem; color: var(--text); letter-spacing: .02em; line-height: 1.5; }
+  .section > .container > .rail { padding-top: .55rem; border-top: 2px solid var(--text); }
+  /* 字很小的寬圖（監控架構圖）：跨左右兩欄，字才不會縮到 12px 以下；這一段的左欄標題只跟標題並排、不黏住 */
+  .section > .container > .wide { grid-column: 1 / -1; }
+  .section > .container:has(> .wide) > :is(.eyebrow, .rail) { grid-row: 1 / span 2; position: static; }
+}
+
+/* 頁首小標（每頁最上方）：像文件的頁眉，後面接一條細線 */
+.hero-dark .eyebrow { display: flex; align-items: center; gap: .9rem; }
+.hero-dark .eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* 不用外框的區塊：只留上方細線，靠留白分組（設計目標、工作方式等） */
+.cell { border-top: 1px solid var(--border); padding-top: 1rem; }
+.cell > h3:first-child { margin-top: 0; }
 
 /* 舊的漸層字：改為一般文字 */
 .grad-text { color: inherit; }
@@ -105,12 +130,12 @@ p { margin: 0 0 1em; }
 
 /* 段落編號（對應架構圖上的 ①–④） */
 :root { --num-solid-bg: var(--text); --num-solid-fg: var(--bg); --num-line: var(--accent); --num-fill: var(--surface); }
-/* 編號兩種樣式（元件 SecNum / StepMark）：實心＝段落編號，外框＝步驟或說明標記。
+/* 編號（元件 SecNum / StepMark）：全站只用一種外觀＝外框圓；solid 與 outline 兩個 class 保留給元件使用，長得一樣。
    顏色在根元素就解析好，所以放進深色示意圖裡也是同一組顏色。 */
 .nbadge { display: inline-grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-family: var(--font); font-size: .75rem; font-weight: 700; font-style: normal; line-height: 1; letter-spacing: 0; }
 .nbadge.sm { width: 1.15rem; height: 1.15rem; }
 .nbadge.lg { width: 1.6rem; height: 1.6rem; font-size: .85rem; }
-.nbadge.solid { background: var(--num-solid-bg); color: var(--num-solid-fg); }
+.nbadge.solid { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
 .nbadge.outline { background: var(--num-fill); color: var(--num-line); box-shadow: inset 0 0 0 1.5px var(--num-line); }
 .eyebrow .nbadge { margin-right: .45rem; vertical-align: 1px; }
 
@@ -145,7 +170,7 @@ p { margin: 0 0 1em; }
 .tag {
   font-size: .78rem;
   padding: .12rem .5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid var(--border);
   color: var(--muted);
@@ -157,7 +182,7 @@ p { margin: 0 0 1em; }
   align-items: center;
   gap: .5rem;
   padding: .65rem 1.2rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: .95rem;
   border: 1px solid var(--text);

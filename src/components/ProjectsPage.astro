@@ -10,8 +10,8 @@ const zh = lang === 'zh';
 ---
 
 <Base lang={lang} path="/projects" title={ui[lang].nav.projects} description={zh ? '兩個一人從規劃到上線的系統：集中式監控與日誌平台、VM 自助服務自動化平台。架構圖皆為重新繪製的示意圖。' : 'Two systems I took from planning to launch on my own: a centralised monitoring and logging platform, and a self-service VM automation platform. All architecture diagrams are redrawn illustrations.'}>
-  <section class="section">
-    <div class="container">
+  <section class="hero-dark">
+    <div class="container head">
       <span class="eyebrow">{zh ? '專案作品' : 'Projects'}</span>
       <h1>{zh ? '專案作品' : 'Projects'}</h1>
       <p class="lead">
@@ -19,9 +19,18 @@ const zh = lang === 'zh';
           ? '我設計與實作的系統案例。架構圖皆為重新繪製的示意圖，數字以概數呈現。'
           : 'Systems I designed and built. Diagrams are redrawn illustrations and figures are rounded.'}
       </p>
-      <div class="grid grid-2" style="margin-top:2rem">
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2 pl">
         {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
       </div>
     </div>
   </section>
 </Base>
+
+<style>
+  .head { padding: 3rem 0 3rem; }
+  .pl { gap: 2.5rem; }
+</style>
