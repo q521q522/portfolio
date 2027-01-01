@@ -9,7 +9,7 @@ const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ?
 
 ---
 
-<a class="card project" href={url(lang, `/projects/${p.slug}`)}>
+<a class="cell project" href={url(lang, `/projects/${p.slug}`)}>
   <span class="eyebrow">{p.area[lang]}</span>
   <h3>{p.title[lang]}</h3>
   <p class="role">{p.role[lang]}</p>
@@ -26,7 +26,9 @@ const val = (v: string | { zh: string; en: string }) => (typeof v === 'string' ?
 
 <style>
   .project { display: flex; flex-direction: column; min-width: 0; color: var(--body); }
-  .project:hover { text-decoration: none; border-color: var(--accent); }
+  .project { border-top: 2px solid var(--text); padding-top: 1.2rem; }
+  .project:hover { text-decoration: none; border-top-color: var(--accent); }
+  .project:hover h3 { color: var(--accent); }
   h3 { font-size: 1.3rem; margin-bottom: .3rem; }
   .role { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
   .pw { margin-bottom: 1rem; }

@@ -65,8 +65,8 @@ const mins = readingMinutes(note.body, lang);
     </div>
 
     <div class="container pn">
-      {prev ? <a class="card pcard" href={url(lang, `/notes/${prev.slug}`)}><span>← {t.prev}</span><strong>{prev.data.title}</strong></a> : <span></span>}
-      {next ? <a class="card pcard nx" href={url(lang, `/notes/${next.slug}`)}><span>{t.next} →</span><strong>{next.data.title}</strong></a> : <span></span>}
+      {prev ? <a class="cell pcard" href={url(lang, `/notes/${prev.slug}`)}><span>← {t.prev}</span><strong>{prev.data.title}</strong></a> : <span></span>}
+      {next ? <a class="cell pcard nx" href={url(lang, `/notes/${next.slug}`)}><span>{t.next} →</span><strong>{next.data.title}</strong></a> : <span></span>}
     </div>
   </section>
 </Base>
@@ -79,9 +79,10 @@ const mins = readingMinutes(note.body, lang);
   .meta > span { display: inline-flex; align-items: center; gap: .4rem; }
 
   .body-sec { padding-top: 2.6rem; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 3rem; align-items: start; }
+  /* 內文欄寬固定在好讀的長度（約 46rem），右側是目錄與同系列 */
+  .layout { display: grid; grid-template-columns: minmax(0, 46rem) 260px; justify-content: space-between; gap: 3rem; align-items: start; }
   .side { position: sticky; top: 90px; display: grid; gap: 1rem; }
-  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; }
+  .box { border-top: 2px solid var(--text); padding: .7rem 0 0; }
   .bt { display: flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; letter-spacing: .06em;  color: var(--muted); margin-bottom: .6rem; }
   .box ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
   .box a { color: var(--muted); font-size: .86rem; line-height: 1.45; display: block; }
@@ -94,7 +95,7 @@ const mins = readingMinutes(note.body, lang);
 
   .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 3rem; }
   .pcard { display: flex; flex-direction: column; gap: .3rem; color: var(--text); }
-  .pcard:hover { text-decoration: none; border-color: var(--accent); }
+  .pcard:hover { text-decoration: none; border-top-color: var(--accent); }
   .pcard span { color: var(--accent); font-size: .84rem; font-weight: 600; }
   .pcard.nx { text-align: right; }
 
@@ -114,7 +115,7 @@ const mins = readingMinutes(note.body, lang);
   .prose :global(:not(pre) > code) { font-family: var(--mono); font-size: max(.86em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: .08rem .38rem; border-radius: 6px; color: var(--accent-strong); overflow-wrap: anywhere; }
   .prose :global(pre) { margin: 0 0 1.4rem; padding: 1rem 1.15rem; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; font-size: .84rem; line-height: 1.65; }
   .prose :global(pre code) { font-family: var(--mono); }
-  .prose :global(blockquote) { margin: 0 0 1.3rem; padding: .85rem 1.1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; color: var(--text); }
+  .prose :global(blockquote) { margin: 0 0 1.3rem; padding: .85rem 1.1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text); }
   .prose :global(blockquote p:last-child) { margin-bottom: 0; }
   .prose :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1.4rem; font-size: .9rem; display: block; overflow-x: auto; }
   .prose :global(th) { text-align: left; color: var(--muted); font-size: .78rem; letter-spacing: .04em; padding: .55rem .7rem; border-bottom: 1px solid var(--border); white-space: nowrap; }

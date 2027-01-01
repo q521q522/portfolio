@@ -23,13 +23,14 @@ const { items, label } = Astro.props;
   }
   .ptoc-in { position: relative; }
   .ptoc-in::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 2.5rem; pointer-events: none; background: linear-gradient(90deg, rgba(246, 245, 241, 0), var(--bg)); }
-  ul { display: flex; gap: .3rem; margin: 0; padding: .45rem 2rem .45rem 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  /* 純文字目錄：目前段落用主色底線標出，跟頁首導覽同一種做法 */
+  ul { display: flex; gap: 1.5rem; margin: 0; padding: 0 2rem 0 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
   ul::-webkit-scrollbar { display: none; }
   li { flex: none; }
-  a { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; color: var(--muted); font-size: .88rem; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
-  a:hover { color: var(--text); text-decoration: none; background: var(--surface-2); }
-  a[aria-current='true'] { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 650; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  a { display: inline-flex; align-items: center; gap: .35rem; padding: .75rem 0 .65rem; color: var(--muted); font-size: .88rem; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+  a:hover { color: var(--text); text-decoration: none; }
+  a[aria-current='true'] { color: var(--text); border-bottom-color: var(--accent); font-weight: 650; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-sm); }
 </style>
 
 <script>

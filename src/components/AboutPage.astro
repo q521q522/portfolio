@@ -43,7 +43,7 @@ const lv = (i: string) => levels[i] ?? 'used';
       <h2>{zh ? <>標準化、自動化、<span class="grad-text">看得到、查得到</span></> : <>Standard, automated, <span class="grad-text">visible, auditable</span></>}</h2>
       <div class="grid principles">
         {profile.principles.map((p, i) => (
-          <div class="card pr">
+          <div class="cell pr">
             <span class="step">0{i + 1}</span>
             <h3>{p.title[lang]}</h3>
             <p class="muted">{p.desc[lang]}</p>
@@ -56,7 +56,7 @@ const lv = (i: string) => levels[i] ?? 'used';
 
   <section class="section alt" id="skills">
     <div class="container">
-      <div class="skh">
+      <div class="skh rail">
         <h2>{zh ? '技術能力' : 'Technical skills'}</h2>
         {tiered
           ? <span class="legend">{(['core', 'familiar', 'used'] as const).map((k) => <span class="lg"><span class={`tag t-${k}`} aria-hidden="true"></span>{tierName[k]}</span>)}</span>
@@ -77,17 +77,17 @@ const lv = (i: string) => levels[i] ?? 'used';
 
   <section class="section">
     <div class="container">
-      <h2>{zh ? '證照與學歷' : 'Certifications & education'}</h2>
-      <div style="margin-top:1.5rem"><CertBadges lang={lang} /></div>
+      <h2 class="rail">{zh ? '證照與學歷' : 'Certifications & education'}</h2>
+      <div class="cw"><CertBadges lang={lang} /></div>
 
-      <div class="card edu">
+      <div class="cell edu">
         <div>
           <h3>{profile.education.school[lang]}</h3>
           <p>{profile.education.degree[lang]} · {profile.education.period}</p>
         </div>
       </div>
 
-      <div class="card more">
+      <div class="cell more">
         <div>
           <h3>{zh ? '完整經歷與履歷' : 'Work history and résumé'}</h3>
           <p>{zh ? '完整履歷可透過 LinkedIn 私訊索取。' : 'For my full résumé, send me a message on LinkedIn.'}</p>
@@ -102,7 +102,7 @@ const lv = (i: string) => levels[i] ?? 'used';
   /* 帳號頭像風格：96px 圓形頭像在名字左邊，桌機和手機同一個版面，介紹接在下方 */
   .head { padding: 4rem 0 4.5rem; }
   .idn { display: flex; align-items: center; gap: 20px; margin: .4rem 0 1.4rem; }
-  .av { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 1px solid #dcdad3; }
+  .av { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); }
   .av img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; transform: scale(1.06); transform-origin: center top; }
   .idn h1 { margin: 0 0 .2rem; }
   .head .lead { max-width: 44rem; }
@@ -115,19 +115,29 @@ const lv = (i: string) => levels[i] ?? 'used';
   .head .lead { margin-bottom: 1.6rem; }
 
   .principles { grid-template-columns: repeat(4, 1fr); margin-top: 1.8rem; }
-  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--accent); }
+  .step { display: block; font-family: var(--mono); font-size: .85rem; color: var(--muted); }
   .pr { display: flex; flex-direction: column; }
   .pr h3 { margin: .6rem 0 .4rem; }
   .plink { margin-top: auto; padding-top: 1rem; font-size: .86rem; font-weight: 600; }
   .pr p { font-size: .92rem; margin: 0; }
 
-  .edu, .more { display: flex; gap: 1.2rem; align-items: center; margin-top: 1.5rem; }
+  .edu, .more { display: flex; gap: 1.2rem; align-items: center; margin-top: 2.2rem; }
   .edu h3, .more h3 { margin: 0 0 .2rem; }
   .edu p, .more p { margin: 0; color: var(--muted); }
   .more { margin-top: 1rem; }
   .more .btn { margin-left: auto; }
 
   .skh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; }
+  .cw { margin-top: 1.5rem; }
+  /* 左欄：段落標題與圖例直排，右欄內容從第一行開始 */
+  @media (min-width: 1200px) {
+    h2.rail, .rail h2 { font-size: 1.25rem; margin: 0; }
+    .skh.rail { display: grid; gap: .8rem; justify-content: start; }
+    .skh.rail .legend { display: grid; gap: .35rem; }
+    .skh.rail .legend .lg + .lg { margin-left: 0; }
+    .skills, .cw { margin-top: 0; }
+    .principles { margin-top: 1.4rem; }
+  }
   .legend { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--body); }
   .legend .tag { width: 14px; height: 14px; padding: 0; }
   .tag.strong { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }

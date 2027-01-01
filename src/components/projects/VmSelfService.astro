@@ -168,7 +168,7 @@ const toc = [
     <div class="container">
       <span class="eyebrow">{zh ? '系統架構' : 'Architecture'}</span>
       <h2>{zh ? 'Jira 是入口、Jenkins 是引擎、GitLab 是腳本來源' : 'Jira is the front door, Jenkins the engine, GitLab the source of truth'}</h2>
-      <figure class="figure card"><ArchitectureDiagram lang={lang} /></figure>
+      <figure class="figure card wide"><ArchitectureDiagram lang={lang} /></figure>
       <ul class="actions">
         <li class="alabel">{zh ? '支援的操作' : 'Supported actions'}</li>
         {actions.map((a) => <li class="act">{a.t}</li>)}
@@ -179,8 +179,8 @@ const toc = [
   <!-- 申請單流程 -->
   <section class="section alt" id="workflow">
     <div class="container">
+      <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
       <div class="wfhead">
-        <span class="eyebrow">{zh ? '申請單流程' : 'Ticket workflow'}</span>
         <h2>{zh ? '人只負責申請與核准' : 'People only request and approve'}</h2>
         <p class="muted narrow">
           {zh
@@ -188,7 +188,7 @@ const toc = [
             : 'After approval the pipeline drives the status through the REST API: RUNNING → COMPLETED / FAILURE. Every change maps to one ticket holding requester, approver, log and result, exactly what auditors ask for.'}
         </p>
       </div>
-      <div class="wfgrid" data-wf>
+      <div class="wfgrid wide" data-wf>
         <dl class="sts">
           {stRows.map((r) => (
             <div class:list={{ a: r.auto }} data-st={r.st.map((x) => x.n).join(' ')} tabindex="0">
@@ -200,7 +200,7 @@ const toc = [
         <figure class="figure card wf"><WorkflowDiagram lang={lang} /></figure>
         <p class="wfhint">{zh ? '滑鼠移到（或點選）表格任一列，圖上會標出對應的狀態；反過來也可以。' : 'Hover or tap a row to highlight its state in the diagram, and the other way round.'}</p>
       </div>
-      <div class="card plug wplug">
+      <div class="cell plug wplug">
         <span class="plh">{zh ? 'Jenkins 端用到的兩個外掛' : 'Two Jenkins plugins do the wiring'}</span>
         <div><b>JIRA Trigger</b><span>{zh ? '接收 Jira Webhook 觸發建置，並把申請單欄位帶進 Pipeline' : 'Receives the Jira webhook, starts the build and passes the ticket fields to the pipeline'}</span></div>
         <div><b>JIRA Pipeline Steps</b><span>{zh ? <>在 Pipeline 裡用 <code>jiraAddComment</code> 留言、<code>jiraTransitionIssue</code> 轉換狀態</> : <>Lets the pipeline comment with <code>jiraAddComment</code> and change status with <code>jiraTransitionIssue</code></>}</span></div>
@@ -246,7 +246,7 @@ const toc = [
       </div>
       <div class="grid grid-4" style="margin-top:1.5rem">
         {design.map((g) => (
-          <div class="card dz">
+          <div class="cell dz">
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
           </div>
@@ -305,7 +305,7 @@ const toc = [
       </figure>
       <div class="grid tips">
         {tips.map((t, n) => (
-          <div class="card tip">
+          <div class="cell tip">
             <h3>{n + 2}. {t.t}</h3>
             <dl class="sf">
               <div><dt>{zh ? '症狀' : 'Symptom'}</dt><dd>{t.s}</dd></div>
@@ -398,7 +398,7 @@ const toc = [
   .sts dt { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; font-family: var(--mono); font-size: .8rem; font-weight: 700; color: var(--text); }
   .sts dt .wait { color: var(--warn); } .sts dt .ok { color: var(--success); } .sts dt .bad { color: var(--danger); }
   .sts dt .sl { color: var(--muted); font-weight: 400; }
-  .sts .tg { margin-left: auto; font-family: var(--font); font-style: normal; font-size: .75rem; font-weight: 600; padding: .02rem .4rem; border-radius: 4px; color: var(--success); border: 1px solid rgba(47, 125, 79, .45); background: var(--surface); }
+  .sts .tg { margin-left: auto; font-family: var(--font); font-style: normal; font-size: .75rem; font-weight: 600; padding: .02rem .4rem; border-radius: var(--radius-sm); color: var(--success); border: 1px solid rgba(47, 125, 79, .45); background: var(--surface); }
   .sts dd { margin: 0; font-size: .88rem; color: var(--muted); }
   .wf { max-width: 720px; width: 100%; justify-self: center; margin: 0; }
   /* 寬螢幕：狀態清單在左、狀態圖在右，縮短這一段的高度 */
@@ -421,7 +421,7 @@ const toc = [
   .plug div { display: grid; gap: .1rem; padding-left: .7rem; border-left: 3px solid var(--accent); }
   .plug b { font-size: .9rem; color: var(--text); }
   .plug span { font-size: .85rem; color: var(--muted); line-height: 1.5; }
-  .plug code { font-family: var(--mono); font-size: max(.82em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: 0 .3rem; border-radius: 4px; }
+  .plug code { font-family: var(--mono); font-size: max(.82em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: 0 .3rem; border-radius: var(--radius-sm); }
   .tips { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
   @media (max-width: 760px) { .tips { grid-template-columns: minmax(0, 1fr); } }
   .pts { margin: .8rem 0 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .45rem; }
@@ -447,7 +447,7 @@ const toc = [
 
   .actions { list-style: none; padding: 0; margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
   .alabel { color: var(--muted); font-size: .88rem; font-weight: 600; margin-right: .4rem; }
-  .act { font-size: .82rem; padding: .2rem .55rem; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: default; }
+  .act { font-size: .82rem; padding: .2rem .55rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: default; }
 
 
 
