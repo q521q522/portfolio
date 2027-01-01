@@ -190,7 +190,9 @@ const metrics = [
   .hbadges { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem .6rem; }
   .hbadges a, .hbadges .nl { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--text); font-size: .8rem; font-weight: 600; text-align: center; }
   .hbadges a:hover { text-decoration: none; color: var(--accent); }
-  .hbadges img { width: 72px; height: 72px; object-fit: contain; }
+  /* 證照圖示：單色、小一點，不跟標題搶視線；滑鼠移上去或鍵盤 focus 才顯示原色 */
+  .hbadges img { width: 52px; height: 52px; object-fit: contain; filter: grayscale(1); opacity: .85; transition: filter .2s, opacity .2s; }
+  .hbadges a:hover img, .hbadges a:focus-visible img { filter: none; opacity: 1; }
   .m:first-child { padding-left: 0; }
   .m + .m { border-left: 1px solid var(--border); }
   .m dt { display: flex; align-items: baseline; gap: .35rem; }
@@ -275,7 +277,7 @@ const metrics = [
   @media (max-width: 767px) {
     .hero { padding: 2rem 0 2rem; }
     .hero h1 { font-size: 1.8rem; }
-    .hbadges img { width: 52px; height: 52px; }
+    .hbadges img { width: 44px; height: 44px; }
     .hbadges a, .hbadges .nl { font-size: .75rem; }
     .zoom { width: 270px; }
     .zoom :global(.war.cmp .kpis) { gap: .3rem; padding: .5rem .55rem; }
@@ -288,6 +290,6 @@ const metrics = [
   /* 6 張徽章在 375px 一列放得下 */
   @media (max-width: 479px) {
     .hbadges { gap: 1rem .3rem; }
-    .hbadges img { width: 44px; height: 44px; }
+    .hbadges img { width: 40px; height: 40px; }
   }
 </style>

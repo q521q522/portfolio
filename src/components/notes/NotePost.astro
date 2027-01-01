@@ -114,7 +114,7 @@ const mins = readingMinutes(note.body, lang);
   .prose :global(:not(pre) > code) { font-family: var(--mono); font-size: max(.86em, 12px); background: var(--surface-2); border: 1px solid var(--border); padding: .08rem .38rem; border-radius: 6px; color: var(--accent-strong); overflow-wrap: anywhere; }
   .prose :global(pre) { margin: 0 0 1.4rem; padding: 1rem 1.15rem; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; font-size: .84rem; line-height: 1.65; }
   .prose :global(pre code) { font-family: var(--mono); }
-  .prose :global(blockquote) { margin: 0 0 1.3rem; padding: .85rem 1.1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; color: var(--text); }
+  .prose :global(blockquote) { margin: 0 0 1.3rem; padding: .85rem 1.1rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text); }
   .prose :global(blockquote p:last-child) { margin-bottom: 0; }
   .prose :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1.4rem; font-size: .9rem; display: block; overflow-x: auto; }
   .prose :global(th) { text-align: left; color: var(--muted); font-size: .78rem; letter-spacing: .04em; padding: .55rem .7rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
