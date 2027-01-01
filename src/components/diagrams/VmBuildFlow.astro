@@ -68,7 +68,7 @@ const osName = { win: 'Windows', lnx: 'Linux' };
   .os li span { display: block; font-size: .75rem; font-weight: 700; }
   .os li.win { border-left-color: var(--win); } .os li.win span { color: var(--win); }
   .os li.lnx { border-left-color: var(--lnx); } .os li.lnx span { color: var(--lnx); }
-  .skip { margin-top: auto; align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--warn); background: rgba(168, 106, 12, .08); border: 1px dashed rgba(168, 106, 12, .5); border-radius: 4px; padding: .15rem .4rem; }
+  .skip { margin-top: auto; align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--warn); background: rgba(168, 106, 12, .08); border: 1px dashed rgba(168, 106, 12, .5); border-radius: var(--radius-sm); padding: .15rem .4rem; }
 
   @media (max-width: 1000px) {
     ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
