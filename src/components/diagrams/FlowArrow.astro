@@ -1,0 +1,23 @@
+---
+// 直式（HTML）版架構圖用的小箭頭：一段可以做流動虛線的 SVG 線段（global.css 的 .flow-l），顏色跟著外層文字色（currentColor）
+// 大小寫在 style 上：外層 .figure 的 svg { width: 100% } 才不會把它撐大
+// dir：d＝往下、u＝往上、r＝往右；len：線段長度（px）。線段從資料來源畫到目的地，流動方向才會和資料流向一致
+interface Props { dir?: 'd' | 'u' | 'r'; len?: number; class?: string }
+const { dir = 'd', len = 26, class: cls } = Astro.props;
+const v = dir !== 'r';
+const w = v ? 12 : len;
+const h = v ? len : 12;
+const line = dir === 'd' ? `M6,0 V${len - 6}` : dir === 'u' ? `M6,${len} V6` : `M0,6 H${len - 6}`;
+const head = dir === 'd' ? `M1.5,${len - 7} L6,${len} L10.5,${len - 7} Z` : dir === 'u' ? 'M1.5,7 L6,0 L10.5,7 Z' : `M${len - 7},1.5 L${len},6 L${len - 7},10.5 Z`;
+---
+
+<svg class:list={['fa', dir, cls]} width={w} height={h} style={`width:${w}px;height:${h}px`} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+  <path d={line} class="flow-l" />
+  <path d={head} class="hd" />
+</svg>
+
+<style>
+  .fa { display: inline-block; flex: none; overflow: visible; vertical-align: middle; }
+  .fa path { stroke: currentColor; stroke-width: 1.7; fill: none; }
+  .fa .hd { fill: currentColor; stroke: none; }
+</style>

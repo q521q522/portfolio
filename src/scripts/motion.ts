@@ -4,7 +4,7 @@
 // 3. prefers-reduced-motion: reduce 或使用者在頁尾按了「暫停全站動畫」：不播放，直接顯示最後狀態
 // 4. 循環動畫：區塊右上角的暫停／播放按鈕；滑鼠移上去或鍵盤 focus 到區塊內就暫停
 // 5. 每個循環只有一個計時器，暫停時記下剩餘時間，恢復時從剩餘時間接著跑，不會疊加或加速
-// 6. 同一個畫面內只讓露出面積最大的一個循環在跑，其他循環維持暫停
+// 6. 同一個畫面內只讓一個循環在跑：優先權（priority）高的先，同優先權時露出面積最大的；其他循環維持暫停
 
 const KEY = 'motion-paused';
 const mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,6 +47,8 @@ export interface LoopOptions {
   steps?: Step[];
   /** 回到初始畫面：不能播放動畫時呼叫 */
   reset?: () => void;
+  /** 同時出現在畫面上時誰先跑：數字大的先（預設 0），例如申請單演示優先於架構圖的流動虛線 */
+  priority?: number;
 }
 
 const loops: Loop[] = [];
@@ -125,7 +127,8 @@ class Loop {
 
 const pickActive = () => {
   let best: Loop | null = null;
-  for (const l of loops) if (l.vis > 0 && (!best || l.vis > best.vis)) best = l;
+  const pr = (l: Loop) => l.o.priority ?? 0;
+  for (const l of loops) if (l.vis > 0 && (!best || pr(l) > pr(best) || (pr(l) === pr(best) && l.vis > best.vis))) best = l;
   active = best;
   loops.forEach((l) => l.sync());
 };
@@ -332,17 +335,27 @@ export function reveal(els: Element[]) {
   });
 }
 
-/* ---------- 等寬流程文字：每一步依序亮起（每步 0.15 秒），只播一次 ---------- */
+/* ---------- 有先後順序的步驟：捲到畫面時依序亮起一次（全站規則 2） ---------- */
+// 播放前 root 加上 mo-pre（各元件的 CSS 把還沒 .lit 的步驟變成次要文字色、連接線變灰）；
+// 每一步把 .lit 加到那一步的元素上；全部亮完拿掉 mo-pre 與 .lit，回到原本的畫面（＝全部亮起的狀態）。
+// order 在開始播放時才計算，可以依當下版面（例如手機版改成直式）決定順序。
 
-export function pipeSeq(el: HTMLElement) {
-  const st = [...el.querySelectorAll<HTMLElement>('.st')];
+export function seqLight(root: HTMLElement, order: () => Element[][], stepMs = 150) {
+  const n = order().length;
+  let lit: Element[] = [];
+  const clear = () => { lit.forEach((e) => e.classList.remove('lit')); lit = []; };
   once({
-    root: el,
-    dur: st.length * 150 + 250,
-    pre: () => { el.classList.add('mo-pre'); st.forEach((s) => s.classList.remove('lit')); },
-    play: (c) => st.forEach((s, i) => c.at(i * 150, () => s.classList.add('lit'))),
-    final: () => { el.classList.remove('mo-pre'); st.forEach((s) => s.classList.remove('lit')); },
+    root,
+    dur: n * stepMs + 250,
+    pre: () => { clear(); root.classList.add('mo-pre'); },
+    play: (c) => order().forEach((grp, i) => c.at(i * stepMs, () => grp.forEach((e) => { e.classList.add('lit'); lit.push(e); }))),
+    final: () => { root.classList.remove('mo-pre'); clear(); },
   });
+}
+
+/* 等寬流程文字（Pipeline.astro）：每一步連同後面的箭頭一起亮起，每步 0.15 秒 */
+export function pipeSeq(el: HTMLElement) {
+  seqLight(el, () => [...el.querySelectorAll('.st')].map((s) => [s]));
 }
 
 /* ---------- 數字從 0 跑到目標值（0.8 秒，只播一次）；「+」「%」一直顯示 ---------- */

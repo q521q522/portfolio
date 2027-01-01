@@ -17,6 +17,7 @@ const steps = [
       <span class="n">0{i + 1}</span>
       <strong>{s.t}</strong>
       <span class="s">{s.s}</span>
+      {i < steps.length - 1 && <span class="cn" aria-hidden="true"></span>}
     </li>
   ))}
 </ol>
@@ -24,9 +25,12 @@ const steps = [
 <style>
   .ilm { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; counter-reset: s; }
   .ilm li { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1.2rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
-  .ilm li:not(:last-child)::after {
-    content: ''; position: absolute; top: 50%; right: -1rem; width: 1rem; border-top: 2px solid var(--log); opacity: .7;
-  }
+  /* 卡片之間的連接線：依序亮起時用 transform: scaleX() 由左往右長出來 */
+  .cn { position: absolute; top: 50%; right: -1rem; width: 1rem; border-top: 2px solid var(--accent); opacity: .7; transform-origin: left center; transition: transform .18s ease-out; }
+  /* 依序亮起（全站規則 2，src/scripts/motion.ts）：還沒亮的卡片是次要文字色、連接線還沒長出來；亮完＝原本的樣子 */
+  .ilm li strong { transition: color .2s ease; }
+  .ilm.mo-pre li:not(.lit) strong { color: var(--muted); }
+  .ilm.mo-pre .cn:not(.lit) { transform: scaleX(0); }
   .ilm li:last-child { border-style: dashed; }
   /* 步驟編號：全站有順序的步驟都用同一種小字 mono（同 VmBuildFlow） */
   .n { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
@@ -34,10 +38,22 @@ const steps = [
   .s { color: var(--muted); font-size: .86rem; }
   @media (max-width: 860px) {
     .ilm { grid-template-columns: 1fr 1fr; }
-    .ilm li:nth-child(2)::after { display: none; }
+    .ilm li:nth-child(2) .cn { display: none; }
   }
   @media (max-width: 520px) {
     .ilm { grid-template-columns: 1fr; }
-    .ilm li::after { display: none; }
+    .ilm .cn { display: none; }
   }
 </style>
+
+<script>
+  // 四張卡片依序亮起，卡片之間的連接線在兩張卡片之間長出來：卡片 1 → 線 → 卡片 2 → …
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.ilm').forEach((o) => {
+    const li = [...o.querySelectorAll<HTMLElement>(':scope > li')];
+    seqLight(o, () => li.flatMap((l) => {
+      const c = l.querySelector(':scope > .cn');
+      return c ? [[l], [c]] : [[l]];
+    }), 180);
+  });
+</script>

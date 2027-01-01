@@ -45,12 +45,14 @@ const lanes = [
   .lh span { color: var(--muted); font-size: .88rem; }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem 1.6rem; }
   li { position: relative; display: flex; flex-direction: column; gap: .3rem; min-width: 0; flex: 1 1 0; padding: .6rem .75rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
-  li:not(:last-child)::after { content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
+  li:not(:last-child)::after { content: '→'; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; transition: color .2s ease; }
+  /* 依序亮起（全站規則 2，src/scripts/motion.ts）：先跑導入前、再跑導入後；還沒亮的步驟是次要文字色、箭頭灰色 */
+  .tx { transition: color .2s ease; }
+  .baf.mo-pre li:not(.lit) .tx, .baf.mo-pre li:not(.lit)::after { color: var(--muted); }
   .tx { font-weight: 600; color: var(--text); font-size: .92rem; line-height: 1.4; }
   .tg { align-self: flex-start; font-size: .75rem; font-weight: 600; padding: .05rem .4rem; border-radius: 4px; color: var(--muted); border: 1px solid var(--border); background: var(--surface); }
   li.auto { background: var(--success-soft); border-color: rgba(47, 125, 79, .35); }
   li.auto .tg { color: var(--ok); border-color: rgba(47, 125, 79, .45); }
-  .after li.auto:not(:last-child)::after { color: var(--ok); }
 
   @media (max-width: 760px) {
     ol { flex-direction: column; gap: 1.1rem; }
@@ -58,3 +60,10 @@ const lanes = [
     li:not(:last-child)::after { content: '↓'; right: auto; left: 1.1rem; top: auto; bottom: -1.15rem; transform: none; }
   }
 </style>
+
+<script>
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.baf').forEach((b) => {
+    seqLight(b, () => [...b.querySelectorAll('ol > li')].map((li) => [li]));
+  });
+</script>

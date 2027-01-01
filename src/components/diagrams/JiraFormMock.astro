@@ -48,7 +48,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
         <span class="sel act" data-ph={ph}><span class="v">Snapshot Create</span> <em>▾</em></span>
         {compact
           ? <span class="hint">{zh ? `${actions.length} 種操作，下拉選擇` : `${actions.length} actions to pick from`}</span>
-          : <ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul>}
+          : <><ul>{actions.map((a, i) => <li class:list={{ cur: i === 0 }}>{a}</li>)}</ul><span class="hint ddh">{zh ? `${actions.length} 種操作，下拉選擇` : `${actions.length} actions to pick from`}</span></>}
       </div>
     </div>
     <div class="row">
@@ -103,6 +103,11 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
   .sel { transition: border-color .2s, box-shadow .2s; }
   .sel.emp { color: #6b6c78; }
   .btn2.pr.press { transform: scale(.94); opacity: .8; }
+  /* 演示進行中（data-mo＝run／pause）不展開下拉清單：Action 欄和其他欄位一樣只有一行，清單改成一行提示，整輪高度固定；
+     減少動態效果或全站暫停（off）時維持原本展開清單的靜態畫面 */
+  .ddh { display: none; }
+  .jf[data-mo='run'] .dd ul, .jf[data-mo='pause'] .dd ul { display: none; }
+  .jf[data-mo='run'] .ddh, .jf[data-mo='pause'] .ddh { display: inline; }
   .toast { position: absolute; right: 1.1rem; bottom: 3.3rem; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border-radius: 4px; background: #1c1e26; border: 1px solid #343645; color: #e5e6ee; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
   .toast i { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
   .toast.show { opacity: 1; transform: none; }
@@ -110,6 +115,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
     .row { grid-template-columns: 78px 1fr; }
     .hint { grid-column: 2; }
     .inp { grid-column: 2; }
+    .dd .ddh { grid-column: auto; }
   }
 </style>
 
@@ -141,7 +147,7 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
       s.v.textContent = s.val;
       s.el.classList.remove('emp');
       void s.v.offsetWidth;
-      s.v.style.transition = 'opacity .35s ease';
+      s.v.style.transition = 'opacity .2s ease';
       s.v.style.opacity = '1';
       focusOn(i);
       if (i === 2) cur?.classList.add('cur');
@@ -159,6 +165,8 @@ const actions = ['Snapshot Create', 'Snapshot Delete', 'VM Restart', 'VM Power O
     if (f.dataset.jf === 'loop') {
       loop({
         root: f,
+        // 和架構圖的流動虛線同時出現在畫面上時，申請單演示先跑
+        priority: 1,
         button: f.querySelector<HTMLButtonElement>('[data-mbtn]'),
         period: 14000,
         steps: [
