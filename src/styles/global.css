@@ -216,3 +216,13 @@ code { font-family: var(--mono); font-size: .92em; }
 .pipe[data-seq] .st { transition: color .2s ease; }
 .pipe[data-seq] .ar { transition: color .2s ease; }
 .pipe.mo-pre .st:not(.lit), .pipe.mo-pre .st:not(.lit) .ar { color: var(--muted); }
+/* 資料流向的連線（全站規則 1）：流動虛線，持續播放。外層由 motion.ts 的 loop() 設定 data-mo；
+   flow-l＝實線的資料流（長虛線、流得快，同監控架構圖的日誌管線）；flow-m＝原本就是虛線的連線（短虛線、流得慢，同指標管線）。
+   沒有 JS 時維持原本的線；減少動態效果或全站暫停時（off）顯示靜態虛線。路徑一律從資料來源畫到目的地 */
+[data-mo] .flow-l { stroke-dasharray: 12 5; }
+[data-mo] .flow-m { stroke-dasharray: 6 5; }
+[data-mo='run'] .flow-l, [data-mo='pause'] .flow-l { animation: flowL .9s linear infinite; }
+[data-mo='run'] .flow-m, [data-mo='pause'] .flow-m { animation: flowM 2s linear infinite; }
+[data-mo='pause'] .flow-l, [data-mo='pause'] .flow-m { animation-play-state: paused; }
+@keyframes flowL { to { stroke-dashoffset: -17; } }
+@keyframes flowM { to { stroke-dashoffset: -11; } }

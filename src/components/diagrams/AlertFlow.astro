@@ -71,12 +71,30 @@ const T = zh
   .sub { display: grid; padding: .35rem .5rem; margin-top: .15rem; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); }
   .sub strong { font-size: .85rem; color: var(--text); }
   .sub span { font-size: .78rem; color: var(--muted); }
-  .ar { justify-self: center; position: relative; width: 1.4rem; height: 2px; background: var(--muted); }
-  .ar::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--muted); border-right: 0; }
+  .ar { --c: var(--accent); justify-self: center; position: relative; width: 1.4rem; height: 2px; background: var(--c); transition: background-color .2s ease; }
+  .ar::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--c); border-right: 0; transition: border-color .2s ease; }
+  /* 依序亮起（全站規則 2，src/scripts/motion.ts）：還沒亮的步驟標題是次要文字色、箭頭灰色；亮完＝原本的樣子（箭頭重點色） */
+  .nd b, .nd strong { transition: color .2s ease; }
+  .af.mo-pre .nd:not(.lit) b, .af.mo-pre .nd:not(.lit) strong { color: var(--muted); }
+  .af.mo-pre .ar:not(.lit) { --c: var(--muted); }
 
   @media (max-width: 900px) {
     .al { grid-template-columns: 1fr; }
     .ar { width: 2px; height: 1.1rem; justify-self: start; margin-left: 1.2rem; }
-    .ar::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 7px solid var(--muted); border-bottom: 0; }
+    .ar::after { right: -4px; top: auto; bottom: -2px; border: 5px solid transparent; border-top: 7px solid var(--c); border-bottom: 0; }
   }
 </style>
+
+<script>
+  // 先跑「告警」那一排：告警規則 → Grafana Alerting → 通知管道 → 值班人員；再跑「登入」：使用者 → AD 驗證 → Grafana。
+  // 每個步驟連同後面的箭頭一起亮
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.af').forEach((a) => {
+    const groups: Element[][] = [];
+    for (const el of a.querySelectorAll('.row > .nd, .row > .ar')) {
+      if (el.classList.contains('nd')) groups.push([el]);
+      else groups[groups.length - 1]?.push(el);
+    }
+    seqLight(a, () => groups);
+  });
+</script>

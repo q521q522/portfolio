@@ -1,5 +1,7 @@
 ---
 import type { Lang } from '../../i18n';
+import MotionButton from '../page/MotionButton.astro';
+import FlowArrow from './FlowArrow.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
@@ -29,6 +31,9 @@ const tw = zh ? 44 : 60;
 ---
 
 <!-- 桌機用橫向 SVG；1050px 以下 SVG 字會小於 12px，改用由上往下的 HTML 版 -->
+<!-- 資料流向的連線（全站規則 1）：流動虛線，樣式與速度同監控專案的架構圖（global.css 的 .flow-l／.flow-m）；直式版的箭頭也一樣 -->
+<div class="varc">
+<MotionButton lang={lang} />
 <svg viewBox="0 0 960 410" role="img" aria-labelledby="arch-title" class="diagram">
   <title id="arch-title">{zh ? 'VM 自助服務自動化平台架構圖' : 'Self-service VM automation architecture'}</title>
   <defs>
@@ -47,7 +52,7 @@ const tw = zh ? 44 : 60;
   <text x={934 - tw} y="386" class="zs" text-anchor="end">{T.autoS}</text>
 
   <!-- 回寫 Jira（Jenkins → Jira） -->
-  <path d="M500,100 V40 H275 V100" class="line dashed" marker-end="url(#arr)" />
+  <path d="M500,100 V40 H275 V100" class="line dashed flow-m" marker-end="url(#arr)" />
   <text x="388" y="30" class="label" text-anchor="middle">{T.writeBack}</text>
 
   <!-- 人員 -->
@@ -58,9 +63,9 @@ const tw = zh ? 44 : 60;
   <g><rect x="200" y="300" width="150" height="48" rx="24" class="actor" />
     <text x="275" y="329" class="t" text-anchor="middle">{T.engineer}</text></g>
 
-  <path d="M140,128 H198" class="line" marker-end="url(#arr)" />
+  <path d="M140,128 H198" class="line flow-l" marker-end="url(#arr)" />
   <text x="169" y="120" class="label" text-anchor="middle">{T.submit}</text>
-  <path d="M140,210 H198" class="line" marker-end="url(#arr)" />
+  <path d="M140,210 H198" class="line flow-l" marker-end="url(#arr)" />
   <text x="169" y="202" class="label" text-anchor="middle">{T.approve}</text>
 
   <!-- Jira -->
@@ -69,7 +74,7 @@ const tw = zh ? 44 : 60;
     <text x="275" y="174" class="s" text-anchor="middle">{T.jiraSub1}</text>
     <text x="275" y="196" class="s" text-anchor="middle">{T.jiraSub2}</text></g>
 
-  <path d="M350,170 H418" class="line" marker-end="url(#arr)" />
+  <path d="M350,170 H418" class="line flow-l" marker-end="url(#arr)" />
   <text x="384" y="162" class="label" text-anchor="middle">{T.webhook}</text>
 
   <!-- Jenkins -->
@@ -82,13 +87,13 @@ const tw = zh ? 44 : 60;
   <g><rect x="420" y="296" width="160" height="56" rx="12" class="box" />
     <text x="500" y="320" class="h sm" text-anchor="middle">GitLab</text>
     <text x="500" y="340" class="s" text-anchor="middle">{T.gitlabSub}</text></g>
-  <path d="M350,324 H418" class="line" marker-end="url(#arr)" />
+  <path d="M350,324 H418" class="line flow-l" marker-end="url(#arr)" />
   <text x="384" y="316" class="label" text-anchor="middle">{T.push}</text>
-  <path d="M500,296 V242" class="line" marker-end="url(#arr)" />
+  <path d="M500,296 V242" class="line flow-l" marker-end="url(#arr)" />
   <text x="510" y="274" class="label">{T.clone}</text>
 
   <!-- Ansible：VMware 直接呼叫 vCenter；Hyper-V 經 WinRM 執行 SCVMM PowerShell -->
-  <path d="M580,170 H648" class="line" marker-end="url(#arr)" />
+  <path d="M580,170 H648" class="line flow-l" marker-end="url(#arr)" />
   <text x="614" y="162" class="label" text-anchor="middle">{T.exec}</text>
   <g><rect x="650" y="120" width="140" height="100" rx="12" class="box" />
     <text x="720" y="160" class="h sm" text-anchor="middle">Ansible</text>
@@ -96,8 +101,8 @@ const tw = zh ? 44 : 60;
     <text x="720" y="204" class="s" text-anchor="middle">{T.ansibleSub}</text></g>
 
   <!-- 目標平台 -->
-  <path d="M790,150 H828" class="line" marker-end="url(#arr)" />
-  <path d="M790,192 H828" class="line" marker-end="url(#arr)" />
+  <path d="M790,150 H828" class="line flow-l" marker-end="url(#arr)" />
+  <path d="M790,192 H828" class="line flow-l" marker-end="url(#arr)" />
   <g><rect x="830" y="112" width="120" height="56" rx="12" class="box target" />
     <text x="890" y="137" class="h sm" text-anchor="middle">VMware</text>
     <text x="890" y="156" class="s" text-anchor="middle">vCenter</text></g>
@@ -109,27 +114,31 @@ const tw = zh ? 44 : 60;
 <div class="amob" role="img" aria-label={zh ? 'VM 自助服務自動化平台架構圖（直式）' : 'Self-service VM automation architecture (vertical)'}>
   <div class="az zm">
     <p class="azh"><span class="ztg">{T.human}</span>{T.humanS}</p>
-    <div class="arow"><span class="ap">{T.requester}</span><i>{T.submit} →</i><span class="ap">{T.approver}</span><i>{T.approve} →</i></div>
+    <div class="arow"><span class="ap">{T.requester}</span><i>{T.submit} <FlowArrow dir="r" len={22} /></i><span class="ap">{T.approver}</span><i>{T.approve} <FlowArrow dir="r" len={22} /></i></div>
     <div class="ab key"><b>Jira</b><span>{T.jiraSub1} · {T.jiraSub2}</span></div>
-    <div class="arow"><span class="ap">{T.engineer}</span><i>{T.push} →</i><span class="ab sm"><b>GitLab</b><span>{T.gitlabSub}</span></span></div>
+    <div class="arow"><span class="ap">{T.engineer}</span><i>{T.push} <FlowArrow dir="r" len={22} /></i><span class="ab sm"><b>GitLab</b><span>{T.gitlabSub}</span></span></div>
   </div>
-  <i class="aar">↓ {T.webhook}</i>
+  <i class="aar"><FlowArrow />{T.webhook}</i>
   <div class="az za">
     <p class="azh"><span class="ztg">{T.auto}</span>{T.autoS}</p>
     <div class="ab key"><b>Jenkins</b><span>{T.jenkinsSub1} · {T.jenkinsSub2}</span><span class="an">GitLab：{T.clone}</span></div>
-    <i class="aar">↓ {T.exec}</i>
+    <i class="aar"><FlowArrow />{T.exec}</i>
     <div class="ab"><b>Ansible</b><span>Playbook · WinRM · {T.ansibleSub}</span></div>
-    <i class="aar">↓</i>
+    <i class="aar"><FlowArrow /></i>
     <div class="atg"><div class="ab tg"><b>VMware</b><span>vCenter</span></div><div class="ab tg"><b>Hyper-V</b><span>SCVMM</span></div></div>
     <p class="awb">↺ Jenkins → Jira：{T.writeBack}</p>
   </div>
 </div>
+</div>
 
 <style>
+  .varc { position: relative; }
+  .varc > :global(.mbtn) { position: absolute; top: 0; right: 0; z-index: 2; }
   .amob { display: none; }
   @media (max-width: 1050px) {
     .diagram { display: none; }
     .amob { display: grid; gap: .5rem; max-width: 720px; margin: 0 auto; font-size: .9rem; }
+    .varc > :global(.mbtn) { top: .55rem; right: .55rem; }
   }
   .az { display: grid; gap: .55rem; padding: .8rem; border-radius: 12px; border: 1px solid var(--border); }
   .az.zm { background: rgba(91, 94, 102, .05); }
@@ -138,7 +147,7 @@ const tw = zh ? 44 : 60;
   .ztg { font-size: .78rem; font-weight: 600; padding: .05rem .45rem; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); }
   .za .ztg { color: var(--success); border-color: rgba(47, 125, 79, .45); }
   .arow { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
-  .arow i, .aar { font-style: normal; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .arow i, .aar { display: inline-flex; align-items: center; gap: .35rem; font-style: normal; font-size: .8rem; color: var(--muted); font-weight: 600; }
   .aar { justify-self: center; }
   .ap { padding: .3rem .75rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); font-weight: 600; font-size: .85rem; }
   .ab { display: grid; gap: .1rem; padding: .55rem .75rem; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--border); }
@@ -174,3 +183,11 @@ const tw = zh ? 44 : 60;
   .line.dashed { stroke: var(--accent); stroke-dasharray: 6 5; }
   .arrow-head { fill: var(--muted); }
 </style>
+
+<script>
+  // 桌機 SVG 與直式版共用一個循環；同時看得到申請單演示時，讓申請單先跑（它的 priority 較高）
+  import { loop } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.varc').forEach((m) => {
+    loop({ root: m, button: m.querySelector<HTMLButtonElement>('[data-mbtn]') });
+  });
+</script>

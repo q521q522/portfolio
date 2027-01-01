@@ -31,7 +31,7 @@ const post = [
 ] as const;
 ---
 
-<div class="pipe">
+<div class="pipe" data-stages>
   <div class="trigger">
     <span class="chip">{zh ? 'Jira 核准 → Webhook 觸發' : 'Jira approval → webhook'}</span>
     <span class="params">
@@ -101,8 +101,14 @@ const post = [
   }
   .stage:not(:last-child)::after {
     content: '›'; position: absolute; right: -1.2rem; top: 1.6rem; font-size: 1.6rem; line-height: 1;
-    color: var(--accent); font-weight: 700;
+    color: var(--accent); font-weight: 700; transition: color .2s ease;
   }
+  /* 依序亮起（全站規則 2，src/scripts/motion.ts）：Start → Validate → Checkout → Run action；
+     還沒亮的 stage 名稱是次要文字色，上緣色條與「›」是灰色 */
+  .stage { transition: border-top-color .2s ease; }
+  .sn { transition: color .2s ease; }
+  .pipe.mo-pre .stage:not(.lit) { border-top-color: var(--border); }
+  .pipe.mo-pre .stage:not(.lit) .sn, .pipe.mo-pre .stage:not(.lit)::after { color: var(--muted); }
   .sh { display: flex; align-items: center; margin-bottom: .4rem; }
   .num { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
   .sn { font-family: var(--mono); font-weight: 700; font-size: 1rem; }
@@ -138,3 +144,10 @@ const post = [
     .stage::after { display: none; }
   }
 </style>
+
+<script>
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.pipe[data-stages]').forEach((p) => {
+    seqLight(p, () => [...p.querySelectorAll('.stages > .stage')].map((li) => [li]));
+  });
+</script>

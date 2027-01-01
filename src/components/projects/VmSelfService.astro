@@ -242,7 +242,7 @@ const toc = [
           : 'On VMware the community.vmware modules talk to vCenter directly; on Hyper-V, Ansible connects to SCVMM over WinRM and uses PowerShell for checkpoints and power state. VMs run one at a time, stopping with a report if any VM fails.'}
       </p>
       <div class="exec-flow" style="margin-top:1.5rem">
-        <Pipeline size="md" text={zh ? 'Jenkins 參數 → 入口腳本（選環境與操作） → 產生 inventory → Ansible Playbook → vCenter · SCVMM → 結果回寫 Jira' : 'Jenkins parameters → entry script (environment + action) → generated inventory → Ansible playbook → vCenter · SCVMM → result back to Jira'} />
+        <Pipeline size="md" seq text={zh ? 'Jenkins 參數 → 入口腳本（選環境與操作） → 產生 inventory → Ansible Playbook → vCenter · SCVMM → 結果回寫 Jira' : 'Jenkins parameters → entry script (environment + action) → generated inventory → Ansible playbook → vCenter · SCVMM → result back to Jira'} />
       </div>
       <div class="grid grid-4" style="margin-top:1.5rem">
         {design.map((g) => (
@@ -349,6 +349,12 @@ const toc = [
 </Base>
 
 <script>
+  // 860px 以下狀態圖隱藏、表格變成直式流程：逐列依序亮起一次（寬螢幕是表格＋狀態圖，由狀態圖負責動畫）
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('[data-wf] .sts').forEach((d) => {
+    if (matchMedia('(max-width: 860px)').matches) seqLight(d, () => [...d.querySelectorAll(':scope > div')].map((r) => [r]));
+  });
+
   // 狀態表格 ⇄ 狀態圖聯動：滑鼠移上去或點選時互相高亮
   document.querySelectorAll<HTMLElement>('[data-wf]').forEach((root) => {
     const rows = [...root.querySelectorAll<HTMLElement>('.sts [data-st]')];
@@ -428,8 +434,11 @@ const toc = [
   @media (max-width: 860px) {
     .sts { grid-template-columns: 1fr; gap: 1.1rem; }
     .sts div { position: relative; cursor: default; }
-    .sts div:not(:last-child)::after { content: '↓'; position: absolute; left: 50%; bottom: -1.15rem; transform: translateX(-50%); color: var(--muted); font-weight: 700; line-height: 1; }
+    .sts div:not(:last-child)::after { content: '↓'; position: absolute; left: 50%; bottom: -1.15rem; transform: translateX(-50%); color: var(--accent); font-weight: 700; line-height: 1; transition: color .2s ease; }
     .sts div:nth-last-child(2)::after { content: ''; }
+    /* 直式流程：捲到畫面時逐列亮起（全站規則 2，src/scripts/motion.ts）；還沒亮的列狀態名稱是次要文字色、箭頭灰色 */
+    .sts dt, .sts dt span { transition: color .2s ease; }
+    .sts.mo-pre div:not(.lit) dt, .sts.mo-pre div:not(.lit) dt span, .sts.mo-pre div:not(.lit)::after { color: var(--muted); }
     .wf, .wfhint { display: none; }
   }
 

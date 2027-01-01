@@ -55,7 +55,10 @@ const osName = { win: 'Windows', lnx: 'Linux' };
   ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.3rem; }
   ol > li { position: relative; display: flex; flex-direction: column; gap: .45rem; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--muted); border-radius: var(--radius); padding: .8rem .8rem .9rem; }
   ol > li.only { border-top-color: var(--lnx); border-style: dashed; border-top-style: solid; }
-  ol > li:not(:last-child)::after { content: '→'; position: absolute; right: -1.1rem; top: 1.1rem; color: var(--muted); font-weight: 700; }
+  ol > li:not(:last-child)::after { content: '→'; position: absolute; right: -1.1rem; top: 1.1rem; color: var(--accent); font-weight: 700; transition: color .2s ease; }
+  /* 依序亮起（全站規則 2，src/scripts/motion.ts）：01 → 06，還沒亮的步驟標題是次要文字色、箭頭灰色 */
+  ol > li > b { transition: color .2s ease; }
+  .vbf.mo-pre ol > li:not(.lit) > b, .vbf.mo-pre ol > li:not(.lit)::after { color: var(--muted); }
   .no { display: flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
   .no em { font-style: normal; font-family: var(--font); font-size: .75rem; font-weight: 700; color: #fff; background: var(--lnx); border-radius: 3px; padding: 0 .3rem; }
   b { color: var(--text); font-size: .95rem; line-height: 1.35; }
@@ -76,3 +79,10 @@ const osName = { win: 'Windows', lnx: 'Linux' };
     ol > li:not(:last-child)::after, ol > li:nth-child(3n):not(:last-child)::after { content: '↓'; right: auto; left: 1.2rem; top: auto; bottom: -1.3rem; }
   }
 </style>
+
+<script>
+  import { seqLight } from '../../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.vbf').forEach((v) => {
+    seqLight(v, () => [...v.querySelectorAll(':scope > ol > li')].map((li) => [li]));
+  });
+</script>
